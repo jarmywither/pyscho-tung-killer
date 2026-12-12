@@ -1,0 +1,281 @@
+#include "movement_internal.h"
+#include "shared/feature_api.h"
+#include "fireman/options.h"
+#include "../../config/variables.h"
+#include "../practice/practice.h"
+#include "leg_surf/leg_surf.h"
+
+namespace MovementInternal
+{
+	uint64_t OwnMoveKeys = 0;
+}
+
+void Movement::RunPost(CUserCmd* pCommand)
+{
+	if (UI::Toggled || !pCommand || !pCommand->CSGOUserCmd.BaseUserCmd)
+		return;
+
+	// fireman's command is final-trialed as planned: nothing may rewrite it
+	if (!FiremanActive && DescentCommand != pCommand->CommandNumber)
+	{
+		QuickStop(pCommand);
+	}
+
+	// the risebug / head surf / texturebug / pixelsurf recode / fireman has the movement (RunLast writes it)
+	if (RiseBugActive || HeadSurfActive || TextureBugActive || PixelRecodeActive || FiremanActive || EdgeAssistMoves(pCommand->CommandNumber))
+	{
+		if (TricksActive && Record.StepCount)
+			SortSubtickSteps(pCommand);
+		return;
+	}
+
+	if (!TricksActive)
+		return;
+
+	if (Replaying)
+	{
+		if (Record.MoveSet)
+			SetBaseMove(pCommand, Record.ForwardMove, Record.LeftMove);
+
+		return;
+	}
+
+	// whatever the features added, in the order of the tick
+	if (Record.StepCount)
+		SortSubtickSteps(pCommand);
+}
+
+void Movement::RunLast(CUserCmd* pCommand)
+{
+	if (!pCommand || !pCommand->CSGOUserCmd.BaseUserCmd)
+		return;
+
+	// the edgebug's / risebug's / head surf's command exactly as its trial ran it
+	if (!UI::Toggled && (WriteEdgeAssist(pCommand) || WritePixelSurfRide(pCommand) || WriteTextureBug(pCommand) || WriteRiseBug(pCommand) || WriteHeadSurfRide(pCommand) || WriteFireman(pCommand) || WriteInstantDescent(pCommand)))
+		return;
+
+	if (!UI::Toggled)
+		EmitStrafe(pCommand);
+
+	// A cmd none of ours rebuilt still has to start where the game wrote it from. With the menu open as well: anti-aim
+	// keeps turning cmds then (spin 180 with the menu open walked backwards on W).
+	FixTickStart(pCommand);
+}
+
+void Movement::Run(CUserCmd* pCommand)
+{
+	TricksActive = false;
+	Replaying = false;
+	MoveRebuiltCommand = 0;
+	CmdClockStart = std::chrono::steady_clock::now();
+
+	if (!pCommand || !pCommand->CSGOUserCmd.BaseUserCmd)
+		return;
+
+	// your keys before any of ours (the quick stop leaves an axis you hold alone)
+	OwnMoveKeys = pCommand->ButtonState.Value & MOVE_KEYS;
+
+	// before anything moves the services: the start of this cmd's tick, for TickStartMove on every pass
+	if (Globals::LocalPlayerPawn)
+		CaptureTickStart(pCommand);
+
+	if (UI::Toggled)
+		return;
+
+	// where the player looks before the aim assist may turn the view
+	Vector3D viewAngles(0.f, 0.f, 0.f);
+	if (Interfaces::pCSGOInput)
+	{
+		if (Vector3D* pViewAngles = Interfaces::pCSGOInput->GetViewAngles())
+			viewAngles = *pViewAngles;
+	}
+
+	MoveState state;
+	if (!BuildState(state))
+	{
+		FiremanActive = false;
+		return;
+	}
+
+	if (!TricksWanted())
+	{
+		Record.Valid = false;
+		Plan.Valid = false;
+		RiseBugActive = false;
+		HeadSurfActive = false;
+		TextureBugActive = false;
+		PixelRecodeActive = false;
+		LegSurfActive = false;
+		EdgeSkipActive = false;
+		ResetFireman();
+		return;
+	}
+
+	const ULONGLONG now = GetTickCount64();
+
+	// a later pass over a command that was already decided
+	if (Record.Valid && Record.Command == pCommand->CommandNumber && now - Record.Time < 1000)
+	{
+		TricksActive = true;
+		Replaying = true;
+		ReplayRecord(pCommand);
+		return;
+	}
+
+	PreState pre;
+	if (!BuildPreState(state, pre))
+	{
+		static bool reported = false;
+		if (!reported)
+		{
+			reported = true;
+			MESSAGE_ERROR("movement: the movement services could not be read, bhop / strafe / jumpbug / edgebug / pixelsurf are off");
+		}
+
+		return;
+	}
+
+	pre.ViewAngles = viewAngles;
+
+	// the drawn origin trails the tick start by up to one tick; the last cmd's prediction ends exactly there
+	if (Prediction::Post.Valid && Prediction::PostCommand + 1 == pCommand->CommandNumber && (Prediction::Post.Origin - pre.Origin).Length() < 64.f)
+	{
+		static ULONGLONG lastOriginLog = 0;
+		if (now - lastOriginLog > 2000)
+		{
+			lastOriginLog = now;
+			MESSAGE_INFO("[movement] tick start: drawn origin off by %.3f from the predicted one", (Prediction::Post.Origin - pre.Origin).Length());
+		}
+		pre.Origin = Prediction::Post.Origin;
+	}
+
+	// the cmd as the game built it: the ragebot and anti-aim change its keys and angles later
+	CBaseUserCmdPB* pBaseCmd = pCommand->CSGOUserCmd.BaseUserCmd;
+	pre.Buttons = pCommand->ButtonState.Value;
+	pre.BaseForward = pBaseCmd->ForwardMove;
+	pre.BaseLeft = pBaseCmd->SideMove;
+	pre.BaseYaw = pBaseCmd->ViewAngles ? pBaseCmd->ViewAngles->Angle.y : viewAngles.y;
+
+	Pre = pre;
+
+	Record = CommandRecord{};
+	Record.Valid = true;
+	Record.Command = pCommand->CommandNumber;
+	Record.Time = now;
+
+	TricksActive = true;
+	RunHeld = RiseBugActive || HeadSurfActive || TextureBugActive;
+	EdgeBugActive = false;
+	EdgeSkipActive = false;
+	PixelSurfActive = false;
+	TextureBugActive = false;
+	PixelRecodeActive = false;
+	LegSurfActive = false;
+
+	// fireman (user 12-05): passive, only while no move key is held; a key stands it down, mid-ride too. Binds never
+	// outrank it (an always-on edge jump bind made it yield forever); ej / lj / jb run when it does not own the cmd
+	const bool userSteering = (Pre.Buttons & MOVE_KEYS) != 0 || std::fabsf(Pre.BaseForward) > 0.1f || std::fabsf(Pre.BaseLeft) > 0.1f;
+	// user 12-06: style "always" ran it every cmd without move keys (widget hides the style) -> always = hold
+	const key_bind_t& frKey = GET_VARIABLE(g_variables.m_mv_fireman_key, key_bind_t);
+	const bool frBind = frKey.m_key_style != 0 ? BindActive(g_variables.m_mv_fireman_key) : n_practice::hold_active(frKey.m_key);
+	const bool frHeld = FiremanVars::Enabled && frBind && !userSteering;
+	const bool frSide = FiremanVars::Enabled && BindActive(g_variables.m_mv_fireman_side_key);
+
+	// on a ladder only the ladder pieces; risebug / head surf end their rides there themselves
+	if (state.OnLadder)
+	{
+		HeadSurfActive = false;
+
+		// only the fireman writes in ladder movement while it owns it
+		Fireman(pCommand, frHeld, frSide, nullptr);
+		if (FiremanActive)
+		{
+			if (Record.StepCount)
+				SortSubtickSteps(pCommand);
+			return;
+		}
+
+		RiseBug(pCommand, Pre);
+		HeadSurf(pCommand, Pre);
+		if (InstantDescent(pCommand, Pre))
+			return;
+		EdgeJump(pCommand, Pre);
+		LadderRegrab(pCommand, Pre);
+		if (Record.StepCount)
+			SortSubtickSteps(pCommand);
+		return;
+	}
+
+
+	// order: pixelsurf, edgebug, texturebug, risebug / head surf, then jumps / bhop / strafe. The
+	// first that owns the cmd ends the chain; risebug / head surf end their own runs when one before them owns it.
+	// the hs bind joins the ps / tb engine call unless the old head surf held the last cmd (it goes first then)
+	LegSurfHeadWanted = HeadEngineWanted(pCommand->CommandNumber);
+	HeadSurfActive = false;
+
+	// a ladder locked / ridden under the fireman bind goes first (log 12-09: head surf took the -600 u/s catch cmd)
+	const bool frFirst = frHeld && FiremanClaims();
+	if (frFirst)
+	{
+		Fireman(pCommand, frHeld, frSide, nullptr);
+		if (FiremanActive)
+		{
+			if (Record.StepCount)
+				SortSubtickSteps(pCommand);
+			return;
+		}
+	}
+
+	// pixelsurf / texturebug binds: the leg surf engine (ps slot first; the tb slot only if the ps slot did not search)
+	PixelSurfRide(pCommand, Pre);
+	if (PixelRecodeActive)
+		EdgeBugFeedback(pCommand->CommandNumber, Pre);
+	else
+		EdgeBug(pCommand, Pre);
+	TextureBug(pCommand, Pre);
+	RiseBug(pCommand, Pre);
+	HeadSurf(pCommand, Pre);
+	HeadSurfEngine(pCommand, Pre);
+
+	const bool ebOwns = EdgeBugActive || EdgeAssistMoves(pCommand->CommandNumber);
+	const bool earlier = PixelRecodeActive || ebOwns || TextureBugActive || RiseBugActive || HeadSurfActive;
+	const char* frOwner = PixelRecodeActive ? "Pixelsurf owns command" : ebOwns ? "Edgebug owns command" : TextureBugActive ? "Texturebug owns command"
+		: (RiseBugActive || HeadSurfActive) ? "Rise Bug / Wallsurf owns command" : nullptr;
+	if (!frFirst)
+		Fireman(pCommand, frHeld, frSide, frOwner);
+	if (earlier || FiremanActive)
+	{
+		if (FiremanActive && Record.StepCount)
+			SortSubtickSteps(pCommand);
+		return;
+	}
+
+	EdgeJump(pCommand, Pre);
+	EdgeStop(pCommand, Pre);
+	LadderRegrab(pCommand, Pre);
+	JumpBug(pCommand, Pre);
+	SnapTap(pCommand, Pre);
+	CrouchBug(pCommand, Pre);
+	DelayHop(pCommand, Pre);
+	AutoDuck(pCommand, Pre);
+	JumpDuckHold(pCommand, Pre);
+	Bhop(pCommand, Pre);
+	LongJump(pCommand, Pre);
+	MiniJump(pCommand, Pre);
+	BlockBot(pCommand, Pre);
+
+	if (Record.StepCount)
+		SortSubtickSteps(pCommand);
+
+	PlanStrafe(pCommand, Pre);
+}
+
+void Movement::Paint()
+{
+	if (UI::Toggled || !Globals::LocalPlayerPawn || !Globals::LocalPlayerPawn->IsEntityAlive())
+		return;
+
+	DrawRiseBug();
+	DrawHeadSurf();
+	DrawEdgeBug();
+}

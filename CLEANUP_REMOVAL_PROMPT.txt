@@ -1,0 +1,24 @@
+RECONSTRUCTED CLEANUP REMOVAL PROMPT
+
+Note: this is reconstructed from the recorded acceptance criteria and completed-work notes; it is not a verbatim copy of the original long prompt.
+
+Clean the CS2 project in source, removing feature behavior and all related settings, menu controls, config/serialization entries, and project registrations as applicable. Do not merely hide controls while leaving implementations behind.
+
+Remove these behaviors/features:
+- Points trick counter/API and Points HUD; Minesweeper; Discord RPC.
+- Auto-buy/auto-revive; healthshot effects; low-FPS warning behavior/settings.
+- Streamer-mode label masking, while preserving custom local naming.
+- Air Duck; Legit Auto-Strafe; WallClimb; Slow Walk; Null Strafes; Fast Ladder; Ladder Glide; distance calculator; practice checkpoint/window behavior and bindings.
+- Sourcemod chat commands and Sourcemod chat hiding/filtering.
+- Displayed-log rendering and related log settings/handling.
+- Screen-image overlays, including menu/navigation, rendering, cache/helper bridge, config, and project references.
+- Hit-marker style/size/speed/thickness/outline customization. Keep the hit marker itself with fixed rendering values.
+
+Media acceptance criteria:
+- Keep a cover-art slot visible (real art when available, fallback glyph otherwise) and force the progress bar on.
+- Remove transport controls, their keybind settings, and command dispatch.
+- Remove media background, waveform, and lyrics features/behavior entirely.
+
+Keep AirStuck's internal planner/search use; remove only standalone AirStuck controls if specified. Do not remove unrelated grenade ESP features. Preserve other unrelated project behavior.
+
+This archive also includes the four upstream commits listed in UPSTREAM_COMPARE.md, merged on top of the cleanup. The merge preserves the cleanup removals. The grenade ESP source/menu/project entries were restored before packaging.
