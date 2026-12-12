@@ -12,6 +12,7 @@ namespace MovementInternal
 
 	bool LegSurfBindRun(CUserCmd* pCommand, const PreState& pre, bool leg, bool head, bool bounce, bool tb)
 	{
+<<<<<<< HEAD
 		// leg bounce and head bounce binds ride along on whichever slot makes the cmd's engine call
 		const bool legBounceBind = leg && Variables::Misc::LegBounce && Variables::Misc::LegBounceKey.IsActive();
 		const bool headBounceBind = head && Variables::Misc::HeadBounce && Variables::Misc::HeadBounceKey.IsActive();
@@ -20,22 +21,42 @@ namespace MovementInternal
 		sw.Head = head;
 		sw.Bounce = legBounceBind;
 		sw.HeadBounce = headBounceBind;
+=======
+		// the bounce and air stuck binds ride along on whichever slot makes the cmd's engine call
+		const bool bounceBind = bounce && Variables::Misc::Bounce && Variables::Misc::BounceKey.IsActive();
+		LegSurf::Switches sw;
+		sw.Leg = leg;
+		sw.Head = head;
+		sw.Bounce = bounceBind && Variables::Misc::BounceLeg;
+		sw.HeadBounce = bounceBind && Variables::Misc::BounceHead;
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		sw.AirStuck = false;
 		// the engine's boost flips its lean inside the tick: never legit
 		sw.Accel = LegSurfVars::Accel && !LegSurfVars::AccelLegit;
 		// a rising tick only searches bounces: the bounce bind's own duck pose / assist
 		if (sw.AnyBounce() && (pre.Velocity.z > LegSurf::RISE_VZ || (!leg && !head && !sw.AirStuck)))
 		{
+<<<<<<< HEAD
 			sw.DuckPose = LegSurfVars::DuckPose;  // bounce duck pose always enabled
+=======
+			sw.DuckPose = Variables::Misc::BounceDuckPose;
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			sw.AssistFov = Variables::Misc::BounceAssistFov;
 			sw.MaxTicks = Variables::Misc::BounceAssistTicks;
 		}
 		// the head surf bind alone: its own duck pose option, no surf assists
 		else if (head && !leg)
+<<<<<<< HEAD
 			sw.DuckPose = false;  // head surf duck pose always disabled
 		else
 		{
 			sw.DuckPose = LegSurfVars::DuckPose && !head;  // head surf duck pose always disabled
+=======
+			sw.DuckPose = Variables::Misc::HeadSurfDuckPose;
+		else
+		{
+			sw.DuckPose = LegSurfVars::DuckPose && (!head || Variables::Misc::HeadSurfDuckPose);
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			sw.AssistFov = tb ? Variables::Misc::TextureBugAssistFov : LegSurfVars::AssistFov;
 			sw.MaxTicks = tb ? Variables::Misc::TextureBugAssistTicks : LegSurfVars::AssistTicks;
 		}

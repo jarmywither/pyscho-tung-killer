@@ -2315,7 +2315,11 @@ namespace MovementInternal
 
 	void PixelSurfClassic(CUserCmd* pCommand, const PreState& pre)
 	{
+<<<<<<< HEAD
 		s_advanced_search = true;  // advanced search always on (toggle removed)
+=======
+		s_advanced_search = GET_VARIABLE(g_variables.m_mv_pixel_surf_advanced, bool);
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		State.WriteAgain = false;
 		std::fill(LiveOff, LiveOff + 5, NAN);
 		NativeTried = 0;

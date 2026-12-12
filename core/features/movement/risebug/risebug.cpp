@@ -1654,7 +1654,11 @@ namespace MovementInternal
 		const auto railsOf = [&](float nx, float ny, double at, std::vector<WallEdges::Rail>& rails)
 			{
 				WallEdges::Find(nx, ny, at - 16.0 * (std::fabs(static_cast<double>(nx)) + std::fabs(static_cast<double>(ny))), search.Origin, search.Maxs.z, rails,
+<<<<<<< HEAD
 					true);  // RiseBugMinLength always 0 (no setting)
+=======
+					Climb.Active || Variables::Misc::RiseBugMinLength <= 0);
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 				rails.erase(std::remove_if(rails.begin(), rails.end(), [&](const WallEdges::Rail& rail)
 					{
 						return rail.Inside < -0.03 && !ComesOver(search, rail);
@@ -1846,7 +1850,11 @@ namespace MovementInternal
 		}
 
 		// nothing here that is long enough: the plain list would go up the short ones as well
+<<<<<<< HEAD
 		if (false  // RiseBugMinLength always 0 (no setting))
+=======
+		if (Variables::Misc::RiseBugMinLength > 0 && search.Rails.empty() && !Climb.Active)
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		{
 			EndRun("no edge of the minimum length");
 			return;
@@ -1972,13 +1980,21 @@ namespace MovementInternal
 
 	void DrawRiseBug()
 	{
+<<<<<<< HEAD
 		if (!Variables::Misc::RiseBug || !Variables::Misc::RiseBugShowSurfs)
+=======
+		if (!Variables::Misc::RiseBug || !Variables::Misc::RiseBugVisualise)
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			return;
 
 		WallEdges::Draw();
 
 		// the simple picture is the lines alone
+<<<<<<< HEAD
 		if (GetTickCount64() >= State.DrawUntil)  // RiseBugSimple always true (show surfs)
+=======
+		if (Variables::Misc::RiseBugSimple || GetTickCount64() >= State.DrawUntil)
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			return;
 
 		const Colors color = State.ShownHit ? Colors(255, 210, 60, 255) : State.ShownPlanned ? Colors(91, 214, 128, 255) : Colors(170, 180, 195, 220);

@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "C:\\Users\\yt_ZX\\Downloads\\rep-cs2-full-source\\rep-cs2\\build\\live\\obj\\menu_tab_settings.cpp.obj.dt.obj",
+            "outputs": [
+                "C:\\Users\\yt_ZX\\Downloads\\rep-cs2-full-source\\rep-cs2\\build\\live\\obj\\menu_tab_settings.cpp.obj.dt.module.json",
+                "C:\\Users\\yt_ZX\\Downloads\\rep-cs2-full-source\\rep-cs2\\build\\live\\obj\\menu_tab_settings.cpp.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}

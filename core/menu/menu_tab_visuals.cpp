@@ -5,6 +5,11 @@
 
 void menu_vp_weather_precip( );
 void menu_vp_removals( );
+<<<<<<< HEAD
+=======
+void menu_vp_removals_viewmodel( );
+void menu_vp_removals_viewmodel_popup( );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 void menu_vp_hud_scope( );
 void menu_vp_hud_hat( );
 void menu_vp_hud_misc( );
@@ -314,6 +319,10 @@ void n_menu::impl_t::tab_visuals( )
 
 			menu_vp_surface( );
 
+<<<<<<< HEAD
+=======
+			menu_widgets::checkbox( "web on surface", &GET_VARIABLE( g_variables.m_web, bool ) );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			if ( GET_VARIABLE( g_variables.m_web, bool ) ) {
 				ImGui::OptionPopup(
 					"web settings",
@@ -417,11 +426,80 @@ void n_menu::impl_t::tab_visuals( )
 				menu_widgets::slider_float( "fov##world", &GET_VARIABLE( g_variables.m_world_fov, float ), -30.f, 60.f, "%.1f" );
 			}
 
+<<<<<<< HEAD
 
 
 
 
 
+=======
+			menu_widgets::checkbox( "flip world", &GET_VARIABLE( g_variables.m_flip_world, bool ) );
+			if ( GET_VARIABLE( g_variables.m_flip_world, bool ) )
+				menu_widgets::checkbox( "gun other side##flip world", &GET_VARIABLE( g_variables.m_flip_world_mirror_hand, bool ) );
+
+			menu_widgets::checkbox( "viewmodel offset", &GET_VARIABLE( g_variables.m_viewmodel_offset_enable, bool ) );
+			if ( GET_VARIABLE( g_variables.m_viewmodel_offset_enable, bool ) ) {
+				ImGui::OptionPopup(
+					"viewmodel offset settings",
+					[ & ]( ) {
+						menu_widgets::slider_float( "x##viewmodel", &GET_VARIABLE( g_variables.m_viewmodel_x, float ), -30.f, 30.f, "%.2f" );
+						menu_widgets::slider_float( "y##viewmodel", &GET_VARIABLE( g_variables.m_viewmodel_y, float ), -30.f, 30.f, "%.2f" );
+						menu_widgets::slider_float( "z##viewmodel", &GET_VARIABLE( g_variables.m_viewmodel_z, float ), -30.f, 30.f, "%.2f" );
+						menu_widgets::slider_float( "roll##viewmodel", &GET_VARIABLE( g_variables.m_viewmodel_roll, float ), -180.f, 180.f, "%.1f" );
+						menu_vp_removals_viewmodel_popup( );
+					},
+					ImVec2( 220.f, -1.f ) );
+			}
+
+			menu_widgets::checkbox( "viewmodel fov", &GET_VARIABLE( g_variables.m_viewmodel_fov_enable, bool ) );
+			if ( GET_VARIABLE( g_variables.m_viewmodel_fov_enable, bool ) ) {
+				ImGui::OptionPopup(
+					"viewmodel fov settings",
+					[ & ]( ) { menu_widgets::slider_float( "fov##viewmodel", &GET_VARIABLE( g_variables.m_viewmodel_fov, float ), 1.f, 179.f, "%.1f" ); },
+					ImVec2( 220.f, -1.f ) );
+			}
+
+			menu_widgets::checkbox( "weapon sway", &GET_VARIABLE( g_variables.m_weapon_sway, bool ) );
+			if ( GET_VARIABLE( g_variables.m_weapon_sway, bool ) ) {
+				ImGui::OptionPopup(
+					"weapon sway settings",
+					[ & ]( ) {
+						menu_widgets::slider_float( "scale##weapon sway", &GET_VARIABLE( g_variables.m_weapon_sway_scale, float ), 0.f, 50.f, "%.2f" );
+					},
+					ImVec2( 220.f, -1.f ) );
+			}
+
+			menu_widgets::checkbox( "weapon sheen", &GET_VARIABLE( g_variables.m_weapon_sheen, bool ) );
+			if ( GET_VARIABLE( g_variables.m_weapon_sheen, bool ) ) {
+				ImGui::OptionPopup(
+					"weapon sheen settings",
+					[ & ]( ) {
+						menu_widgets::color( "color##weapon sheen color", &GET_VARIABLE( g_variables.m_weapon_sheen_color, c_color ),
+						                   color_picker_alpha_flags );
+						menu_widgets::slider_float( "delay##weapon sheen", &GET_VARIABLE( g_variables.m_weapon_sheen_delay, float ), 0.f, 10.f, "%.1f s",
+						                    ImGuiSliderFlags_AlwaysClamp );
+						menu_widgets::checkbox( "normal blend##weapon sheen", &GET_VARIABLE( g_variables.m_weapon_sheen_normal, bool ) );
+						if ( GET_VARIABLE( g_variables.m_weapon_sheen_normal, bool ) )
+							menu_widgets::slider_float( "envmap##weapon sheen", &GET_VARIABLE( g_variables.m_weapon_sheen_env, float ), 0.f, 10.f, "%.1f",
+							                    ImGuiSliderFlags_AlwaysClamp );
+					},
+					ImVec2( 220.f, -1.f ) );
+			}
+
+			menu_widgets::checkbox( "bob changer", &GET_VARIABLE( g_variables.m_viewmodel_bob, bool ) );
+			if ( GET_VARIABLE( g_variables.m_viewmodel_bob, bool ) ) {
+				ImGui::OptionPopup(
+					"bob changer settings",
+					[ & ]( ) {
+						menu_widgets::slider_float( "cycle", &GET_VARIABLE( g_variables.m_viewmodel_bob_cycle, float ), 0.f, 5.f, "%.2f" );
+						menu_widgets::slider_float( "vertical", &GET_VARIABLE( g_variables.m_viewmodel_bob_vertical, float ), 0.f, 10.f, "%.2f" );
+						menu_widgets::slider_float( "lateral", &GET_VARIABLE( g_variables.m_viewmodel_bob_lateral, float ), 0.f, 10.f, "%.2f" );
+						menu_widgets::slider_float( "lower amount", &GET_VARIABLE( g_variables.m_viewmodel_bob_lower, float ), 0.f, 100.f, "%.1f" );
+					},
+					ImVec2( 220.f, -1.f ) );
+			}
+			menu_vp_removals_viewmodel( );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		}
 		menu_group_end( );
 
@@ -509,6 +587,20 @@ void n_menu::impl_t::tab_visuals( )
 					ImVec2( 220.f, -1.f ) );
 			}
 
+<<<<<<< HEAD
+=======
+			menu_widgets::checkbox( "footstep fx", &GET_VARIABLE( g_variables.m_footstep_fx, bool ) );
+			if ( GET_VARIABLE( g_variables.m_footstep_fx, bool ) ) {
+				menu_widgets::combo( "type##footstep fx", &GET_VARIABLE( g_variables.m_footstep_fx_type, int ),
+				              "blood\0feathers\0fireball\0slime\0confetti\0splash\0ring trail\0" );
+				menu_widgets::checkbox( "custom color##footstep fx", &GET_VARIABLE( g_variables.m_footstep_fx_custom_color, bool ) );
+				if ( GET_VARIABLE( g_variables.m_footstep_fx_custom_color, bool ) ) {
+					ImGui::SameLine( );
+					menu_widgets::color( "##footstep fx color picker", &GET_VARIABLE( g_variables.m_footstep_fx_color, c_color ),
+					                   color_picker_alpha_flags );
+				}
+			}
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 			menu_widgets::combo( "ragdoll gravity", &GET_VARIABLE( g_variables.m_ragdoll_gravity, int ), "off\0away\0fly up\0" );
 			if ( GET_VARIABLE( g_variables.m_ragdoll_gravity, int ) > 0 )
@@ -522,6 +614,10 @@ void n_menu::impl_t::tab_visuals( )
 				                   color_picker_alpha_flags );
 			}
 
+<<<<<<< HEAD
+=======
+			menu_vp_hud_hat( );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		}
 		menu_group_end( );
 
@@ -531,7 +627,11 @@ void n_menu::impl_t::tab_visuals( )
 			menu_widgets::checkbox( "remove hud elements", &GET_VARIABLE( g_variables.m_remove_hud_elements, bool ) );
 			if ( GET_VARIABLE( g_variables.m_remove_hud_elements, bool ) ) {
 				menu_widgets::multiselect( "elements##remove hud", GET_VARIABLE( g_variables.m_removed_hud_elements, std::vector< bool > ),
+<<<<<<< HEAD
 			                       { "health & armor", "ammo", "weapon selection", "money", "timer & team counter", "chat",
+=======
+			                       { "health & armor", "ammo", "weapon selection", "killfeed", "radar", "money", "timer & team counter", "chat",
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			                         "alerts", "hint text", "radio", "vote", "spectator panel", "death cam", "win panel", "c4 icon (under radar)",
 			                         "left health bar" },
 			                       GET_VARIABLE( g_variables.m_removed_hud_elements, std::vector< bool > ).size( ) );
@@ -552,6 +652,19 @@ void n_menu::impl_t::tab_visuals( )
 			menu_widgets::checkbox( "remove first person legs", &GET_VARIABLE( g_variables.m_remove_first_person_legs, bool ) );
 			menu_widgets::checkbox( "remove visual recoil", &GET_VARIABLE( g_variables.m_remove_visual_recoil, bool ) );
 			menu_widgets::checkbox( "remove scope overlay", &GET_VARIABLE( g_variables.m_remove_scope, bool ) );
+<<<<<<< HEAD
+=======
+			menu_widgets::checkbox( "instant scope", &GET_VARIABLE( g_variables.m_instant_scope, bool ) );
+			menu_vp_removals( );
+
+			menu_vp_world_removals( );
+		}
+		menu_group_end( );
+
+		if ( menu_group_begin( "map geometry" ) ) {
+			menu_vp_mapgeo( );
+		}
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		menu_group_end( );
 
 		menu_columns_end( );
@@ -593,6 +706,50 @@ void n_menu::impl_t::tab_visuals( )
 					ImVec2( 220.f, -1.f ) );
 			}
 
+<<<<<<< HEAD
+=======
+			/* real res untouched: finished frame (world + hud + menus + overlays) crunched to the res and scaled back up */
+			menu_widgets::checkbox( "resolution spoofer", &GET_VARIABLE( g_variables.m_resolution_spoof, bool ) );
+			if ( GET_VARIABLE( g_variables.m_resolution_spoof, bool ) ) {
+				ImGui::OptionPopup(
+					"resolution spoofer settings",
+					[ & ]( ) {
+						struct res_t {
+							int m_width, m_height;
+							const char* m_aspect;
+						};
+
+						static constexpr res_t k_resolutions[] = {
+							{ 1920, 1440, "4:3" },  { 1920, 1080, "16:9" }, { 1680, 1050, "16:10" }, { 1600, 1200, "4:3" },
+							{ 1600, 900, "16:9" },  { 1440, 1080, "4:3" },  { 1440, 900, "16:10" },  { 1366, 768, "16:9" },
+							{ 1280, 1024, "5:4" },  { 1280, 960, "4:3" },   { 1280, 800, "16:10" },  { 1280, 720, "16:9" },
+							{ 1200, 900, "4:3" },   { 1152, 864, "4:3" },   { 1024, 768, "4:3" },    { 1024, 576, "16:9" },
+							{ 960, 720, "4:3" },    { 960, 540, "16:9" },   { 800, 600, "4:3" },     { 640, 480, "4:3" },
+						};
+
+						int& width  = GET_VARIABLE( g_variables.m_resolution_spoof_width, int );
+						int& height = GET_VARIABLE( g_variables.m_resolution_spoof_height, int );
+
+						// real back buffer from Present; 0 before the first frame = list everything
+						const int screen_width  = g_resolution_spoof.m_screen_width;
+						const int screen_height = g_resolution_spoof.m_screen_height;
+
+						const std::string preview = std::to_string( width ) + "x" + std::to_string( height );
+
+						if ( ImGui::BeginCombo( "resolution##res spoof", preview.c_str( ) ) ) {
+							for ( const res_t& res : k_resolutions ) {
+								if ( screen_width > 0 && ( res.m_width > screen_width || res.m_height > screen_height ||
+								                           ( res.m_width == screen_width && res.m_height == screen_height ) ) )
+									continue;
+
+								const std::string label = std::to_string( res.m_width ) + "x" + std::to_string( res.m_height ) + "  " + res.m_aspect;
+
+								if ( ImGui::Selectable( label.c_str( ), width == res.m_width && height == res.m_height ) ) {
+									width  = res.m_width;
+									height = res.m_height;
+								}
+							}
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 							ImGui::EndCombo( );
 						}
@@ -600,6 +757,12 @@ void n_menu::impl_t::tab_visuals( )
 						// off: square pixels at the res's line count, world keeps the screen shape
 						menu_widgets::checkbox( "stretch to fill##res spoof", &GET_VARIABLE( g_variables.m_resolution_spoof_stretch, bool ) );
 
+<<<<<<< HEAD
+=======
+						menu_widgets::checkbox( "scale net graph##res spoof", &GET_VARIABLE( g_variables.m_resolution_spoof_net_graph, bool ) );
+					},
+					ImVec2( 220.f, -1.f ) );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			}
 
 			/* one shader pass over the finished back buffer in end_scene; menu drawn after, never graded */
@@ -809,6 +972,72 @@ void n_menu::impl_t::tab_visuals( )
 		menu_group_end( );
 
 		if ( menu_group_begin( "crosshair" ) ) {
+<<<<<<< HEAD
+=======
+			menu_widgets::checkbox( "sniper crosshair", &GET_VARIABLE( g_variables.m_sniper_crosshair, bool ) );
+
+			if ( GET_VARIABLE( g_variables.m_sniper_crosshair, bool ) ) {
+				ImGui::OptionPopup(
+					"sniper crosshair settings",
+					[ & ]( ) {
+						menu_widgets::combo( "style##sniper crosshair style", &GET_VARIABLE( g_variables.m_sniper_crosshair_style, int ),
+					                  "clarity\0kamidere\0interwebz\0custom\0" );
+
+						const int style = GET_VARIABLE( g_variables.m_sniper_crosshair_style, int );
+
+						menu_widgets::color( "color##sniper crosshair color", &GET_VARIABLE( g_variables.m_sniper_crosshair_color, c_color ),
+						                   color_picker_alpha_flags );
+
+						if ( style == 3 ) {
+							menu_widgets::slider_float( "size##sniper crosshair", &GET_VARIABLE( g_variables.m_sniper_crosshair_size, float ), 0.f, 10.f,
+							                    "%.1f" );
+							menu_widgets::slider_float( "thickness##sniper crosshair", &GET_VARIABLE( g_variables.m_sniper_crosshair_thickness, float ),
+							                    0.f, 3.f, "%.1f" );
+							menu_widgets::slider_float( "gap##sniper crosshair", &GET_VARIABLE( g_variables.m_sniper_crosshair_gap, float ), -5.f, 5.f,
+							                    "%.1f" );
+
+							menu_widgets::checkbox( "dot##sniper crosshair", &GET_VARIABLE( g_variables.m_sniper_crosshair_dot, bool ) );
+
+							menu_widgets::checkbox( "t style##sniper crosshair", &GET_VARIABLE( g_variables.m_sniper_crosshair_t, bool ) );
+
+							menu_widgets::checkbox( "outline##sniper crosshair", &GET_VARIABLE( g_variables.m_sniper_crosshair_outline, bool ) );
+						}
+
+						if ( style == 2 ) {
+							menu_widgets::color( "dot color##sniper crosshair dot color",
+							                   &GET_VARIABLE( g_variables.m_sniper_crosshair_dot_color, c_color ), color_picker_alpha_flags );
+
+							menu_widgets::slider_float( "size##sniper crosshair interwebz size",
+							                    &GET_VARIABLE( g_variables.m_sniper_crosshair_interwebz_size, float ), 0.5f, 4.f, "%.1fx" );
+
+							menu_widgets::slider_int( "thickness##sniper crosshair interwebz thickness",
+							                  &GET_VARIABLE( g_variables.m_sniper_crosshair_interwebz_thickness, int ), 1, 8, "%d px" );
+
+							menu_widgets::slider_int( "gap##sniper crosshair interwebz gap",
+							                  &GET_VARIABLE( g_variables.m_sniper_crosshair_interwebz_gap, int ), 0, 20, "%d px" );
+
+							menu_widgets::checkbox( "arm corner outline##sniper crosshair interwebz arm corners",
+							                 &GET_VARIABLE( g_variables.m_sniper_crosshair_interwebz_arm_corners, bool ) );
+
+							menu_widgets::checkbox( "dot corner outline##sniper crosshair interwebz dot corners",
+							                 &GET_VARIABLE( g_variables.m_sniper_crosshair_interwebz_dot_corners, bool ) );
+						}
+
+						if ( style == 1 || style == 2 || ( style == 3 && GET_VARIABLE( g_variables.m_sniper_crosshair_outline, bool ) ) ) {
+							menu_widgets::color( "outline color##sniper crosshair outline color",
+							                   &GET_VARIABLE( g_variables.m_sniper_crosshair_outline_color, c_color ),
+							                   color_picker_alpha_flags );
+						}
+
+						if ( style == 3 && GET_VARIABLE( g_variables.m_sniper_crosshair_outline, bool ) ) {
+							menu_widgets::slider_float( "outline thickness##sniper crosshair",
+							                    &GET_VARIABLE( g_variables.m_sniper_crosshair_outline_thickness, float ), 0.1f, 3.f, "%.1f" );
+						}
+					},
+					ImVec2( 220.f, -1.f ) );
+			}
+
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			menu_widgets::checkbox( "custom crosshair", &GET_VARIABLE( g_variables.m_custom_crosshair, bool ) );
 
 			if ( GET_VARIABLE( g_variables.m_custom_crosshair, bool ) ) {
@@ -1049,10 +1278,71 @@ void n_menu::impl_t::tab_visuals( )
 					ImVec2( 220.f, -1.f ) );
 			}
 
+<<<<<<< HEAD
 
 
 			menu_vp_hud_misc( );
 
+=======
+			menu_widgets::checkbox( "square radar", &GET_VARIABLE( g_variables.m_square_radar, bool ) );
+
+			menu_widgets::checkbox( "keep killfeed", &GET_VARIABLE( g_variables.m_keep_killfeed, bool ) );
+
+			menu_vp_hud_misc( );
+
+			menu_widgets::checkbox( "custom net graph", &GET_VARIABLE( g_variables.m_net_graph, bool ) );
+
+			if ( GET_VARIABLE( g_variables.m_net_graph, bool ) ) {
+				ImGui::OptionPopup(
+					"net graph settings",
+					[ & ]( ) {
+						ImGui::TextDisabled( "shown with net_graph 1" );
+						ImGui::TextDisabled( "font: fonts > net graph" );
+
+						static constexpr int k_net_graph_map[] = { 0, 1, 2, 7, 10 };
+						auto& net_items                        = GET_VARIABLE( g_variables.m_net_graph_items, std::vector< bool > );
+						std::vector< bool > net_shown;
+						for ( const int index : k_net_graph_map )
+							net_shown.push_back( index < static_cast< int >( net_items.size( ) ) && net_items[ index ] );
+						if ( menu_widgets::multiselect( "shown##net graph", net_shown, { "fps", "frame var", "ping", "tick", "server type" },
+						                        static_cast< int >( net_shown.size( ) ) ) )
+							for ( int i = 0; i < IM_ARRAYSIZE( k_net_graph_map ); i++ )
+								if ( k_net_graph_map[ i ] < static_cast< int >( net_items.size( ) ) )
+									net_items[ k_net_graph_map[ i ] ] = net_shown[ i ];
+						menu_widgets::checkbox( "lerp##net graph", &GET_VARIABLE( g_variables.m_net_graph_lerp, bool ) );
+
+						menu_widgets::color( "text color##net graph", &GET_VARIABLE( g_variables.m_net_graph_color, c_color ), color_picker_alpha_flags );
+						menu_widgets::checkbox( "warning colors##net graph", &GET_VARIABLE( g_variables.m_net_graph_warn_colors, bool ) );
+						if ( GET_VARIABLE( g_variables.m_net_graph_warn_colors, bool ) ) {
+							menu_widgets::color( "low / mid / high##net graph warn3", &GET_VARIABLE( g_variables.m_net_graph_warn3, c_color ),
+							                   color_picker_alpha_flags );
+							ImGui::SameLine( );
+							menu_widgets::color( "##net graph warn2", &GET_VARIABLE( g_variables.m_net_graph_warn2, c_color ), color_picker_alpha_flags, 1 );
+							ImGui::SameLine( );
+							menu_widgets::color( "##net graph warn1", &GET_VARIABLE( g_variables.m_net_graph_warn1, c_color ), color_picker_alpha_flags, 2 );
+						}
+
+						menu_widgets::combo( "text style##net graph", &GET_VARIABLE( g_variables.m_net_graph_text_style, int ), "none\0shadow\0outline\0" );
+						if ( GET_VARIABLE( g_variables.m_net_graph_text_style, int ) != 0 )
+							menu_widgets::color( "outline color##net graph", &GET_VARIABLE( g_variables.m_net_graph_outline_color, c_color ),
+							                   color_picker_alpha_flags );
+
+						menu_widgets::checkbox( "background##net graph", &GET_VARIABLE( g_variables.m_net_graph_background, bool ) );
+						if ( GET_VARIABLE( g_variables.m_net_graph_background, bool ) ) {
+							ImGui::SameLine( );
+							menu_widgets::color( "##net graph background color", &GET_VARIABLE( g_variables.m_net_graph_background_color, c_color ),
+							                   color_picker_alpha_flags );
+						}
+
+						menu_widgets::slider_int( "x##net graph", &GET_VARIABLE( g_variables.m_net_graph_x, int ), -1, g_ctx.m_width,
+						                  GET_VARIABLE( g_variables.m_net_graph_x, int ) < 0 ? "stock" : "%d px" );
+						menu_widgets::slider_int( "y##net graph", &GET_VARIABLE( g_variables.m_net_graph_y, int ), -1, g_ctx.m_height,
+						                  GET_VARIABLE( g_variables.m_net_graph_y, int ) < 0 ? "stock" : "%d px" );
+					},
+					ImVec2( 220.f, -1.f ) );
+			}
+		}
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		menu_group_end( );
 
 		if ( menu_group_begin( "hud style" ) ) {
@@ -1084,6 +1374,11 @@ void n_menu::impl_t::tab_visuals( )
 						menu_widgets::checkbox( "spectator list", &GET_VARIABLE( g_variables.m_chud_hud_spectators, bool ) );
 
 						if ( GET_VARIABLE( g_variables.m_chud_hud_spectators, bool ) ) {
+<<<<<<< HEAD
+=======
+							menu_widgets::checkbox( "spectator avatars##chud",
+							                 &GET_VARIABLE( g_variables.m_chud_hud_spectator_avatars, bool ) );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 							menu_widgets::slider_int( "spectator max width##chud",
 							                  &GET_VARIABLE( g_variables.m_chud_hud_spectator_max_width, int ), 60, 600, "%d px" );
@@ -1126,6 +1421,57 @@ void n_menu::impl_t::tab_visuals( )
 					ImVec2( 220.f, -1.f ) );
 			}
 
+<<<<<<< HEAD
+=======
+			menu_widgets::checkbox( "call of duty 4 hud", &GET_VARIABLE( g_variables.m_cod4_hud, bool ) );
+
+			if ( GET_VARIABLE( g_variables.m_cod4_hud, bool ) ) {
+				ImGui::OptionPopup(
+					"call of duty 4 hud settings",
+					[ & ]( ) {
+						if ( !ImGui::BeginTable( "##cod4 columns", 2, ImGuiTableFlags_SizingStretchSame ) )
+							return;
+						ImGui::TableNextColumn( );
+						ImGui::Label( "hardpoint key" );
+						menu_widgets::keybind( "hardpoint key##cod4", &GET_VARIABLE( g_variables.m_cod4_hud_hardpoint_key, key_bind_t ), false );
+
+						ImGui::TableNextColumn( );
+						n_cod4_hud::draw_options( );
+						ImGui::EndTable( );
+					},
+					ImVec2( 440.f, -1.f ) );
+			}
+
+			menu_widgets::checkbox( "urban terror hud", &GET_VARIABLE( g_variables.m_urt_hud, bool ) );
+
+			if ( GET_VARIABLE( g_variables.m_urt_hud, bool ) ) {
+				ImGui::OptionPopup(
+					"urban terror hud settings",
+					[ & ]( ) {
+						ImGui::Label( "minimap toggle key" );
+						menu_widgets::keybind( "minimap toggle key##urt", &GET_VARIABLE( g_variables.m_urt_hud_map_key, key_bind_t ), false );
+
+						n_urt_hud::draw_options( );
+					},
+					ImVec2( 640.f, -1.f ) );
+			}
+
+			menu_widgets::checkbox( "gta san andreas hud", &GET_VARIABLE( g_variables.m_gta_hud, bool ) );
+
+			if ( GET_VARIABLE( g_variables.m_gta_hud, bool ) ) {
+				ImGui::OptionPopup(
+					"gta san andreas hud settings",
+					[ & ]( ) {
+						// sa radar = 180 m on foot; 39.37 u/m is true scale (almost the whole map), lower = closer
+						menu_widgets::slider_float( "radar units per metre##gta", &GET_VARIABLE( g_variables.m_gta_hud_radar_units, float ), 4.f, 39.37f, "%.1f",
+						                    ImGuiSliderFlags_AlwaysClamp );
+
+						n_gta_hud::draw_options( );
+					},
+					ImVec2( 220.f, -1.f ) );
+			}
+
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			if ( ImGui::Button( "force hud update", ImVec2( -1.f, 15.f ) ) ) {
 				g_scaleform.m_should_force_reload = true;
 				g_scaleform.m_should_force_update = true;

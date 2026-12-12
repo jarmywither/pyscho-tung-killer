@@ -455,7 +455,11 @@ namespace MovementInternal
 		if (JumpBugActive || BhopPressCommand == pCommand->CommandNumber || BlockBotCommand == pCommand->CommandNumber)
 			return;
 
+<<<<<<< HEAD
 		const bool airOn = true && BindActive(g_variables.m_mv_air_strafe_key);  // air strafe: always on, always advanced
+=======
+		const bool airOn = GET_VARIABLE(g_variables.m_mv_air_strafe, bool) && BindActive(g_variables.m_mv_air_strafe_key);
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 		bool quantizedHandled = false;
 		if (airOn && GET_VARIABLE(g_variables.m_mv_strafe_quantized, bool))

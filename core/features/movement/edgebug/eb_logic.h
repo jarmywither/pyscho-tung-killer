@@ -40,9 +40,14 @@ namespace EdgeBugLogic
 	{
 		if ( !std::isfinite( vz0 ) || !std::isfinite( vz ) || !std::isfinite( g ) || !std::isfinite( speed0 ) || !std::isfinite( speed ) || g <= 0.f )
 			return false;
+<<<<<<< HEAD
 		const float vertical_tolerance = enhanced ? std::clamp( g * 0.45f, 1.f, 4.f ) : std::max( 1.f, -vz0 * 0.25f );
 		const float speed_retention  = enhanced ? 0.40f : 0.50f;
 		return vz < 1.f - g && vz > -g - vertical_tolerance && speed > 1.f && speed >= speed0 * speed_retention;
+=======
+		const float vertical_tolerance = enhanced ? std::clamp( g * 0.35f, 1.f, 3.f ) : std::max( 1.f, -vz0 * 0.25f );
+		return vz < 1.f - g && vz > -g - vertical_tolerance && speed > 1.f && speed >= speed0 * 0.5f;
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	}
 	// a run may rise before it falls ( search while rising ); up again after it fell = bounced, over
 	inline bool run_over( bool grounded, float vz, bool& fell )
@@ -112,13 +117,20 @@ namespace EdgeBugLogic
 		{ 0.40f, 0.f, 0.f, 2.2f },  { 0.30f, 0.f, 0.f, 2.0f },  { 1.50f, 0.f, 0.f, 4.5f },
 		{ 2.00f, 0.f, 0.f, 5.5f },  { 0.25f, 0.f, 0.f, 1.8f },  { 2.50f, 0.f, 0.f, 6.0f },
 		{ 0.20f, 0.f, 0.f, 1.5f },  { 3.00f, 0.f, 0.f, 7.0f },  { 4.00f, 0.f, 0.f, 9.0f },
+<<<<<<< HEAD
 		{ 5.00f, 0.f, 0.f, 10.5f }, { 0.15f, 0.f, 0.f, 1.2f }, { 6.00f, 0.f, 0.f, 11.0f },
+=======
+		{ 5.00f, 0.f, 0.f, 10.5f },
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	};
 	inline constexpr AbsBand k_enhanced_abs[] = {
 		{ 20.f, 10.f }, { 4.f, 2.5f },  { 35.f, 13.f },  { 55.f, 18.f }, { 75.f, 23.f },
 		{ 3.f, 2.0f },  { 90.f, 28.f }, { 100.f, 32.f }, { 2.5f, 1.5f }, { 110.f, 35.f },
 		{ 120.f, 38.f },{ 2.0f, 1.2f }, { 1.0f, 0.8f },  { 130.f, 22.f },{ 140.f, 24.f },
+<<<<<<< HEAD
 		{ 0.5f, 0.8f }, { 150.f, 26.f }, { 160.f, 28.f },
+=======
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	};
 	inline constexpr GravBand k_edge_grav[] = { { 0.f, 0.f, 12.f, 4.5f }, { 0.f, 0.f, 18.f, 6.5f } };
 	inline constexpr AbsBand k_edge_abs[] = {
@@ -128,12 +140,18 @@ namespace EdgeBugLogic
 	inline constexpr ChgBand k_enhanced_chg[] = {
 		{ 15.f, 20.f, 11.f }, { 25.f, 35.f, 15.f }, { 40.f, 50.f, 20.f }, { 10.f, 15.f, 8.f },
 		{ 35.f, 45.f, 18.f }, { 50.f, 60.f, 23.f }, { 60.f, 70.f, 25.f }, { 80.f, 85.f, 30.f },
+<<<<<<< HEAD
 		{ 20.f, 30.f, 12.f }, { 90.f, 95.f, 32.f }, { 100.f, 105.f, 34.f },
+=======
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	};
 	inline constexpr RatioBand k_enhanced_ratio[] = {
 		{ 0.30f, 15.f }, { 0.20f, 10.f }, { 0.15f, 8.f }, { 0.25f, 12.f },
 		{ 0.18f, 9.f },  { 0.12f, 7.f },  { 0.08f, 5.f }, { 0.05f, 3.f },
+<<<<<<< HEAD
 		{ 0.22f, 10.f }, { 0.10f, 6.f }, { 0.03f, 2.f },
+=======
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	};
 	inline constexpr AbsBand k_enhanced_rise[] = { { 30.f, 18.f }, { 45.f, 28.f } };
 
@@ -143,7 +161,11 @@ namespace EdgeBugLogic
 	{
 		float vz0 = 0.f, vz = 0.f, g = 6.25f;
 		bool was_falling = false, on_ground = false;
+<<<<<<< HEAD
 		int mode = 0; // 0 normal 1 enhanced 2 ebanat 3 hybrid
+=======
+		int mode = 0; // 0 normal 1 enhanced 2 ebanat
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	};
 
 	template < class NearEdge, class SteepRing, class OnSlant >
@@ -165,6 +187,7 @@ namespace EdgeBugLogic
 				return true;
 			return vz0 < -g * 0.7f && std::round( vz ) == -std::round( g );
 		}
+<<<<<<< HEAD
 		if ( c.mode == 3 ) {
 			// Hybrid: run normal + enhanced + ebanat checks, return true if any hits
 			bool normal_hit = false, enhanced_hit = false, ebanat_hit = false;
@@ -193,6 +216,8 @@ namespace EdgeBugLogic
 			if ( vz0 < -g + 0.25f && vz0 < vz && vz < -g + 0.25f && !steep_ring( ) ) ebanat_hit = true;
 			return normal_hit || enhanced_hit || ebanat_hit;
 		}
+=======
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		const float change = std::fabs( vz - vz0 );
 		const float ratio  = vz0 != 0.f ? std::fabs( vz / vz0 ) : 0.f;
 		const bool bands   = [ & ] {

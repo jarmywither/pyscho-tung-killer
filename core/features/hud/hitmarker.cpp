@@ -2,12 +2,17 @@
 #include "../movement/movement.h"
 #include "vp_impacts.h"
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
 #include <utility>
+<<<<<<< HEAD
 #include <vector>
 
 // Forward declaration for g_damage_numbers (defined elsewhere in the codebase)
@@ -18,6 +23,8 @@ struct damage_number_t {
     double time;
 };
 extern std::vector<damage_number_t> g_damage_numbers;
+=======
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 
 namespace
@@ -29,9 +36,21 @@ namespace
 	float s_hitmarker_timer     = 0.0f;
 	bool s_show_hitmarker       = false;
 
+<<<<<<< HEAD
 
 	/* game thread only */
 
+=======
+	struct damage_number_t {
+		Vector3D m_origin{ };
+		int m_damage       = 0;
+		const void* m_victim = nullptr;
+		double m_spawn_time = 0.0;
+	};
+
+	/* game thread only */
+	std::vector< damage_number_t > g_damage_numbers{ };
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 	float hit_marker_duration( )
 	{
@@ -56,11 +75,25 @@ int n_hud::hitgroup_bone( const int hitgroup )
 
 void n_hud::hit_on_hurt( C_BaseEntity* victim, const int damage, const int hitgroup )
 {
+<<<<<<< HEAD
 	++g_hit_serial;
 
 	Movement::PlayTrickSound( Movement::trick_sound_hit );
 
 	if ( damage <= 0 )
+=======
+	if ( GET_VARIABLE( g_variables.m_hit_marker, bool ) )
+		++g_hit_serial;
+
+	static bool s_logged = false;
+	if ( !std::exchange( s_logged, true ) )
+		MESSAGE_INFO( "[f_hud] first own hit: hit sound %d type %d volume %.2f", GET_VARIABLE( g_variables.m_hit_sound, bool ),
+		              GET_VARIABLE( g_variables.m_hit_sound_type, int ), GET_VARIABLE( g_variables.m_hit_sound_volume, float ) );
+	if ( GET_VARIABLE( g_variables.m_hit_sound, bool ) )
+		Movement::PlayTrickSound( Movement::trick_sound_hit );
+
+	if ( !GET_VARIABLE( g_variables.m_damage_numbers, bool ) || damage <= 0 )
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		return;
 
 	Vector3D origin{ };
@@ -74,7 +107,20 @@ void n_hud::hit_on_hurt( C_BaseEntity* victim, const int damage, const int hitgr
 
 	const double current_time = now_seconds( );
 
+<<<<<<< HEAD
 
+=======
+	if ( GET_VARIABLE( g_variables.m_damage_numbers_stack, bool ) ) {
+		for ( auto& entry : g_damage_numbers ) {
+			if ( entry.m_victim != victim || current_time - entry.m_spawn_time > 0.35 )
+				continue;
+
+			entry.m_damage += damage;
+			entry.m_spawn_time = current_time;
+			return;
+		}
+	}
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 	if ( g_damage_numbers.size( ) >= 32 )
 		g_damage_numbers.erase( g_damage_numbers.begin( ) );
@@ -82,6 +128,47 @@ void n_hud::hit_on_hurt( C_BaseEntity* victim, const int damage, const int hitgr
 	g_damage_numbers.push_back( { origin, damage, victim, current_time } );
 }
 
+<<<<<<< HEAD
+=======
+void n_hud::hit_paint( frame_t& frame )
+{
+	if ( g_damage_numbers.empty( ) )
+		return;
+
+	if ( !GET_VARIABLE( g_variables.m_damage_numbers, bool ) || !frame.m_game.m_in_game ) {
+		g_damage_numbers.clear( );
+		return;
+	}
+
+	const float duration = GET_VARIABLE( g_variables.m_damage_numbers_duration, float );
+	const float rise     = GET_VARIABLE( g_variables.m_damage_numbers_speed, float );
+	const auto color     = GET_VARIABLE( g_variables.m_damage_numbers_color, c_color );
+
+	const double current_time = now_seconds( );
+
+	for ( auto it = g_damage_numbers.begin( ); it != g_damage_numbers.end( ); ) {
+		const float elapsed = static_cast< float >( current_time - it->m_spawn_time );
+
+		if ( elapsed < 0.f || elapsed >= duration || duration <= 0.f ) {
+			it = g_damage_numbers.erase( it );
+			continue;
+		}
+
+		Vector3D position = it->m_origin;
+		position.z += elapsed * rise;
+
+		ImVec2 out{ };
+		if ( world_to_screen( position, out ) ) {
+			const float fraction = elapsed / duration;
+			const float alpha    = fraction < 0.7f ? 1.f : 1.f - ( fraction - 0.7f ) / 0.3f;
+			frame.m_texts.push_back( { out, color.get_u32( alpha ), c_color( 0.f, 0.f, 0.f, 1.f ).get_u32( alpha ), std::to_string( it->m_damage ) } );
+		}
+
+		++it;
+	}
+}
+
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 void n_hud::hit_level_change( )
 {
 	g_damage_numbers.clear( );

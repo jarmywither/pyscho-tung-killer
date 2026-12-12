@@ -71,6 +71,7 @@ namespace
 	SRWLOCK LinesLock = SRWLOCK_INIT;
 	std::vector<Line> Lines;
 
+<<<<<<< HEAD
 	// how far the lines go (fixed at 2000u, no setting)
 	float Distance()
 	{
@@ -81,6 +82,18 @@ namespace
 	float LeastLength()
 	{
 		return 0.f;
+=======
+	// how far the lines go (the slider)
+	float Distance()
+	{
+		return static_cast<float>(std::clamp(Variables::Misc::RiseBugDistance, 100, 2000));
+	}
+
+	// the shortest stretch that counts (the slider)
+	float LeastLength()
+	{
+		return static_cast<float>(std::clamp(Variables::Misc::RiseBugMinLength, 0, 1000));
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	}
 
 	// how far it carries in one go from a piece on, down and up, over the edges that continue it as well
@@ -450,7 +463,11 @@ namespace
 						++carrying;
 
 						// the simple picture: one line, the ducked one only where nothing else is
+<<<<<<< HEAD
 						if (ducked && edge.Good(first, false) && edge.States(false)[first] != Untested)  // RiseBugSimple always true
+=======
+						if (Variables::Misc::RiseBugSimple && ducked && edge.Good(first, false) && edge.States(false)[first] != Untested)
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 							continue;
 
 						// the parts of it that can be seen and are near enough
@@ -789,7 +806,11 @@ namespace WallEdges
 
 		for (const Line& line : lines)
 		{
+<<<<<<< HEAD
 			const bool simple = true;  // RiseBugSimple always true (show surfs)
+=======
+			const bool simple = Variables::Misc::RiseBugSimple;
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			Colors color = simple ? Colors(255, 255, 255, 255) : line.Ducked ? Colors(90, 170, 255, 255) : Colors(91, 214, 128, 255);
 			if (!line.Reachable)
 				color.a = 80;

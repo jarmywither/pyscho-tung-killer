@@ -1,5 +1,8 @@
 #include "menu_internal.h"
+<<<<<<< HEAD
 #include "gui/widgets.h"
+=======
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 #include "names_pure.h"
 #include "particle_shapes.h"
 
@@ -333,7 +336,11 @@ void n_menu::impl_t::tab_inventory( )
 	};
 
 	const auto update_button = []( ) {
+<<<<<<< HEAD
 		if ( ImGui::Button( "refresh", ImVec2( -1.f, 15.f ) ) )
+=======
+		if ( ImGui::Button( "update", ImVec2( -1.f, 15.f ) ) )
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			g_skins.m_full_update = true;
 	};
 
@@ -697,7 +704,11 @@ void n_menu::impl_t::tab_fonts( )
 			menu_widgets::slider_int( "size", &GET_VARIABLE( settings_var, font_setting_t ).m_size, 0, 50, "%d" );
 
 			menu_widgets::multiselect( "font flags", GET_VARIABLE( flags_var, std::vector< bool > ),
+<<<<<<< HEAD
 			                   { "no antialias", "dropshadow", "outline", "monospace" },
+=======
+			                   { "no antialias", "dropshadow", "outline", "monospace", "bold" },
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			                   GET_VARIABLE( flags_var, std::vector< bool > ).size( ) );
 
 			if ( ImGui::Button( "reset to default", ImVec2( -1.f, 15.f ) ) )
@@ -742,13 +753,18 @@ void n_menu::impl_t::tab_fonts( )
 		break;
 	}
 	case 2: {
+<<<<<<< HEAD
 		auto& font_var = GET_VARIABLE( g_variables.m_def_hud_font, std::string );
+=======
+		auto& font_var = GET_VARIABLE( g_variables.m_chud_hud_font_custom, std::string );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 		static char chud_font_buffer[ 64 ] = { };
 		static ImGuiTextFilter chud_font_search_filter{ };
 
 		menu_columns_begin( );
 
+<<<<<<< HEAD
 		if ( menu_group_begin( "didy hud font" ) ) {
 			/* live like the default hud page: picked FILE -> fontconfig via g_hud_font queue, chud rebuilds */
 			text_buffer_sync( "font file", font_var, chud_font_buffer, sizeof( chud_font_buffer ) );
@@ -756,6 +772,15 @@ void n_menu::impl_t::tab_fonts( )
 			menu_widgets::slider_float( "font scale", &GET_VARIABLE( g_variables.m_def_hud_font_scale, float ), 50.f, 150.f, "%.0f%%" );
 			menu_widgets::slider_float( "text nudge x", &GET_VARIABLE( g_variables.m_def_hud_font_nudge_x, float ), -20.f, 20.f, "%.0f" );
 			menu_widgets::slider_float( "text nudge y", &GET_VARIABLE( g_variables.m_def_hud_font_nudge_y, float ), -20.f, 20.f, "%.0f" );
+=======
+		if ( menu_group_begin( "chud hud font" ) ) {
+			/* live like the default hud page: picked FILE -> fontconfig via g_hud_font queue, chud rebuilds */
+			text_buffer_sync( "font file", font_var, chud_font_buffer, sizeof( chud_font_buffer ) );
+
+			menu_widgets::slider_float( "font scale", &GET_VARIABLE( g_variables.m_chud_hud_font_scale, float ), 50.f, 150.f, "%.0f%%" );
+			menu_widgets::slider_float( "text nudge x", &GET_VARIABLE( g_variables.m_chud_hud_font_nudge_x, float ), -20.f, 20.f, "%.0f" );
+			menu_widgets::slider_float( "text nudge y", &GET_VARIABLE( g_variables.m_chud_hud_font_nudge_y, float ), -20.f, 20.f, "%.0f" );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 			/* same var as the default hud page: hinting is panorama wide */
 			menu_widgets::combo( "text quality", &GET_VARIABLE( g_variables.m_def_hud_font_quality, int ), "stock\0sharp (full hinting)\0smooth (light hinting)\0unhinted\0" );
@@ -765,7 +790,11 @@ void n_menu::impl_t::tab_fonts( )
 
 			if ( ImGui::Button( "back to stratum2", ImVec2( -1.f, 15.f ) ) ) {
 				font_var.clear( );
+<<<<<<< HEAD
 				GET_VARIABLE( g_variables.m_def_hud_font_quality, int ) = 0;
+=======
+				GET_VARIABLE( g_variables.m_chud_hud_font, int ) = 0;
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 				chud_font_buffer[ 0 ] = '\0';
 			}
 
@@ -854,6 +883,15 @@ void n_menu::impl_t::tab_fonts( )
 		menu_columns_end( );
 		break;
 	}
+<<<<<<< HEAD
+=======
+	case 4: {
+		static ImGuiTextFilter net_graph_font_search_filter{ };
+		render_font_page( "net graph font", g_variables.m_net_graph_font_settings, g_variables.m_net_graph_font_flags,
+		                  e_custom_font_names::custom_font_name_net_graph, e_font_names::font_name_legendware_lucida_10, net_graph_font_search_filter );
+		break;
+	}
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	}
 }
 
@@ -1465,6 +1503,7 @@ void n_menu::impl_t::tab_aimbot( )
 			if ( menu_widgets::multiselect( "hitboxes##aimbot", hb_shown, k_aim_hitbox_names, 4 ) )
 				for ( int s = 0; s < 4; ++s )
 					hb[ s ] = hb_shown[ s ];
+<<<<<<< HEAD
 			// unified bodypart selector for aimbot
 			{
 				static const char* bp_names[ ] = { "head", "neck", "spine", "pelvis", "chest", "stomach", "left arm", "right arm", "left leg", "right leg", "left foot", "right foot", "left hand", "right hand" };
@@ -1477,6 +1516,8 @@ void n_menu::impl_t::tab_aimbot( )
 				ImGui::Dummy( ImVec2( 0.f, 4.f ) );
 			}
 
+=======
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			menu_widgets::checkbox( "recoil control (rcs)", &GET_VARIABLE( g_variables.m_aimbot_rcs, bool ) );
 			if ( GET_VARIABLE( g_variables.m_aimbot_rcs, bool ) )
 				menu_widgets::slider_float( "rcs scale", &GET_VARIABLE( g_variables.m_aimbot_rcs_scale, float ), 0.f, 2.f, "%.2f" );
@@ -1524,6 +1565,31 @@ void n_menu::impl_t::tab_aimbot( )
 		menu_widgets::checkbox( "target teammates##triggerbot", &GET_VARIABLE( g_variables.m_triggerbot_teammates, bool ) );
 	}
 	menu_group_end( );
+<<<<<<< HEAD
+=======
+	if ( menu_group_begin( "grenade aimbot" ) ) {
+		menu_widgets::checkbox( "grenade aimbot", &GET_VARIABLE( g_variables.m_grenade_aim, bool ) );
+		menu_widgets::keybind( "grenade aim key", &GET_VARIABLE( g_variables.m_grenade_aim_key, key_bind_t ) );
+
+		const std::vector< const char* > grenade_labels = { "flashbang", "he grenade", "smoke", "molotov", "decoy" };
+		auto& grenade_types                             = GET_VARIABLE( g_variables.m_grenade_aim_types, std::vector< bool > );
+		menu_widgets::multiselect( "grenades##grenade aim", grenade_types, grenade_labels, static_cast< int >( grenade_types.size( ) ) );
+		menu_widgets::slider_float( "grenade fov", &GET_VARIABLE( g_variables.m_grenade_aim_fov, float ), 1.f, 180.f, "%.0f" );
+		menu_widgets::combo( "arc##grenade aim", &GET_VARIABLE( g_variables.m_grenade_aim_arc, int ), "auto\0low\0lob\0" );
+		menu_widgets::checkbox( "wall bounce##grenade aim", &GET_VARIABLE( g_variables.m_grenade_aim_bounce, bool ) );
+		menu_widgets::checkbox( "silent##grenade aim", &GET_VARIABLE( g_variables.m_grenade_aim_silent, bool ) );
+		menu_widgets::checkbox( "auto throw##grenade aim", &GET_VARIABLE( g_variables.m_grenade_aim_auto_throw, bool ) );
+		menu_widgets::checkbox( "draw path##grenade aim", &GET_VARIABLE( g_variables.m_grenade_aim_draw, bool ) );
+		if ( GET_VARIABLE( g_variables.m_grenade_aim_draw, bool ) )
+			ImGui::OptionPopup(
+				"grenade aim path settings",
+				[ & ]( ) {
+					menu_widgets::color( "path##grenade aim color", &GET_VARIABLE( g_variables.m_grenade_aim_color, c_color ), color_picker_alpha_flags );
+				},
+				ImVec2( 220.f, -1.f ) );
+	}
+	menu_group_end( );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	menu_columns_end( );
 }
 
@@ -1555,7 +1621,12 @@ void n_menu::impl_t::tab_misc( )
 					if ( selected.size( ) != fields.size( ) )
 						selected = { false, true, true, true };
 					menu_widgets::multiselect( "show##watermark fields", selected, fields, static_cast<int>( fields.size( ) ) );
+<<<<<<< HEAD
 
+=======
+					menu_widgets::checkbox( "animated title##watermark lumi", &GET_VARIABLE( g_variables.m_watermark_lumi_animated_title, bool ) );
+					menu_widgets::checkbox( "gif next to watermark##watermark gif", &GET_VARIABLE( g_variables.m_watermark_gif, bool ) );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 				},
 				ImVec2( 220.f, -1.f ) );
 		}
@@ -1571,6 +1642,7 @@ void n_menu::impl_t::tab_misc( )
 				ImVec2( 220.f, -1.f ) );
 		}
 
+<<<<<<< HEAD
 	/* media player: always on, always top right, lumi disabled, cover art + progress bar removed, background disabled, waveform + lyrics disabled */
 	ImGui::Label( "media player keybinds" );
 	menu_widgets::keybind( "previous song##media_previous", &GET_VARIABLE( g_variables.m_media_previous_key, key_bind_t ), false );
@@ -1579,6 +1651,48 @@ void n_menu::impl_t::tab_misc( )
 
 
 	/* hit marker: rep style, always on; hit sound always plays via trick sound system */
+=======
+		menu_widgets::checkbox( "media player", &GET_VARIABLE( g_variables.m_media_player, bool ) );
+		if ( GET_VARIABLE( g_variables.m_media_player, bool ) ) {
+			ImGui::OptionPopup(
+				"media player controls",
+				[ ]( ) {
+					menu_widgets::keybind( "previous song##media_previous", &GET_VARIABLE( g_variables.m_media_previous_key, key_bind_t ), false );
+					menu_widgets::keybind( "pause / play##media_toggle", &GET_VARIABLE( g_variables.m_media_play_pause_key, key_bind_t ), false );
+					menu_widgets::keybind( "next song##media_next", &GET_VARIABLE( g_variables.m_media_next_key, key_bind_t ), false );
+				},
+				ImVec2( 220.f, -1.f ) );
+		}
+
+
+		menu_widgets::checkbox( "hit marker", &GET_VARIABLE( g_variables.m_hit_marker, bool ) );
+
+
+		menu_widgets::checkbox( "hit sound", &GET_VARIABLE( g_variables.m_hit_sound, bool ) );
+		if ( GET_VARIABLE( g_variables.m_hit_sound, bool ) ) {
+			ImGui::OptionPopup(
+				"hit sound settings",
+				[]( ) {
+					/* id 2 money = money_collect_01.wav, never shipped in C:\rep-cs2\sounds ( silent ): hidden, stale id snaps to arena switch */
+					static constexpr int k_ids[]       = { 0, 1, 3, 4, 5, 6, 7 };
+					static const char* const k_names[] = { "arena switch", "button", "beep", "custom", "bell", "blip", "power switch" };
+					int& type_var                      = GET_VARIABLE( g_variables.m_hit_sound_type, int );
+					int shown                          = 0;
+					for ( int i = 0; i < IM_ARRAYSIZE( k_ids ); i++ )
+						if ( k_ids[ i ] == type_var )
+							shown = i;
+					menu_widgets::combo( "sound##hitsound", &shown, k_names, IM_ARRAYSIZE( k_names ) );
+					type_var = k_ids[ shown ];
+
+					if ( type_var == 4 ) {
+						sound_file_combo( "sound file##hitsndpath", GET_VARIABLE( g_variables.m_hit_sound_custom, std::string ) );
+					}
+
+					menu_widgets::slider_float( "volume##hitsndvol", &GET_VARIABLE( g_variables.m_hit_sound_volume, float ), 0.f, 2.f, "%.2f" );
+				},
+				ImVec2( 220.f, -1.f ) );
+		}
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 
 		/* where a player died. smoke / soul / bouncy balls / minecraft are our own particles ( balls only on your own kills ), fade = Mori vpcf.
@@ -2155,13 +2269,34 @@ void n_menu::impl_t::tab_settings( )
 			if ( !dpi_active )
 				dpi_edit = dpi_scale;
 
+<<<<<<< HEAD
 
+=======
+			menu_widgets::slider_float( "dpi scale", &dpi_edit, 25.f, 200.f, "%.0f%%", ImGuiSliderFlags_AlwaysClamp );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 			dpi_active = ImGui::IsItemActive( );
 			if ( !dpi_active )
 				dpi_scale = dpi_edit;
 
+<<<<<<< HEAD
 
+=======
+			menu_widgets::checkbox( "dpi scale panels", &GET_VARIABLE( g_variables.m_dpi_scale_panels, bool ) );
+		}
+
+		menu_widgets::checkbox( "background blur", &GET_VARIABLE( g_variables.m_menu_blur, bool ) );
+		if ( GET_VARIABLE( g_variables.m_menu_blur, bool ) ) {
+			ImGui::OptionPopup(
+				"background blur settings##menu blur settings",
+				[ & ]( ) {
+					menu_widgets::slider_float( "max blur##menu blur", &GET_VARIABLE( g_variables.m_menu_blur_amount, float ), 0.f, 100.f, "%.0f%%",
+				                        ImGuiSliderFlags_AlwaysClamp );
+					menu_widgets::slider_float( "darken##menu blur", &GET_VARIABLE( g_variables.m_menu_blur_darken, float ), 0.f, 100.f, "%.0f%%",
+				                        ImGuiSliderFlags_AlwaysClamp );
+				},
+				ImVec2( 220.f, -1.f ) );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		}
 
 		ImGui::Label( "menu key" );

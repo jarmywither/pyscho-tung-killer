@@ -466,6 +466,49 @@ void esp_ui::draw_page( )
 	menu_group_end( );
 
 	if ( menu_group_begin( "items" ) ) {
+<<<<<<< HEAD
+=======
+		menu_widgets::checkbox( "dropped weapons", &GET_VARIABLE( g_variables.m_dropped_weapons, bool ) );
+		if ( GET_VARIABLE( g_variables.m_dropped_weapons, bool ) ) {
+			ImGui::OptionPopup(
+				"dropped weapons settings",
+				[ & ]( ) {
+					menu_widgets::checkbox( "bounding box##dropped weapons", &GET_VARIABLE( g_variables.m_dropped_weapons_box, bool ) );
+					if ( GET_VARIABLE( g_variables.m_dropped_weapons_box, bool ) ) {
+						menu_widgets::color( "box color##dropped weapons bounding box color", &GET_VARIABLE( g_variables.m_dropped_weapons_box_color, c_color ), color_picker_alpha_flags );
+
+						menu_widgets::checkbox( "corner bounding box##dropped weapons", &GET_VARIABLE( g_variables.m_dropped_weapons_box_corner, bool ) );
+						menu_widgets::checkbox( "bounding box outline##dropped weapons", &GET_VARIABLE( g_variables.m_dropped_weapons_box_outline, bool ) );
+
+						if ( GET_VARIABLE( g_variables.m_dropped_weapons_box_outline, bool ) )
+							menu_widgets::color( "outline color##dropped weapons bounding box outline color", &GET_VARIABLE( g_variables.m_dropped_weapons_box_outline_color, c_color ),
+						                       color_picker_alpha_flags );
+					}
+
+					menu_widgets::checkbox( "name##dropped weapons", &GET_VARIABLE( g_variables.m_dropped_weapons_name, bool ) );
+					if ( GET_VARIABLE( g_variables.m_dropped_weapons_name, bool ) ) {
+						ImGui::SameLine( );
+						menu_widgets::color( "##dropped weapons name color", &GET_VARIABLE( g_variables.m_dropped_weapons_name_color, c_color ), color_picker_alpha_flags );
+					}
+
+					menu_widgets::checkbox( "icons##dropped weapons icon", &GET_VARIABLE( g_variables.m_dropped_weapons_icon, bool ) );
+					if ( GET_VARIABLE( g_variables.m_dropped_weapons_icon, bool ) ) {
+						ImGui::SameLine( );
+						menu_widgets::color( "##dropped weapons icon color", &GET_VARIABLE( g_variables.m_dropped_weapons_icon_color, c_color ), color_picker_alpha_flags );
+					}
+
+					menu_widgets::checkbox( "glow##dropped weapons", &GET_VARIABLE( g_variables.m_dropped_weapons_glow, bool ) );
+					if ( GET_VARIABLE( g_variables.m_dropped_weapons_glow, bool ) ) {
+						menu_widgets::color( "glow visible##dropped weapons glow vis color", &GET_VARIABLE( g_variables.m_dropped_weapons_glow_vis_color, c_color ),
+					                       color_picker_alpha_flags );
+						menu_widgets::color( "glow invisible##dropped weapons glow invis color", &GET_VARIABLE( g_variables.m_dropped_weapons_glow_invis_color, c_color ),
+					                       color_picker_alpha_flags );
+					}
+					menu_vp_items_dropped( );
+				},
+				ImVec2( 220.f, -1.f ) );
+		}
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 		menu_widgets::checkbox( "planted bomb", &GET_VARIABLE( g_variables.m_bomb_esp, bool ) );
 		if ( GET_VARIABLE( g_variables.m_bomb_esp, bool ) ) {

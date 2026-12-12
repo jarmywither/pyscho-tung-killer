@@ -103,6 +103,7 @@ void n_hud_shim::release_point_filter( )
 	s_point_sampler = nullptr;
 }
 
+<<<<<<< HEAD
 
 
 IDirect3DTexture9* n_hud_shim::avatar_cache_t::operator[]( const int index ) const
@@ -114,6 +115,103 @@ IDirect3DTexture9* n_hud_shim::avatar_cache_t::operator[]( const int index ) con
 void n_hud_shim::avatar_cache_t::release( ) const
 {}
 
+=======
+namespace
+{
+	struct avatar_t {
+		ID3D11Texture2D* m_storage   = nullptr;
+		ID3D11ShaderResourceView* m_view = nullptr;
+		double m_retry               = 0.0;
+	};
+	std::unordered_map< std::uint64_t, avatar_t > s_avatars{ };
+
+	/* steam_api_flat.h: SteamFriends_v018 / SteamUtils_v010 + GetSmallFriendAvatar ( 32x32, 0 none, -1 loading ), GetImageSize / RGBA */
+	struct steam_api_t {
+		using accessor_t   = void* ( * )( );
+		using avatar_fn_t  = int ( * )( void*, std::uint64_t );
+		using request_fn_t = bool ( * )( void*, std::uint64_t, bool );
+		using size_fn_t    = bool ( * )( void*, int, std::uint32_t*, std::uint32_t* );
+		using rgba_fn_t    = bool ( * )( void*, int, std::uint8_t*, int );
+
+		accessor_t m_friends = nullptr, m_utils = nullptr;
+		avatar_fn_t m_avatar = nullptr;
+		request_fn_t m_request = nullptr;
+		size_fn_t m_size     = nullptr;
+		rgba_fn_t m_rgba     = nullptr;
+
+		bool ready( )
+		{
+			if ( !m_friends ) {
+				const HMODULE module = GetModuleHandleA( "steam_api64.dll" );
+				if ( !module )
+					return false;
+				m_friends = reinterpret_cast< accessor_t >( GetProcAddress( module, "SteamAPI_SteamFriends_v018" ) );
+				m_utils   = reinterpret_cast< accessor_t >( GetProcAddress( module, "SteamAPI_SteamUtils_v010" ) );
+				m_avatar  = reinterpret_cast< avatar_fn_t >( GetProcAddress( module, "SteamAPI_ISteamFriends_GetSmallFriendAvatar" ) );
+				m_request = reinterpret_cast< request_fn_t >( GetProcAddress( module, "SteamAPI_ISteamFriends_RequestUserInformation" ) );
+				m_size    = reinterpret_cast< size_fn_t >( GetProcAddress( module, "SteamAPI_ISteamUtils_GetImageSize" ) );
+				m_rgba    = reinterpret_cast< rgba_fn_t >( GetProcAddress( module, "SteamAPI_ISteamUtils_GetImageRGBA" ) );
+			}
+			return m_friends && m_utils && m_avatar && m_request && m_size && m_rgba;
+		}
+	} s_steam{ };
+}
+
+IDirect3DTexture9* n_hud_shim::avatar_cache_t::operator[]( const int index ) const
+{
+	if ( index < 1 || index > 64 || !entities[ index ].m_used || !entities[ index ].m_steam_id )
+		return nullptr;
+
+	const std::uint64_t id = entities[ index ].m_steam_id;
+	avatar_t& avatar       = s_avatars[ id ];
+	if ( avatar.m_view )
+		return avatar.m_view;
+
+	const double now = ImGui::GetTime( );
+	if ( now < avatar.m_retry || !s_steam.ready( ) )
+		return nullptr;
+	avatar.m_retry = now + 1.0;
+
+	void* const friends = s_steam.m_friends( );
+	void* const utils   = s_steam.m_utils( );
+	if ( !friends || !utils )
+		return nullptr;
+
+	const int image = s_steam.m_avatar( friends, id );
+	if ( image <= 0 ) {
+		if ( image == 0 )
+			s_steam.m_request( friends, id, false );
+		return nullptr;
+	}
+
+	std::uint32_t width = 0, height = 0;
+	if ( !s_steam.m_size( utils, image, &width, &height ) || !width || !height || width > 256 || height > 256 )
+		return nullptr;
+
+	std::vector< std::uint8_t > pixels( static_cast< std::size_t >( width ) * height * 4 );
+	if ( !s_steam.m_rgba( utils, image, pixels.data( ), static_cast< int >( pixels.size( ) ) ) )
+		return nullptr;
+
+	/* rgba -> bgra ( create_texture format ) */
+	for ( std::size_t i = 0; i < pixels.size( ); i += 4 )
+		std::swap( pixels[ i ], pixels[ i + 2 ] );
+
+	create_texture( static_cast< int >( width ), static_cast< int >( height ), false, pixels.data( ), static_cast< int >( width * 4 ), &avatar.m_storage,
+	                &avatar.m_view );
+	return avatar.m_view;
+}
+
+void n_hud_shim::avatar_cache_t::release( ) const
+{
+	for ( auto& [ id, avatar ] : s_avatars ) {
+		if ( avatar.m_view )
+			avatar.m_view->Release( );
+		if ( avatar.m_storage )
+			avatar.m_storage->Release( );
+	}
+	s_avatars.clear( );
+}
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 void n_hud_shim::sync( const n_hud::game_t& game )
 {

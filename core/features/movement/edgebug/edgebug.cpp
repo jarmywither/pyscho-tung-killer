@@ -419,18 +419,34 @@ namespace
 	struct Settings
 	{
 		int mode = 0;
+<<<<<<< HEAD
 		bool to_edge = true, dont_unduck = false, cur_stance = false;
 		bool duck_timing = true, full_window = true, lip_refine = true, path_bend = true, shapes = true;
 		bool type_duck = true, type_stand = true;
 		int refine_steps = 7;
 		float predict_time = 0.35f, max_angle = 180.f, effort = 1.f;
 		bool rising = false;
+=======
+		bool to_edge = true, steer = true, keep_stance = false, dont_unduck = false, cur_stance = false;
+		bool duck_timing = true, full_window = true, lip_refine = true, path_bend = true, shapes = true;
+		bool type_duck = true, type_stand = true;
+		int paths = 3, refine_steps = 7;
+		float predict_time = 0.35f, max_angle = 180.f, effort = 1.f;
+		bool rising = false;
+		bool lock = false;
+		int lock_type = 1;
+		float lock_strength = 100.f;
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	};
 
 	Settings read_settings( )
 	{
 		Settings s;
+<<<<<<< HEAD
 		s.mode          = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_detection_mode, int ), 0, 3 );
+=======
+		s.mode          = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_detection_mode, int ), 0, 2 );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		s.to_edge       = GET_VARIABLE( g_variables.m_mv_edge_bug_autostrafe_to_edge, bool );
 		s.max_angle     = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_autostrafe_max_angle, float ), 0.f, 180.f );
 		const auto& types = GET_VARIABLE( g_variables.m_mv_edge_bug_types, std::vector< bool > );
@@ -438,6 +454,7 @@ namespace
 		s.type_stand    = types.size( ) > 1 && types[ 1 ];
 		s.cur_stance    = GET_VARIABLE( g_variables.m_mv_edge_bug_cur_stance, bool );
 		s.dont_unduck   = GET_VARIABLE( g_variables.m_mv_edge_bug_dont_unduck, bool );
+<<<<<<< HEAD
 		s.effort        = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_search_effort, float ), 0.25f, 3.f );
 		s.rising        = true;           // search while rising: always enabled
 		s.duck_timing   = true;           // duck timing: always enabled
@@ -447,12 +464,33 @@ namespace
 		s.path_bend     = true;           // path bend: always enabled
 		s.shapes        = true;           // ebanat shapes: always enabled
 		s.predict_time  = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_predict_time, float ), 0.02f, 4.f );
+=======
+		s.steer         = GET_VARIABLE( g_variables.m_mv_edge_bug_mouse_steer, bool );
+		s.paths         = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_paths, int ), 1, k_plan_max );
+		s.keep_stance   = GET_VARIABLE( g_variables.m_mv_edge_bug_steer_keep_stance, bool );
+		s.effort        = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_search_effort, float ), 0.25f, 3.f );
+		s.rising        = GET_VARIABLE( g_variables.m_mv_edge_bug_search_rising, bool );
+		s.duck_timing   = GET_VARIABLE( g_variables.m_mv_edge_bug_duck_timing, bool );
+		s.full_window   = GET_VARIABLE( g_variables.m_mv_edge_bug_full_window, bool );
+		s.lip_refine    = GET_VARIABLE( g_variables.m_mv_edge_bug_lip_refine, bool );
+		s.refine_steps  = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_refine_steps, int ), 1, 12 );
+		s.path_bend     = GET_VARIABLE( g_variables.m_mv_edge_bug_path_bend, bool );
+		s.shapes        = GET_VARIABLE( g_variables.m_mv_edge_bug_ebanat_shapes, bool );
+		s.predict_time  = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_predict_time, float ), 0.02f, 4.f );
+		s.lock          = GET_VARIABLE( g_variables.m_mv_edge_bug_mouse_lock, bool );
+		s.lock_type     = GET_VARIABLE( g_variables.m_mv_edge_bug_mouse_lock_type, int );
+		s.lock_strength = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_mouse_lock_strength, float ), 0.f, 100.f );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		return s;
 	}
 
 	// ---- edgebug state ----
 
+<<<<<<< HEAD
 	struct EdgebugPlan
+=======
+	struct Plan
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	{
 		std::array< SimCmd, k_max_ticks + 1 > cmds{ };
 		int ticks = 0, variant = 0, fam = 0;
@@ -468,7 +506,11 @@ namespace
 		bool ducked = false;
 		std::array< SimCmd, k_max_ticks + 1 > predicted{ };
 		std::array< SimCmd, k_max_ticks + 1 > run_cmds{ };
+<<<<<<< HEAD
 		std::array< EdgebugPlan, k_plan_max > plans{ };
+=======
+		std::array< Plan, k_plan_max > plans{ };
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		int plan_count = 0;
 		Vector3D follow_end;
 		float follow_vz = 0.f;
@@ -532,6 +574,12 @@ namespace
 		s.max_angle     = std::clamp( GET_VARIABLE( knob( g_variables.m_mv_edge_bug_autostrafe_max_angle, g_variables.m_mv_edge_skip_max_angle ), float ), 0.f, 180.f );
 		// eb knob: the eb has no search amount ( dropped 12-03 ) = 2
 		s.depth         = s.use_eb ? 2 : std::clamp( GET_VARIABLE( g_variables.m_mv_edge_skip_search_amount, int ), 1, 4 );
+<<<<<<< HEAD
+=======
+		s.lock          = GET_VARIABLE( knob( g_variables.m_mv_edge_bug_mouse_lock, g_variables.m_mv_edge_skip_mouse_lock ), bool );
+		s.lock_type     = GET_VARIABLE( knob( g_variables.m_mv_edge_bug_mouse_lock_type, g_variables.m_mv_edge_skip_mouse_lock_type ), int );
+		s.lock_strength = std::clamp( GET_VARIABLE( knob( g_variables.m_mv_edge_bug_mouse_lock_strength, g_variables.m_mv_edge_skip_mouse_lock_strength ), float ), 0.f, 100.f );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		s.sound         = GET_VARIABLE( knob( g_variables.m_mv_edge_bug_sound, g_variables.m_mv_edge_skip_sound ), int );
 		return s;
 	}
@@ -634,7 +682,46 @@ namespace
 			eb.last_yaw = raw;
 		}
 		const float hand = std::remainder( raw - eb.last_yaw, 360.f );
+<<<<<<< HEAD
 		float out = raw;
+=======
+		// an edge skip flying its plan locks with its own knobs
+		const EsSettings es_set = read_es_settings( );
+		const bool es_lock      = es.active && es_set.lock;
+		const bool lock         = ( eb.found && set.lock ) || es_lock;
+		static bool lock_es     = false; // who the lock log names when it lets go
+		if ( lock )
+			lock_es = es_lock;
+		if ( lock != eb.lock_on ) {
+			eb.lock_on = lock;
+			if ( lock_es ) {
+				MESSAGE_INFO( "[es] lock %s type=%d str=%.0f at=%d/%d", lock ? "on" : "off", es_set.lock_type, es_set.lock_strength, es.hit, es.last );
+			} else {
+				MESSAGE_INFO( "[eb] lock %s type=%d str=%.0f at=%d/%d", lock ? "on" : "off", set.lock_type, set.lock_strength, eb.replay_hits, eb.prediction_ticks );
+			}
+		}
+		float out = raw;
+		if ( lock && hand != 0.f ) {
+			const float factor = 1.f - ( es_lock ? es_lock_amount( es_set.lock_strength / 100.f, es_set.lock_type, es.hit, es.last )
+			                                     : set.lock_strength / 100.f * ( set.lock_type == 0 ? lock_progress( ) : 1.f ) );
+			out                  = std::remainder( eb.last_yaw + hand * factor, 360.f );
+			const float delta    = std::remainder( out - raw, 360.f );
+			base->SetBits( BASE_BITS_VIEWANGLES );
+			*reinterpret_cast< std::uint32_t* >( reinterpret_cast< std::uint8_t* >( base->ViewAngles ) + 0x10 ) |= 2; // CMsgQAngle y has-bit
+			base->ViewAngles->Angle.y = out;
+			if ( base->HasBits & BASE_BITS_MOUSEDX )
+				base->MouseDX = static_cast< int >( std::lround( base->MouseDX * factor ) );
+			auto& history     = cmd->CSGOUserCmd.InputHistoryEntry;
+			const int entries = history.pRep ? std::min( history.nCurrentSize, history.pRep->nAllocatedSize ) : 0;
+			for ( int i = 0; i < entries; i++ )
+				if ( auto* entry = history.pRep->tElements[ i ]; entry && ( entry->HasBits & INPUT_HISTORY_BITS_VIEWANGLES ) && entry->ViewAngles )
+					entry->ViewAngles->Angle.y = std::remainder( entry->ViewAngles->Angle.y + delta, 360.f );
+			if ( Interfaces::pCSGOInput ) {
+				Vector3D angles( base->ViewAngles->Angle.x, out, 0.f );
+				Interfaces::pCSGOInput->SetViewAngles( angles );
+			}
+		}
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		const Turn turn{ hand, std::remainder( out - eb.last_yaw, 360.f ) };
 		eb.last_yaw = out;
 		return turn;
@@ -671,12 +758,20 @@ namespace
 		const float gravity  = pre.Gravity * pre.GravityScale;
 		const float grav_tick = gravity * 0.5f * k_ipt;
 		const int mode       = set.mode;
+<<<<<<< HEAD
 		const bool steer     = false;  // mouse steer removed
+=======
+		const bool steer     = set.steer;
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		const bool to_edge   = set.to_edge, autostrafe = to_edge;
 		// view delta the search carries forward: steer = the hand turn ( raw mouse, clamped ), else the view's own turn
 		const float delta = steer && turn.hand != 0.f ? std::clamp( turn.hand, -30.f, 30.f ) : turn.view;
 
+<<<<<<< HEAD
 		int search_count = mode >= 1 ? 4 : 6;
+=======
+		int search_count = mode == 1 ? 4 : 6;
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		if ( to_edge && search_count < 8 )
 			search_count = 8;
 		if ( !autostrafe && search_count > 4 )
@@ -742,7 +837,11 @@ namespace
 			}
 			eb.steer_since_plan = 0.f;
 			eb.plan_count       = 0;
+<<<<<<< HEAD
 			const int want_paths = 1;  // mouse steer removed, single path
+=======
+			const int want_paths = steer ? set.paths : 1;
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			bool verified        = false;
 			const auto enough    = [ & ] { return verified || eb.plan_count >= want_paths; };
 
@@ -902,7 +1001,11 @@ namespace
 				allow_duck  = user_duck;
 				allow_stand = !allow_duck;
 			}
+<<<<<<< HEAD
 			const bool lock_stance = false;  // mouse steer removed
+=======
+			const bool lock_stance = replan && steer && set.keep_stance && ( eb.last_bug_duck == 1 ? allow_duck : allow_stand );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			const bool held_duck   = lock_stance && eb.predicted[ eb.replay_hits ].duck;
 			if ( lock_stance ) {
 				allow_duck  = eb.last_bug_duck == 1;
@@ -956,7 +1059,11 @@ namespace
 							return;
 					if ( eb.plan_count >= k_plan_max )
 						return;
+<<<<<<< HEAD
 					EdgebugPlan& pl = eb.plans[ eb.plan_count++ ];
+=======
+					Plan& pl = eb.plans[ eb.plan_count++ ];
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 					std::copy_n( eb.run_cmds.begin( ), tick_index + 1, pl.cmds.begin( ) );
 					pl.ticks   = tick_index;
 					pl.variant = v;
@@ -1150,7 +1257,11 @@ namespace
 					ctx.on_ground   = ( s.flags & k_on_ground ) != 0;
 					ctx.mode        = mode;
 					bool bug_tick = edgebug_check( ctx, [ & ] { return near_edge( s ); }, [ & ] { return steep_ring( s ); }, [ & ] { return on_slant( s ); } );
+<<<<<<< HEAD
 					if ( bug_tick && !physical_bug( ctx.vz0, ctx.vz, grav_tick, TrickCore::Length2D( search_vel_backup ), TrickCore::Length2D( s.velocity ), mode >= 1 ) ) {
+=======
+					if ( bug_tick && !physical_bug( ctx.vz0, ctx.vz, grav_tick, TrickCore::Length2D( search_vel_backup ), TrickCore::Length2D( s.velocity ), mode == 1 ) ) {
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 						bug_tick = false;
 						fake_rej++;
 					}
@@ -1452,7 +1563,11 @@ namespace
 			int sel       = -1;
 			float sel_err = 0.f;
 			for ( int p = 0; p < eb.plan_count; p++ ) {
+<<<<<<< HEAD
 				const EdgebugPlan& pl  = eb.plans[ p ];
+=======
+				const Plan& pl  = eb.plans[ p ];
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 				const float err = aim_err( pl.cmds[ 0 ].origin.x, pl.cmds[ 0 ].origin.y, pl.end_pos.x, pl.end_pos.y, aim_at( pl.ticks ) );
 				if ( sel < 0 || err < sel_err - 0.5f ) {
 					sel     = p;
@@ -1469,7 +1584,11 @@ namespace
 					sel = -1;
 			}
 			if ( sel >= 0 ) {
+<<<<<<< HEAD
 				const EdgebugPlan& pl = eb.plans[ sel ];
+=======
+				const Plan& pl = eb.plans[ sel ];
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 				std::copy_n( pl.cmds.begin( ), pl.ticks + 1, eb.predicted.begin( ) );
 				eb.found            = true;
 				eb.prediction_ticks = pl.ticks;

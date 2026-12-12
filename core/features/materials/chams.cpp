@@ -1153,7 +1153,11 @@ namespace
 		if ( style == mat_style_wireframe ) {
 			/* factor 0 = vertex COLOR stream, player mesh has none = black. factor 1 + white override, instance tint = layer colour */
 			std::string kv = k_kv3_header;
+<<<<<<< HEAD
 			kv += "\tshader = \"tools_wireframe.vfx\"\n\tF_WIREFRAME = 1\n\tg_bIgnoreTintAlpha = 0\n\tg_OverrideColorFactor = 0.0\n"
+=======
+			kv += "\tshader = \"tools_wireframe.vfx\"\n\tF_WIREFRAME = 1\n\tg_bIgnoreTintAlpha = 0\n\tg_OverrideColorFactor = 1.0\n"
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			      "\tg_vOverrideColor = [1.0, 1.0, 1.0, 1.0]\n";
 			if ( variant != variant_opaque )
 				kv += "\tF_TRANSLUCENT = 1\n";

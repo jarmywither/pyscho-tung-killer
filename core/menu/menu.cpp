@@ -1,5 +1,8 @@
 #include "menu_internal.h"
+<<<<<<< HEAD
 #include "gui/widgets.h"
+=======
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 #include "menu_esp_preview.h"
 #include "menu_esp_state.h"
 #include "color_curve.h"
@@ -565,12 +568,62 @@ void n_menu::impl_t::draw_background_blur( )
 		                     IM_COL32( 0, 0, 0, static_cast< int >( darken * fade * 255.f + 0.5f ) ) );
 }
 
+<<<<<<< HEAD
 /* gui.zip is the only menu style. Legacy style table removed. */
 
+=======
+const menu_style_t k_menu_styles[ ] = {
+	{ "default", IM_COL32( 10, 10, 10, 255 ), IM_COL32( 25, 25, 25, 255 ), IM_COL32( 15, 15, 15, 255 ), IM_COL32( 25, 25, 25, 255 ),
+	  IM_COL32( 50, 50, 50, 100 ), IM_COL32( 50, 50, 50, 255 ), IM_COL32( 20, 20, 20, 255 ), IM_COL32( 255, 255, 255, 255 ),
+	  IM_COL32( 128, 128, 128, 255 ), 5.f, 2.f, 3.f, e_font_names::font_name_verdana_11, e_font_names::font_name_verdana_bd_11 },
+	{ "kamibebra", IM_COL32( 13, 13, 13, 255 ), IM_COL32( 16, 16, 16, 255 ), IM_COL32( 13, 13, 13, 255 ), IM_COL32( 16, 16, 16, 255 ),
+	  IM_COL32( 33, 33, 33, 255 ), IM_COL32( 11, 11, 11, 255 ), IM_COL32( 13, 13, 13, 255 ), IM_COL32( 200, 200, 200, 255 ),
+	  IM_COL32( 150, 150, 150, 255 ), 6.f, 4.f, 6.f, e_font_names::font_name_kamibebra_13, e_font_names::font_name_kamibebra_bold_13 },
+	/* clarity v2 screenshot px: window 9 r5, group 13 + 31 line r3 ( title on group bg, band = child ), checkbox / search 23 + 31
+	   r2, text 221 ( unchecked label = 221 @ .5 on 13 = 117 ) */
+	{ "clarity v2", IM_COL32( 9, 9, 9, 255 ), IM_COL32( 13, 13, 13, 255 ), IM_COL32( 13, 13, 13, 255 ), IM_COL32( 23, 23, 23, 255 ),
+	  IM_COL32( 31, 31, 31, 255 ), IM_COL32( 31, 31, 31, 255 ), IM_COL32( 13, 13, 13, 255 ), IM_COL32( 221, 221, 221, 255 ),
+	  IM_COL32( 117, 117, 117, 255 ), 5.f, 2.f, 3.f, e_font_names::font_name_clarity_inter_semibold_14,
+	  e_font_names::font_name_clarity_inter_bold_15, false, false, true },
+	{ "lobotomy v1", IM_COL32( 15, 15, 15, 255 ), IM_COL32( 13, 13, 13, 255 ), IM_COL32( 15, 15, 15, 255 ), IM_COL32( 13, 13, 13, 255 ),
+	  IM_COL32( 30, 30, 30, 255 ), IM_COL32( 30, 30, 30, 255 ), IM_COL32( 15, 15, 15, 255 ), IM_COL32( 255, 255, 255, 255 ),
+	  IM_COL32( 200, 200, 200, 255 ), 0.f, 0.f, 0.f, e_font_names::font_name_menu_tahoma_9, e_font_names::font_name_menu_tahoma_bd_9 },
+	{ "lobotomy v2", IM_COL32( 7, 7, 7, 255 ), IM_COL32( 10, 10, 10, 255 ), IM_COL32( 10, 10, 10, 255 ), IM_COL32( 25, 25, 25, 255 ),
+	  IM_COL32( 25, 25, 25, 255 ), IM_COL32( 25, 25, 25, 255 ), IM_COL32( 7, 7, 7, 255 ), IM_COL32( 255, 255, 255, 255 ),
+	  IM_COL32( 180, 180, 180, 255 ), 6.f, 2.f, 4.f, e_font_names::font_name_lobotomy_13, e_font_names::font_name_lobotomy_bold_13 },
+	{ "dna", IM_COL32( 9, 9, 9, 240 ), IM_COL32( 9, 9, 9, 240 ), IM_COL32( 20, 20, 20, 153 ), IM_COL32( 13, 13, 13, 255 ),
+	  IM_COL32( 26, 26, 26, 178 ), IM_COL32( 255, 255, 255, 8 ), IM_COL32( 20, 20, 20, 255 ), IM_COL32( 242, 242, 242, 255 ),
+	  IM_COL32( 77, 77, 77, 217 ), 4.f, 2.f, 4.f, e_font_names::font_name_dna_montserrat_15, e_font_names::font_name_dna_pt_root_bold_15 },
+	{ "gamesense", IM_COL32( 20, 20, 20, 255 ), IM_COL32( 12, 12, 12, 255 ), IM_COL32( 23, 23, 23, 255 ), IM_COL32( 35, 35, 35, 255 ),
+	  IM_COL32( 10, 10, 10, 255 ), IM_COL32( 10, 10, 10, 255 ), IM_COL32( 23, 23, 23, 255 ), IM_COL32( 205, 205, 205, 255 ),
+	  IM_COL32( 120, 120, 120, 255 ), 0.f, 0.f, 0.f, e_font_names::font_name_verdana_11, e_font_names::font_name_verdana_bd_11, true },
+	/* primordial.bin menu: frame 41 r9 ( header + 1 px ring ), content 29, sidebar / tiles 34, widget 29 + 41 border r2,
+	   tooltip 29 + 41 r2, label 210, idle value 127 */
+	{ "primordial", IM_COL32( 29, 29, 29, 255 ), IM_COL32( 41, 41, 41, 255 ), IM_COL32( 34, 34, 34, 255 ), IM_COL32( 29, 29, 29, 255 ),
+	  IM_COL32( 41, 41, 41, 255 ), IM_COL32( 41, 41, 41, 255 ), IM_COL32( 29, 29, 29, 255 ), IM_COL32( 210, 210, 210, 255 ),
+	  IM_COL32( 127, 127, 127, 255 ), 9.f, 2.f, 2.f, e_font_names::font_name_primordial_roboto_13,
+	  e_font_names::font_name_primordial_roboto_medium_13, false, true },
+	/* aventum.dll ( Documents\!, payload GOVNO base 0x34500000 ) gui palette .data 0x34c3cab8..cb20, rounding 0 everywhere:
+	   window 16 ( title on it ), group 19 + title + accent line on it ( band = child ), widget base 23 ( checkbox / slider
+	   vertical grad 51 -> 23, button 23 / hover 51 ), outline 33 ( group ring is 22 ), combo list 19, idle label 149 =
+	   text dim ( text 255 @ .5 on 19 = 137 ), active label = accent there ( widget body, not a row colour ). ring outside the
+	   window = aventum_frame, so its inner border is off ( alpha 0 ). one font for every string, both slots */
+	{ "aventum", IM_COL32( 16, 16, 16, 255 ), IM_COL32( 19, 19, 19, 255 ), IM_COL32( 19, 19, 19, 255 ), IM_COL32( 23, 23, 23, 255 ),
+	  IM_COL32( 33, 33, 33, 255 ), IM_COL32( 0, 0, 0, 0 ), IM_COL32( 19, 19, 19, 255 ), IM_COL32( 255, 255, 255, 255 ),
+	  IM_COL32( 149, 149, 149, 255 ), 0.f, 0.f, 0.f, e_font_names::font_name_aventum_verdana_14,
+	  e_font_names::font_name_aventum_verdana_14, false, false, false, true },
+	/* rep.ceo: source palette and square geometry from the user's gui.zip demo. */
+	{ "rep.ceo", IM_COL32( 76, 88, 68, 255 ), IM_COL32( 76, 88, 68, 255 ), IM_COL32( 56, 54, 53, 255 ), IM_COL32( 76, 88, 68, 255 ),
+	  IM_COL32( 62, 70, 55, 255 ), IM_COL32( 128, 128, 128, 255 ), IM_COL32( 40, 46, 34, 255 ), IM_COL32( 216, 222, 211, 255 ),
+	  IM_COL32( 117, 128, 111, 255 ), 0.f, 0.f, 0.f, e_font_names::font_name_menu_tahoma_9,
+	  e_font_names::font_name_menu_tahoma_bd_9, false, false, false, false },
+};
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 /* aventum window render ( vfunc +0x23ebb0 -> +0x23da10 ): 4 one-px strips on the ring just outside the window, accent at the
    top-left + bottom-right corners fading to 22 ( top l->r, right b->t, left t->b, bottom r->l ), then ( 33, 33, 33 ) @
    alpha * .5 outline on the same ring */
+<<<<<<< HEAD
 
 /* aventum tab bar ( +0x240570 ): selected tab = 2 horizontal halves over its whole rect, accent alpha 0 -> 4 % -> 0 */
 
@@ -582,6 +635,111 @@ void n_menu::impl_t::draw_background_blur( )
    (removed - legacy style, gui.zip only)
 
 
+=======
+static void aventum_frame( ImDrawList* list, const ImVec2& pos, const ImVec2& size )
+{
+	const ImVec2 min( pos.x - 1.f, pos.y - 1.f ), max( pos.x + size.x + 1.f, pos.y + size.y + 1.f );
+	const ImU32 accent = ImGui::GetColorU32( ImGuiCol_::ImGuiCol_Accent ), dark = IM_COL32( 22, 22, 22, 255 );
+
+	list->PushClipRect( min, max, false );
+	list->AddRectFilledMultiColor( min, ImVec2( max.x, min.y + 1.f ), accent, dark, dark, accent );
+	list->AddRectFilledMultiColor( ImVec2( max.x - 1.f, min.y ), max, dark, dark, accent, accent );
+	list->AddRectFilledMultiColor( min, ImVec2( min.x + 1.f, max.y ), accent, accent, dark, dark );
+	list->AddRectFilledMultiColor( ImVec2( min.x, max.y - 1.f ), max, dark, accent, accent, dark );
+	list->AddRect( min, max, IM_COL32( 33, 33, 33, 127 ) );
+	list->PopClipRect( );
+}
+
+/* aventum tab bar ( +0x240570 ): selected tab = 2 horizontal halves over its whole rect, accent alpha 0 -> 4 % -> 0 */
+static void aventum_tab_glow( ImDrawList* list, const ImVec2& pos, const ImVec2& size, const ImColor& accent, const float amount )
+{
+	if ( amount > 0.f )
+		RenderFadedGradientLine( list, pos, size, ImColor( accent.Value.x, accent.Value.y, accent.Value.z, 0.04f * amount ) );
+}
+
+/* primordial look, layout untouched: black 180 line 1 px outside the r9 frame, solid accent line under the band
+   ( its header line, over the faded one ) */
+static void primordial_frame( ImDrawList* list, const ImVec2& pos, const ImVec2& size, const float band_height )
+{
+	const ImVec2 max( pos.x + size.x, pos.y + size.y );
+	list->PushClipRect( ImVec2( pos.x - 1.f, pos.y - 1.f ), ImVec2( max.x + 1.f, max.y + 1.f ), false );
+	list->AddRect( ImVec2( pos.x - 1.f, pos.y - 1.f ), ImVec2( max.x + 1.f, max.y + 1.f ), IM_COL32( 0, 0, 0, 180 ),
+	               ImGui::GetStyle( ).WindowRounding + 1.f );
+	list->AddRectFilled( ImVec2( pos.x, pos.y + band_height - 1.f ), ImVec2( max.x, pos.y + band_height ),
+	                     ImGui::GetColorU32( ImGuiCol_::ImGuiCol_Accent ) );
+	list->PopClipRect( );
+}
+
+/* skeet look, layout untouched: 6 px frame outside the window ( 12 / 60 / 40 x3 / 60 ), 2 px bar over the band's top edge.
+   bar = majorkahook g_color1..3 ( 37b1da -> cc46cd -> cce335 ), two halves; second row same rgb, half alpha */
+static void gamesense_frame( ImDrawList* list, const ImVec2& pos, const ImVec2& size )
+{
+	static constexpr int k_layers[ 6 ] = { 12, 60, 40, 40, 40, 60 };
+
+	const ImVec2 max( pos.x + size.x, pos.y + size.y );
+	list->PushClipRect( ImVec2( pos.x - 6.f, pos.y - 6.f ), ImVec2( max.x + 6.f, max.y + 6.f ), false );
+
+	for ( int i = 0; i < 6; i++ ) {
+		const float o = 6.f - static_cast< float >( i );
+		list->AddRect( ImVec2( pos.x - o, pos.y - o ), ImVec2( max.x + o, max.y + o ), IM_COL32( k_layers[ i ], k_layers[ i ], k_layers[ i ], 255 ) );
+	}
+
+	const float mid = ImFloor( pos.x + size.x / 2.f );
+	for ( int row = 0; row < 2; row++ ) {
+		const int a    = row ? 128 : 255;
+		const float y  = pos.y + 1.f + static_cast< float >( row );
+		const ImU32 c1 = IM_COL32( 55, 177, 218, a ), c2 = IM_COL32( 204, 70, 205, a ), c3 = IM_COL32( 204, 227, 53, a );
+		list->AddRectFilledMultiColor( ImVec2( pos.x + 1.f, y ), ImVec2( mid, y + 1.f ), c1, c2, c2, c1 );
+		list->AddRectFilledMultiColor( ImVec2( mid, y ), ImVec2( max.x - 1.f, y + 1.f ), c2, c3, c3, c2 );
+	}
+
+	list->PopClipRect( );
+}
+
+const int k_menu_style_count = static_cast< int >( IM_ARRAYSIZE( k_menu_styles ) );
+
+static void menu_style_apply( ImGuiStyle& style, const menu_style_t& s )
+{
+	const auto set = [ & ]( const ImGuiCol slot, const ImU32 color ) { style.Colors[ slot ] = ImGui::ColorConvertU32ToFloat4( color ); };
+
+	set( ImGuiCol_WindowBg, s.m_window );
+	set( ImGuiCol_ChildBg, s.m_child );
+	set( ImGuiCol_PopupBg, s.m_popup );
+	set( ImGuiCol_Text, s.m_text );
+	set( ImGuiCol_TextDisabled, s.m_text_dim );
+	set( ImGuiCol_MenuBand, s.m_band );
+	set( ImGuiCol_MenuFrame, s.m_frame );
+	set( ImGuiCol_MenuOutline, s.m_outline );
+	set( ImGuiCol_MenuWindowOutline, s.m_window_outline );
+
+	style.WindowRounding = s.m_window_rounding;
+	style.FrameRounding  = s.m_frame_rounding;
+	style.PopupRounding  = s.m_popup_rounding;
+
+	g_render.m_menu_font_slots[ 0 ] = s.m_font;
+	g_render.m_menu_font_slots[ 1 ] = s.m_font_bold;
+
+	g_menu_aventum = s.m_aventum;
+
+	/* primordial scrollbar: track 34, thumb 41 / hover 61 ( held = accent, ScrollbarEx ), round ends */
+	if ( s.m_primordial ) {
+		set( ImGuiCol_ScrollbarBg, IM_COL32( 34, 34, 34, 255 ) );
+		set( ImGuiCol_ScrollbarGrab, IM_COL32( 41, 41, 41, 255 ) );
+		set( ImGuiCol_ScrollbarGrabHovered, IM_COL32( 61, 61, 61, 255 ) );
+		style.ScrollbarRounding = 9.f;
+	}
+
+	/* clarity scrollbar: grab 31 idle + hover, track alpha 1 = themed path on, nothing visible */
+	if ( s.m_clarity ) {
+		set( ImGuiCol_ScrollbarBg, IM_COL32( 0, 0, 0, 1 ) );
+		set( ImGuiCol_ScrollbarGrab, IM_COL32( 31, 31, 31, 255 ) );
+		set( ImGuiCol_ScrollbarGrabHovered, IM_COL32( 31, 31, 31, 255 ) );
+	}
+}
+
+namespace
+{
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	/* Palette lifted from the supplied gui.zip demo (main.cpp). Keep the
 	   app accent local to this menu rather than mutating the user's global
 	   accent setting. The demo's square bevels are drawn by the native rows. */
@@ -676,10 +834,16 @@ const char* menu_build_date( )
 
 void n_menu::impl_t::on_end_scene( )
 {
+<<<<<<< HEAD
 	// gui.zip is the single menu style; legacy config values cannot switch the UI away from it.
 	GET_VARIABLE( g_variables.m_menu_style, int ) = 9;
 	ImGui::GetStyle( ).Colors[ ImGuiCol_::ImGuiCol_Accent ] = GET_VARIABLE( g_variables.m_accent, c_color ).get_vec4( );
 	const bool rep_layout = false;
+=======
+	// The supplied gui.zip is the single menu style; legacy config values cannot switch the UI away from it.
+	GET_VARIABLE( g_variables.m_menu_style, int ) = 9;
+	ImGui::GetStyle( ).Colors[ ImGuiCol_::ImGuiCol_Accent ] = GET_VARIABLE( g_variables.m_accent, c_color ).get_vec4( );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 	image_pick_apply( );
 
@@ -692,8 +856,19 @@ void n_menu::impl_t::on_end_scene( )
 	/* eject snaps shut: init thread releases the module at once, never under a menu frame */
 	if ( g_ctx.m_eject_requested )
 		this->m_anim_progress = 0.f;
+<<<<<<< HEAD
 	else
 		this->m_anim_progress = this->m_opened ? 1.f : 0.f;
+=======
+	else if ( GET_VARIABLE( g_variables.m_menu_style, int ) == 9 )
+		this->m_anim_progress = this->m_opened ? 1.f : 0.f;
+	else {
+		/* linear in real time; hitch cap keeps one long frame from skipping the fade */
+		const float step = ImMin( ImGui::GetIO( ).DeltaTime, 1.f / 30.f ) / menu_anim_duration;
+
+		this->m_anim_progress = ImClamp( this->m_anim_progress + ( this->m_opened ? step : -step ), 0.f, 1.f );
+	}
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 	/* fallback: paint_traverse queues the blur under the cheat panels; no queue replay this frame -> draw it here */
 	this->draw_background_blur( );
@@ -701,13 +876,25 @@ void n_menu::impl_t::on_end_scene( )
 	if ( !this->m_opened && this->m_anim_progress <= 0.f )
 		return;
 
+<<<<<<< HEAD
 	/* gui style is global: apply once the menu window is built */
+=======
+	/* style is global: hud panels read rounding/colours, so restore it once the menu window is built */
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	struct style_scope_t {
 		ImGuiStyle m_saved = ImGui::GetStyle( );
 		style_scope_t( )
 		{
+<<<<<<< HEAD
 			g_gui_demo_style = true;
 			apply_gui_demo_style( ImGui::GetStyle( ) );
+=======
+			g_gui_demo_style = GET_VARIABLE( g_variables.m_menu_style, int ) == 9;
+			menu_style_apply( ImGui::GetStyle( ),
+			                  k_menu_styles[ ImClamp( GET_VARIABLE( g_variables.m_menu_style, int ), 0, k_menu_style_count - 1 ) ] );
+			if ( GET_VARIABLE( g_variables.m_menu_style, int ) == 9 )
+				apply_gui_demo_style( ImGui::GetStyle( ) );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			ImGui::PushFont( g_render.menu_font( false ) );
 		}
 		~style_scope_t( )
@@ -716,19 +903,36 @@ void n_menu::impl_t::on_end_scene( )
 			ImGui::GetStyle( )              = this->m_saved;
 			g_render.m_menu_font_slots[ 0 ] = e_font_names::font_name_verdana_11;
 			g_render.m_menu_font_slots[ 1 ] = e_font_names::font_name_verdana_bd_11;
+<<<<<<< HEAD
+=======
+			g_menu_aventum                  = false;
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			g_gui_demo_style           = false;
 		}
 	} style_scope;
 
+<<<<<<< HEAD
 	const float background_height = 37.f;
 	const float bottom_band_height = 12.f;
 	ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoCollapse;
+=======
+	const bool menu_window = GET_VARIABLE( g_variables.m_menu_style, int ) == 9;
+	const float background_height = menu_window ? 37.f : menu_band_height;
+	const float bottom_band_height = menu_window ? 12.f : menu_bottom_band_height;
+	ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoCollapse;
+	if ( !menu_window )
+		window_flags |= ImGuiWindowFlags_::ImGuiWindowFlags_NoResize;
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 	if ( this->m_anim_progress < 0.999f )
 		window_flags |= ImGuiWindowFlags_::ImGuiWindowFlags_NoInputs;
 
 	static float menu_last_width = -1.f, menu_last_height = -1.f;
+<<<<<<< HEAD
 	{
+=======
+	if ( menu_window ) {
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		const ImVec2 display = ImGui::GetIO( ).DisplaySize;
 		const float max_width = ImMax( 1.f, ImMin( 1400.f, display.x - 32.f ) );
 		const float max_height = ImMax( 1.f, ImMin( 1100.f, display.y - 32.f ) );
@@ -742,6 +946,11 @@ void n_menu::impl_t::on_end_scene( )
 			ImGui::SetNextWindowSize( ImVec2( width, height ), ImGuiCond_Always );
 		ImGui::SetNextWindowSizeConstraints( ImVec2( ImMin( 564.f, max_width ), ImMin( 592.f, max_height ) ),
 		                                     ImVec2( max_width, max_height ) );
+<<<<<<< HEAD
+=======
+	} else {
+		ImGui::SetNextWindowSize( ImVec2( 750.f, 640.f - ( background_height - bottom_band_height ) ), ImGuiCond_Always );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	}
 
 	ImGui::Begin( ( "rep.ceo##menu-ui" ), 0, window_flags );
@@ -752,7 +961,12 @@ void n_menu::impl_t::on_end_scene( )
 
 		const auto size     = window->Size;
 		const auto position = window->Pos;
+<<<<<<< HEAD
 		if ( true ) {
+=======
+		const bool rep_layout = GET_VARIABLE( g_variables.m_menu_style, int ) == 9;
+		if ( rep_layout ) {
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			const ImVec2 panel_max( position.x + size.x, position.y + size.y );
 			const ImU32 olive = IM_COL32( 76, 88, 68, 255 );
 			const ImU32 light = IM_COL32( 128, 128, 128, 255 );
@@ -810,7 +1024,11 @@ void n_menu::impl_t::on_end_scene( )
 			const float title_y = rep_layout ? position.y + 11.f : position.y + ( ( background_height - title_text_size.y ) / 2.f );
 			const float date_x = title_x + title_text_size.x;
 
+<<<<<<< HEAD
 			if ( true ) {
+=======
+			if ( rep_layout ) {
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 				const float amp = ( 24.f - title_font_size ) * .5f;
 				float x = title_x;
 				const float seconds = static_cast<float>( ImGui::GetTime( ) );
@@ -844,7 +1062,11 @@ void n_menu::impl_t::on_end_scene( )
 			}
 		}( );
 
+<<<<<<< HEAD
 		if ( true ) {
+=======
+		if ( rep_layout ) {
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			const ImVec2 panel_max( position.x + size.x, position.y + size.y );
 			draw_list->AddRectFilled( position, ImVec2( panel_max.x, position.y + 1.f ), IM_COL32( 128, 128, 128, 255 ) );
 			draw_list->AddRectFilled( position, ImVec2( position.x + 1.f, panel_max.y ), IM_COL32( 128, 128, 128, 255 ) );
@@ -882,7 +1104,19 @@ void n_menu::impl_t::on_end_scene( )
 			RenderFadedGradientLine( draw_list, ImVec2( position.x, position.y + size.y - bottom_band_height ), ImVec2( size.x, 1.f ),
 			                         ImGui::GetColorU32( ImGuiCol_::ImGuiCol_Accent ) );
 
+<<<<<<< HEAD
 		const float tab_gap = 8.f;
+=======
+		const menu_style_t& menu_style = k_menu_styles[ ImClamp( GET_VARIABLE( g_variables.m_menu_style, int ), 0, k_menu_style_count - 1 ) ];
+		if ( menu_style.m_gamesense )
+			gamesense_frame( draw_list, position, size );
+		if ( menu_style.m_primordial )
+			primordial_frame( draw_list, position, size, background_height );
+		if ( menu_style.m_aventum )
+			aventum_frame( draw_list, position, size );
+
+		const float tab_gap = rep_layout ? 8.f : 6.f;
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		constexpr float page_height = 17.f;
 
 		/* page order = the case order of the tab_* switch; one page = no subtabs */
@@ -894,7 +1128,11 @@ void n_menu::impl_t::on_end_scene( )
 		static const menu_tab_t tabs[ ] = {
 			{ "aim", { "main" } },
 			{ "esp", { "esp", "world", "screen" } }, { "movement", { "main", "indicators", "recorder" } },
+<<<<<<< HEAD
 			{ "misc", { "main", "player list", "cvars", "servers" } },   { "inventory", { "weapons", "player" } }, { "fonts", { "indicators", "esp", "didy hud", "default hud" } },
+=======
+			{ "misc", { "main", "player list", "cvars", "servers" } },   { "inventory", { "weapons", "player" } }, { "fonts", { "indicators", "esp", "chud hud", "default hud", "net graph" } },
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			{ "settings", { "main", "lua" } },
 		};
 
@@ -916,7 +1154,11 @@ void n_menu::impl_t::on_end_scene( )
 		ImFont* const page_font = g_render.menu_font( false );
 		std::array<float, tab_count> rep_tab_widths{};
 		float current_tab_width = tab_width;
+<<<<<<< HEAD
 		if ( true ) {
+=======
+		if ( rep_layout ) {
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			float total = tab_gap * static_cast<float>( tab_count - 1 );
 			for ( int i = 0; i < tab_count; ++i ) {
 				rep_tab_widths[ i ] = tab_font->CalcTextSizeA( tab_font->FontSize, FLT_MAX, 0.f, tabs[ i ].m_name ).x + 25.f;
@@ -950,7 +1192,11 @@ void n_menu::impl_t::on_end_scene( )
 
 			const float lit = selected_animation.AnimationData->second;
 
+<<<<<<< HEAD
 			if ( true ) {
+=======
+			if ( rep_layout ) {
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 				draw_list->AddRectFilled( tab_min, tab_max, IM_COL32( 76, 88, 68, 255 ) );
 				draw_list->AddRectFilled( tab_min, ImVec2( tab_max.x, tab_min.y + 1.f ), IM_COL32( 128, 128, 128, 255 ) );
 				draw_list->AddRectFilled( tab_min, ImVec2( tab_min.x + 1.f, tab_max.y ), IM_COL32( 128, 128, 128, 255 ) );
@@ -959,6 +1205,11 @@ void n_menu::impl_t::on_end_scene( )
 			} else {
 				const ImU32 tab_fill = ImGui::GetColorU32( ImGuiCol_MenuBand );
 				draw_list->AddRectFilled( tab_min, tab_max, tab_fill, rounding );
+<<<<<<< HEAD
+=======
+				if ( menu_style.m_aventum )
+					aventum_tab_glow( draw_list, tab_min, ImVec2( current_tab_width, tab_height ), accent_color, lit );
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 				draw_list->AddRect( tab_min, tab_max, ImGui::GetColorU32( ImGuiCol_MenuOutline ), rounding );
 			}
 
@@ -969,7 +1220,11 @@ void n_menu::impl_t::on_end_scene( )
 			const auto text_size = tab_font->CalcTextSizeA( tab_font->FontSize, FLT_MAX, 0.f, name );
 
 			/* Menu pages use Text for the selected label and Inactive Text otherwise. */
+<<<<<<< HEAD
 			const ImU32 idle = false ? ImGui::GetColorU32( ImGuiCol_TextDisabled )
+=======
+			const ImU32 idle = menu_style.m_aventum ? ImGui::GetColorU32( ImGuiCol_TextDisabled )
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			                                        : ImGui::GetColorU32( ImGuiCol_Text, hovered_text_animation.AnimationData->second );
 			const ImColor tab_text = rep_layout ? ImColor( selected ? IM_COL32( 196, 181, 80, 255 ) : IM_COL32( 255, 255, 255, 255 ) )
 			                                   : ImColor::Blend( idle, accent, lit );
@@ -978,7 +1233,11 @@ void n_menu::impl_t::on_end_scene( )
 			                    ImVec2( ImFloor( tab_min.x + ( current_tab_width - text_size.x ) / 2.f ), ImFloor( tab_min.y + ( tab_height - text_size.y ) / 2.f ) ),
 			                    tab_text, name );
 
+<<<<<<< HEAD
 			if ( true )
+=======
+			if ( rep_layout )
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 				tab_x = tab_max.x + tab_gap;
 			else
 				tab_y = tab_max.y + tab_gap;
@@ -1025,7 +1284,11 @@ void n_menu::impl_t::on_end_scene( )
 			auto hovered_text_animation = ImAnimationHelper( ImHashStr( "menu search" ) + ImHashStr( "hovered-text-animation" ), ImGui::GetIO( ).DeltaTime );
 			hovered_text_animation.Update( 2.f, hovered || this->m_search_focus ? 2.f : -2.f, 0.5f );
 
+<<<<<<< HEAD
 			if ( true ) {
+=======
+			if ( rep_layout ) {
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 				draw_list->AddRectFilled( box_min, box_max, IM_COL32( 62, 70, 55, 255 ) );
 				draw_list->AddRectFilled( box_min, ImVec2( box_max.x, box_min.y + 1.f ), IM_COL32( 0, 0, 0, 255 ) );
 				draw_list->AddRectFilled( box_min, ImVec2( box_min.x + 1.f, box_max.y ), IM_COL32( 0, 0, 0, 255 ) );
@@ -1041,7 +1304,11 @@ void n_menu::impl_t::on_end_scene( )
 			if ( length > 0 || this->m_search_focus ) {
 				const ImVec2 field_min( box_min.x + 3.f, box_min.y + 3.f ), field_max( box_max.x - 3.f, box_max.y - 3.f );
 				draw_list->AddRectFilled( field_min, field_max, rep_layout ? IM_COL32( 76, 88, 68, 255 ) : ImGui::GetColorU32( ImGuiCol_ChildBg ), rounding );
+<<<<<<< HEAD
 				if ( true ) {
+=======
+				if ( rep_layout ) {
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 					draw_list->AddRectFilled( field_min, ImVec2( field_max.x, field_min.y + 1.f ), IM_COL32( 128, 128, 128, 255 ) );
 					draw_list->AddRectFilled( field_min, ImVec2( field_min.x + 1.f, field_max.y ), IM_COL32( 128, 128, 128, 255 ) );
 					draw_list->AddRectFilled( ImVec2( field_min.x, field_max.y - 1.f ), field_max, IM_COL32( 40, 46, 34, 255 ) );
@@ -1118,8 +1385,16 @@ void n_menu::impl_t::on_end_scene( )
 				const auto page_text_size = page_font->CalcTextSizeA( page_font->FontSize, FLT_MAX, 0.f, page_name );
 
 				/* aventum subtab bar ( 2nd glow copy, 0x34740e0d ): same 4 % glow, selected = accent, else 149 */
+<<<<<<< HEAD
 
 				ImColor page_color = ImColor::Blend( false ? ImGui::GetColorU32( ImGuiCol_TextDisabled )
+=======
+				if ( menu_style.m_aventum )
+					aventum_tab_glow( draw_list, row_min, ImVec2( tab_width, page_height ), accent_color,
+					                  page_selected_animation.AnimationData->second * open );
+
+				ImColor page_color = ImColor::Blend( menu_style.m_aventum ? ImGui::GetColorU32( ImGuiCol_TextDisabled )
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 				                                                          : ImGui::GetColorU32( ImGuiCol_Text, page_hover_animation.AnimationData->second ),
 				                                     accent, page_selected_animation.AnimationData->second );
 				page_color.Value.w *= open;
@@ -1142,7 +1417,11 @@ void n_menu::impl_t::on_end_scene( )
 		}
 
 		static bool open_eject_popup = false;
+<<<<<<< HEAD
 		if ( true ) {
+=======
+		if ( rep_layout ) {
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			draw_search_button( );
 			const ImVec2 eject_min( position.x + size.x - 90.f, position.y + 12.f );
 			const ImVec2 eject_max( position.x + size.x - 40.f, position.y + 36.f );
@@ -1217,13 +1496,21 @@ void n_menu::impl_t::on_end_scene( )
 			} );
 		}
 
+<<<<<<< HEAD
 		if ( true )
+=======
+		if ( rep_layout )
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			menu_widgets::state( ).select( this->m_tab, this->m_subtab );
 
 		const float content_indent = rep_layout ? 0.f : tab_width + ImGui::GetStyle( ).ItemSpacing.x;
 		ImGui::Indent( content_indent );
 
+<<<<<<< HEAD
 		if ( true )
+=======
+		if ( rep_layout )
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			ImGui::SetCursorScreenPos( ImVec2( position.x + 20.f, position.y + 108.f ) );
 		else
 			ImGui::SetCursorPosY( ImGui::GetCursorPosY( ) + 25.f );
@@ -1242,7 +1529,11 @@ void n_menu::impl_t::on_end_scene( )
 	const ImVec2 menu_pos  = ImGui::GetWindowPos( );
 	const ImVec2 menu_size = ImGui::GetWindowSize( );
 	ImGui::End( );
+<<<<<<< HEAD
 	if ( this->m_opened ) {
+=======
+	if ( menu_window ) {
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		if ( menu_last_width >= 0.f &&
 		     ( std::abs( menu_size.x - menu_last_width ) > 0.5f || std::abs( menu_size.y - menu_last_height ) > 0.5f ) ) {
 			GET_VARIABLE( g_variables.m_rep_menu_width, float ) = menu_size.x;
@@ -1256,11 +1547,14 @@ void n_menu::impl_t::on_end_scene( )
 	if ( this->m_tab == 1 && this->m_subtab == 0 && !this->m_search[ 0 ] && GET_VARIABLE( g_variables.m_players_preview, bool ) )
 		side_x += draw_esp_preview_window( ImVec2( side_x, menu_pos.y ), this->m_anim_progress >= 0.999f ) + 10.f;
 
+<<<<<<< HEAD
 	// gui playerlist window (custom window from gui.zip)
 	static bool playerlist_open = false;
 	if ( GET_VARIABLE( g_variables.m_players, bool ) )
 		gui_playerlist_window( menu_pos.x + menu_size.x + 10.f, menu_pos.y, &playerlist_open );
 
+=======
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 }
 
@@ -1287,7 +1581,11 @@ void n_menu::impl_t::search_page( )
 		std::vector< int > m_pages;
 	};
 
+<<<<<<< HEAD
 	/* skipped: recorder, player list, cvars, servers, lua = lists + previews, not rows */
+=======
+	/* skipped: recorder, points, player list, cvars, servers, lua = lists + previews, not rows */
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	static const search_tab_t tabs[ ] = {
 		{ "aimbot", 0, { 0 } }, { "visuals", 1, { 0, 1, 2 } }, { "movement", 2, { 0, 1 } }, { "misc", 3, { 0 } },
 		{ "inventory", 4, { 0, 1 } }, { "fonts", 5, { 0, 1, 2, 3, 4 } }, { "settings", 6, { 0 } },

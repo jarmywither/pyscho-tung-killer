@@ -91,10 +91,17 @@ namespace
 	Vector3D HullAt;
 	bool HullsRead = false;
 
+<<<<<<< HEAD
 	// how far the lines go (fixed at 2000u, no setting)
 	float Distance()
 	{
 		return 2000.f;
+=======
+	// how far the lines go (the slider)
+	float Distance()
+	{
+		return static_cast<float>(std::clamp(Variables::Misc::HeadSurfDistance, 100, 2000));
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	}
 
 	// the level lower edges of one triangle of the wall
@@ -819,7 +826,11 @@ namespace HeadLips
 		TestLips(origin);
 		const double tested = Milliseconds();
 
+<<<<<<< HEAD
 		if ((Building.Active || now - LinesTime > 100) && BuildLines(origin, top < 63.f))
+=======
+		if (Variables::Misc::HeadSurfLines && (Building.Active || now - LinesTime > 100) && BuildLines(origin, top < 63.f))
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			LinesTime = now;
 		const double done = Milliseconds();
 		static ULONGLONG told = 0;
@@ -989,7 +1000,11 @@ namespace HeadLips
 
 		for (const Line& line : lines)
 		{
+<<<<<<< HEAD
 			const bool simple = true;  // show surfs always uses simple visuals
+=======
+			const bool simple = Variables::Misc::HeadSurfSimple;
+>>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			Colors color = simple ? Colors(255, 255, 255, 255) : line.Ducked ? Colors(90, 170, 255, 255) : Colors(91, 214, 128, 255);
 
 			// in short pieces: one that leaves the screen does not take the rest with it
