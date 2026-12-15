@@ -3,6 +3,10 @@
 
 #include "../../core/renderer/render.h"
 
+#include <cstdio>
+#include <cstring>
+#include <string>
+
 extern bool g_gui_demo_style;
 
 /*
@@ -888,6 +892,17 @@ bool ImGui::ButtonEx( const char* label, const ImVec2& size_arg, ImGuiButtonFlag
 		window->DrawList->AddRectFilled( frame_min, ImVec2( frame_min.x + 1.f, frame_max.y ), hi );
 		window->DrawList->AddRectFilled( ImVec2( frame_min.x, frame_max.y - 1.f ), frame_max, lo );
 		window->DrawList->AddRectFilled( ImVec2( frame_max.x - 1.f, frame_min.y ), frame_max, lo );
+	} else if ( g_menu_cloude ) {
+		/* Cloude TextButton: Element/hovered-element gradient, Outline stroke, and a brief accent press tween. */
+		const ImVec2 frame_min = bb.Min - ImVec2( 2.f, 2.f ), frame_max = bb.Max + ImVec2( 2.f, 2.f );
+		const ImVec4 idle = ImGui::ColorConvertU32ToFloat4( hovered ? IM_COL32( 47, 55, 55, 255 ) : IM_COL32( 34, 40, 40, 255 ) );
+		const ImVec4 accent = ImGui::ColorConvertU32ToFloat4( ImGui::GetColorU32( ImGuiCol_Accent ) );
+		const ImVec4 top_color = ImLerp( idle, accent, ( held || pressed ) ? frame_animation.AnimationData->second : 0.f );
+		const ImU32 top = ImGui::ColorConvertFloat4ToU32( top_color );
+		const ImU32 bottom = ImGui::ColorConvertFloat4ToU32(
+			ImVec4( top_color.x * ( 145.f / 255.f ), top_color.y * ( 145.f / 255.f ), top_color.z * ( 145.f / 255.f ), top_color.w ) );
+		RenderVerticalGradient( window->DrawList, frame_min, frame_max, top, bottom );
+		window->DrawList->AddRect( frame_min, frame_max, IM_COL32( 21, 25, 24, 255 ), 0.f );
 	} else {
 		/* Existing standard button painter, including the Aventum animation. */
 		const ImColor accent_color = g_menu_aventum ? ImColor( 51, 51, 51, 255 ) : ImColor( ImGui::GetColorU32( ImGuiCol_::ImGuiCol_Accent ) );
@@ -909,6 +924,7 @@ bool ImGui::ButtonEx( const char* label, const ImVec2& size_arg, ImGuiButtonFlag
 
 	PushStyleColor( ImGuiCol_Text, g_gui_demo_style ? GetStyleColorVec4( ImGuiCol_Text )
 	                                 : g_menu_aventum ? GetStyleColorVec4( ImGuiCol_TextDisabled )
+	                                 : g_menu_cloude ? GetStyleColorVec4( ImGuiCol_Text )
 	                                                  : ImVec4( text_color.Value.x, text_color.Value.y, text_color.Value.z,
 	                                                            text_color.Value.w * text_animation.AnimationData->second ) );
 
@@ -1340,7 +1356,7 @@ bool ImGui::Checkbox( const char* label, bool* v )
 	const ImGuiID id        = window->GetID( label );
 	const ImVec2 label_size = CalcTextSize( label, NULL, true );
 
-	const float square_sz = g_gui_demo_style ? 14.f : GetFrameHeight( );
+	const float square_sz = g_gui_demo_style ? 14.f : g_menu_cloude ? 12.f : GetFrameHeight( );
 	const ImVec2 pos      = window->DC.CursorPos;
 	const ImRect total_bb( pos, pos + ImVec2( square_sz + ( label_size.x > 0.0f ? style.ItemInnerSpacing.x + label_size.x : 0.0f ) + 2.f,
 	                                          label_size.y + style.FramePadding.y * 2.0f ) );
@@ -1358,7 +1374,8 @@ bool ImGui::Checkbox( const char* label, bool* v )
 		MarkItemEdited( id );
 	}
 
-	const ImRect check_bb( pos, pos + ImVec2( square_sz, square_sz ) );
+	const ImVec2 check_pos = g_menu_cloude ? pos + ImVec2( 0.f, ( total_bb.GetHeight( ) - square_sz ) * 0.5f ) : pos;
+	const ImRect check_bb( check_pos, check_pos + ImVec2( square_sz, square_sz ) );
 	RenderNavHighlight( total_bb, id );
 
 	auto frame_animation = ImAnimationHelper( id, ImGui::GetIO( ).DeltaTime );
@@ -1387,6 +1404,16 @@ bool ImGui::Checkbox( const char* label, bool* v )
 		const ImVec4 on( accent_color.Value.x, accent_color.Value.y, accent_color.Value.z, 1.f );
 		const ImU32 top = ColorConvertFloat4ToU32( ImLerp( ImVec4( 51 / 255.f, 51 / 255.f, 51 / 255.f, 1.f ), on, frame_animation.AnimationData->second ) );
 		RenderVerticalGradient( window->DrawList, check_bb.Min, check_bb.Max, top, IM_COL32( 23, 23, 23, 255 ) );
+	} else if ( g_menu_cloude ) {
+		/* Cloude Toggle indicator: 12px Element box, hover Element, accent fill animated on enable, Outline stroke. */
+		const ImVec4 idle = ImGui::ColorConvertU32ToFloat4( hovered && !*v ? IM_COL32( 47, 55, 55, 255 ) : IM_COL32( 34, 40, 40, 255 ) );
+		const ImVec4 active = ImGui::GetStyleColorVec4( ImGuiCol_Accent );
+		const ImVec4 top_color = ImLerp( idle, active, *v ? frame_animation.AnimationData->second : 0.f );
+		const ImU32 top = ImGui::ColorConvertFloat4ToU32( top_color );
+		const ImU32 bottom = ImGui::ColorConvertFloat4ToU32(
+			ImVec4( top_color.x * ( 145.f / 255.f ), top_color.y * ( 145.f / 255.f ), top_color.z * ( 145.f / 255.f ), top_color.w ) );
+		RenderVerticalGradient( window->DrawList, check_bb.Min, check_bb.Max, top, bottom );
+		window->DrawList->AddRect( check_bb.Min, check_bb.Max, IM_COL32( 21, 25, 24, 255 ), 0.f );
 	} else {
 		if ( render_decorations )
 			RenderFrame( check_bb.Min, check_bb.Max, ImGui::GetColorU32( ImGuiCol_MenuFrame ), true, style.FrameRounding );
@@ -1405,7 +1432,9 @@ bool ImGui::Checkbox( const char* label, bool* v )
 	const ImColor text_color = GetColorU32( ImGuiCol_Text );
 
 	ImVec2 label_pos = ImVec2( check_bb.Max.x + ( g_gui_demo_style ? 7.f : style.ItemInnerSpacing.x + 2.f ),
-	                          g_gui_demo_style ? check_bb.Min.y + ( square_sz - label_size.y ) * 0.5f : check_bb.Min.y + style.FramePadding.y - 1.f );
+	                          g_gui_demo_style ? check_bb.Min.y + ( square_sz - label_size.y ) * 0.5f
+	                                           : g_menu_cloude ? pos.y + ( total_bb.GetHeight( ) - label_size.y ) * 0.5f
+	                                                           : check_bb.Min.y + style.FramePadding.y - 1.f );
 	if ( g.LogEnabled )
 		LogRenderedText( &label_pos, ( g.LastItemData.InFlags & ImGuiItemFlags_MixedValue ) != 0 ? "[~]" : *v ? "[x]" : "[ ]" );
 	if ( label_size.x > 0.0f ) {
@@ -1418,6 +1447,8 @@ bool ImGui::Checkbox( const char* label, bool* v )
 				PushStyleColor( ImGuiCol_Text, ImLerp( GetStyleColorVec4( ImGuiCol_TextDisabled ),
 				                                       ImVec4( accent_color.Value.x, accent_color.Value.y, accent_color.Value.z, 1.f ),
 				                                       frame_animation.AnimationData->second ) );
+			else if ( g_menu_cloude )
+				PushStyleColor( ImGuiCol_Text, *v ? GetStyleColorVec4( ImGuiCol_Text ) : GetStyleColorVec4( ImGuiCol_TextDisabled ) );
 			else
 				PushStyleColor( ImGuiCol_Text,
 				                ImVec4( text_color.Value.x, text_color.Value.y, text_color.Value.z, text_color.Value.w * text_animation.AnimationData->second ) );
@@ -1552,7 +1583,7 @@ void ImGui::ProgressBar( float fraction, const ImVec2& size_arg, const char* ove
 	IM_UNUSED( size_arg );
 
 	// SliderScalar geometry: overlay = label row on top, percent at its right, thin frame bar under it
-	const float h         = GetFrameHeight( ) - 2.f;
+	const float h         = g_menu_cloude ? 8.f : GetFrameHeight( ) - 2.f;
 	const float bar_left  = GetRowFrameLeft( );
 	const float bar_right = GetRowFrameRight( );
 	const float bar_top   = window->DC.CursorPos.y + CalcTextSize( "%" ).y;
@@ -1566,6 +1597,8 @@ void ImGui::ProgressBar( float fraction, const ImVec2& size_arg, const char* ove
 	fraction = ImSaturate( fraction );
 	if ( g_menu_aventum )
 		RenderVerticalGradient( window->DrawList, frame_bb.Min, frame_bb.Max, IM_COL32( 51, 51, 51, 255 ), IM_COL32( 23, 23, 23, 255 ) );
+	else if ( g_menu_cloude )
+		RenderVerticalGradient( window->DrawList, frame_bb.Min, frame_bb.Max, IM_COL32( 34, 40, 40, 255 ), IM_COL32( 19, 23, 23, 255 ) );
 	else
 		RenderFrame( frame_bb.Min, frame_bb.Max, GetColorU32( ImGuiCol_MenuFrame ), true, style.FrameRounding );
 	window->DrawList->AddRect( frame_bb.Min, frame_bb.Max, GetColorU32( ImGuiCol_MenuOutline ), style.FrameRounding );
@@ -1576,7 +1609,13 @@ void ImGui::ProgressBar( float fraction, const ImVec2& size_arg, const char* ove
 		if ( g_menu_aventum )
 			RenderVerticalGradient( window->DrawList, frame_bb.Min, ImVec2( frame_bb.Min.x + fill, frame_bb.Max.y ),
 			                        ImColor( accent.Value.x, accent.Value.y, accent.Value.z, 1.f ), IM_COL32( 23, 23, 23, 255 ) );
-		else
+		else if ( g_menu_cloude ) {
+			const ImVec4 cloude_accent = ImGui::GetStyleColorVec4( ImGuiCol_Accent );
+			RenderVerticalGradient( window->DrawList, frame_bb.Min, ImVec2( frame_bb.Min.x + fill, frame_bb.Max.y ),
+			                        ImGui::ColorConvertFloat4ToU32( cloude_accent ),
+			                        ImGui::ColorConvertFloat4ToU32( ImVec4( cloude_accent.x * ( 145.f / 255.f ), cloude_accent.y * ( 145.f / 255.f ),
+			                                                                cloude_accent.z * ( 145.f / 255.f ), cloude_accent.w ) ) );
+		} else
 			window->DrawList->AddRectFilled( frame_bb.Min, ImVec2( frame_bb.Min.x + fill, frame_bb.Max.y ),
 			                                 ImColor( accent.Value.x, accent.Value.y, accent.Value.z, 1.f ), fill > 1.f ? style.FrameRounding : 0.f );
 	}
@@ -1586,7 +1625,8 @@ void ImGui::ProgressBar( float fraction, const ImVec2& size_arg, const char* ove
 
 	// resting slider text alpha ( SliderScalar animation floor )
 	const ImVec4 text = GetStyleColorVec4( ImGuiCol_Text );
-	PushStyleColor( ImGuiCol_Text, g_menu_aventum ? GetStyleColorVec4( ImGuiCol_TextDisabled ) : ImVec4( text.x, text.y, text.z, text.w * 0.5f ) );
+	PushStyleColor( ImGuiCol_Text, g_menu_aventum ? GetStyleColorVec4( ImGuiCol_TextDisabled )
+				: g_menu_cloude ? ImVec4( 0.784f, 0.784f, 0.784f, 1.0f ) : ImVec4( text.x, text.y, text.z, text.w * 0.5f ) );
 	RenderText( ImVec2( frame_bb.Max.x - CalcTextSize( percent ).x, total_bb.Min.y + style.FramePadding.y - 3 ), percent );
 	if ( overlay && *overlay )
 		RenderText( ImVec2( frame_bb.Min.x, total_bb.Min.y + style.FramePadding.y - 4.f ), overlay );
@@ -2036,6 +2076,13 @@ bool ImGui::BeginCombo( const char* label, const char* preview_value, ImGuiCombo
 			if ( g_menu_aventum )
 				RenderVerticalGradient( window->DrawList, frame_bb.Min, ImVec2( value_x2, frame_bb.Max.y ), IM_COL32( 24, 24, 24, 255 ),
 				                        IM_COL32( 19, 19, 19, 255 ) );
+			else if ( g_menu_cloude ) {
+			const ImVec4 idle = ImGui::ColorConvertU32ToFloat4( hovered || popup_open ? IM_COL32( 47, 55, 55, 255 ) : IM_COL32( 34, 40, 40, 255 ) );
+			const ImU32 top = ImGui::ColorConvertFloat4ToU32( idle );
+			const ImU32 bottom = ImGui::ColorConvertFloat4ToU32(
+				ImVec4( idle.x * ( 145.f / 255.f ), idle.y * ( 145.f / 255.f ), idle.z * ( 145.f / 255.f ), idle.w ) );
+			RenderVerticalGradient( window->DrawList, frame_bb.Min, ImVec2( value_x2, frame_bb.Max.y ), top, bottom );
+		}
 			else
 				window->DrawList->AddRectFilled( frame_bb.Min, ImVec2( value_x2, frame_bb.Max.y ), ImGui::GetColorU32( ImGuiCol_MenuFrame ),
 				                                 style.PopupRounding );
@@ -2072,6 +2119,18 @@ bool ImGui::BeginCombo( const char* label, const char* preview_value, ImGuiCombo
 			const ImVec2 center( frame_bb.Max.x - 10.f, frame_bb.Min.y + frame_bb.GetHeight( ) * 0.5f );
 			window->DrawList->AddLine( center + ImVec2( -3.f, -1.f ), center + ImVec2( 0.f, 2.f ), IM_COL32( 0, 0, 0, 255 ), 2.f );
 			window->DrawList->AddLine( center + ImVec2( 0.f, 2.f ), center + ImVec2( 3.f, -1.f ), IM_COL32( 0, 0, 0, 255 ), 2.f );
+		} else if ( g_menu_cloude ) {
+			const float mid_y = frame_bb.Min.y + frame_bb.GetHeight( ) * 0.5f;
+			window->DrawList->AddRectFilled( ImVec2( frame_bb.Max.x - 28.f, frame_bb.Min.y + 2.f ),
+			                                ImVec2( frame_bb.Max.x - 27.f, frame_bb.Max.y - 2.f ), IM_COL32( 21, 25, 24, 255 ) );
+			const ImU32 arrow_color = ImGui::GetColorU32( ImGuiCol_Text );
+			if ( popup_open ) {
+				window->DrawList->AddLine( ImVec2( frame_bb.Max.x - 17.f, mid_y + 1.f ), ImVec2( frame_bb.Max.x - 14.f, mid_y - 2.f ), arrow_color, 1.f );
+				window->DrawList->AddLine( ImVec2( frame_bb.Max.x - 14.f, mid_y - 2.f ), ImVec2( frame_bb.Max.x - 11.f, mid_y + 1.f ), arrow_color, 1.f );
+			} else {
+				window->DrawList->AddLine( ImVec2( frame_bb.Max.x - 17.f, mid_y - 1.f ), ImVec2( frame_bb.Max.x - 14.f, mid_y + 2.f ), arrow_color, 1.f );
+				window->DrawList->AddLine( ImVec2( frame_bb.Max.x - 14.f, mid_y + 2.f ), ImVec2( frame_bb.Max.x - 11.f, mid_y - 1.f ), arrow_color, 1.f );
+			}
 		} else {
 			RenderArrow( arrow_draw_position, ImColor( accent_color.Value.x, accent_color.Value.y, accent_color.Value.z ) );
 		}
@@ -2097,6 +2156,14 @@ bool ImGui::BeginCombo( const char* label, const char* preview_value, ImGuiCombo
 			window->DrawList->AddText( label_pos + ImVec2( 1.f, 1.f ), IM_COL32( 0, 0, 0, 255 ), label, label_end );
 			window->DrawList->AddText( label_pos, IM_COL32( 255, 255, 255, 255 ), label, label_end );
 		}
+	} else if ( g_menu_cloude ) {
+		if ( preview_value != NULL && !( flags & ImGuiComboFlags_NoPreview ) ) {
+			if ( g.LogEnabled )
+				LogSetNextTextDecoration( "{", "}" );
+			RenderTextClipped( frame_bb.Min + style.FramePadding + ImVec2( 4.f, 1.f ), ImVec2( value_x2 - 28.f, frame_bb.Max.y ), preview_value, NULL, NULL );
+		}
+		if ( label_size.x > 0 )
+			RenderText( ImVec2( frame_bb.Min.x, total_bb.Min.y + style.FramePadding.y - 4.f ), label );
 	} else {
 		PushStyleColor( ImGuiCol_Text,
 		                ImVec4( text_color.Value.x, text_color.Value.y, text_color.Value.z, text_color.Value.w * text_animation.AnimationData->second ) );
@@ -2161,7 +2228,7 @@ bool ImGui::BeginCombo( const char* label, const char* preview_value, ImGuiCombo
 	// Horizontally align ourselves with the framed text
 	PushStyleVar( ImGuiStyleVar_::ImGuiStyleVar_WindowPadding, ImVec2( style.FramePadding.x, style.WindowPadding.y - 4.f ) );
 	PushStyleVar( ImGuiStyleVar_::ImGuiStyleVar_ScrollbarSize, 0.f );
-	PushStyleColor( ImGuiCol_::ImGuiCol_PopupBg, g_gui_demo_style ? ImVec4( 56 / 255.f, 54 / 255.f, 53 / 255.f, 1.f ) : ImVec4( 25 / 255.f, 25 / 255.f, 25 / 255.f, 1.f ) );
+	PushStyleColor( ImGuiCol_::ImGuiCol_PopupBg, g_gui_demo_style ? ImVec4( 56 / 255.f, 54 / 255.f, 53 / 255.f, 1.f ) : g_menu_cloude ? ImVec4( 17.f / 255.f, 20.f / 255.f, 20.f / 255.f, 1.f ) : ImVec4( 25 / 255.f, 25 / 255.f, 25 / 255.f, 1.f ) );
 	bool ret = Begin( name, NULL, window_flags );
 
 	PushClipRect( GetWindowPos( ), GetWindowSize( ) + GetWindowPos( ), false );
@@ -2292,14 +2359,36 @@ bool ImGui::Keybind( const char* label, key_bind_t* key_data, bool has_style )
 	if ( key_data->m_key < 0 || key_data->m_key > 255 )
 		key_data->m_key = 0;
 
-	if ( key_data->m_key != 0 && g.ActiveId != id )
-		strcpy_s( buf_display, key_names[ key_data->m_key ] );
-	else if ( g.ActiveId == id )
-		strcpy_s( buf_display, ( "[...]" ) );
+	if ( g_menu_cloude ) {
+		const char* mode = key_data->m_key_style == EKeyStyles::KEY_STYLE_ALWAYS_ON ? "Always"
+		                   : key_data->m_key_style == EKeyStyles::KEY_STYLE_HOLD ? "Hold"
+		                                                                        : "Toggle";
+		char key_display[ 24 ] = { };
+		if ( g.ActiveId == id )
+			strcpy_s( key_display, ". . ." );
+		else if ( key_data->m_key == 0 )
+			strcpy_s( key_display, "None" );
+		else {
+			const char* raw_key = key_names[ key_data->m_key ];
+			const std::size_t raw_len = std::strlen( raw_key );
+			if ( raw_len >= 2 && raw_key[ 0 ] == '[' && raw_key[ raw_len - 1 ] == ']' )
+				std::snprintf( key_display, sizeof( key_display ), "%.*s", static_cast< int >( raw_len - 2 ), raw_key + 1 );
+			else
+				strcpy_s( key_display, raw_key );
+		}
+		std::snprintf( buf_display, sizeof( buf_display ), "%s: %s", mode, key_display );
+	} else {
+		if ( key_data->m_key != 0 && g.ActiveId != id )
+			strcpy_s( buf_display, key_names[ key_data->m_key ] );
+		else if ( g.ActiveId == id )
+			strcpy_s( buf_display, ( "[...]" ) );
+	}
 
 	// sits on the row above and ends where every other frame ends
 	ImGui::SameLine( 0.f, 0.f );
-	window->DC.CursorPos.x = GetRowFrameRight( ) - CalcTextSize( buf_display ).x;
+	const float display_width = g_menu_cloude ? g_render.menu_font( true )->CalcTextSizeA( g_render.menu_font( true )->FontSize, FLT_MAX, 0.f, buf_display ).x
+	                                          : CalcTextSize( buf_display ).x;
+	window->DC.CursorPos.x = GetRowFrameRight( ) - display_width;
 
 	const ImVec2 label_size = CalcTextSize( key_names[ key_data->m_key ] );
 	const ImRect frame_bb( ImVec2( window->DC.CursorPos.x, window->DC.CursorPos.y ),
@@ -2376,26 +2465,34 @@ bool ImGui::Keybind( const char* label, key_bind_t* key_data, bool has_style )
 			key_data->m_key = k;
 	}
 
-	PushStyleVar( ImGuiStyleVar_::ImGuiStyleVar_WindowPadding, ImVec2( 0.f, 8.f ) );
+	PushStyleVar( ImGuiStyleVar_::ImGuiStyleVar_WindowPadding, g_menu_cloude ? ImVec2( 8.f, 8.f ) : ImVec2( 0.f, 8.f ) );
 
-	SetNextWindowSize( ImVec2( 61.f, 65.f ), ImGuiCond_Always );
-	SetNextWindowPos( ImVec2( frame_bb.Max.x + 5.f, frame_bb.Max.y ), ImGuiCond_Always );
+	SetNextWindowSize( g_menu_cloude ? ImVec2( 220.f, 61.f ) : ImVec2( 61.f, 65.f ), ImGuiCond_Always );
+	SetNextWindowPos( g_menu_cloude ? ImVec2( GetRowFrameRight( ) - 220.f, frame_bb.Min.y + label_size.y + 8.f )
+	                                 : ImVec2( frame_bb.Max.x + 5.f, frame_bb.Max.y ),
+	                  ImGuiCond_Always );
 
 	if ( BeginPopup( label, ImGuiWindowFlags_NoMove ) ) {
 		const auto popup_window = ImGui::GetCurrentWindow( );
 
 		const auto position = popup_window->Pos;
 
-		popup_window->DrawList->AddRect( position, position + ImGui::GetWindowSize( ), ImGui::GetColorU32( ImGuiCol_MenuOutline ), style.WindowRounding );
+		const ImVec2 popup_max = position + ImGui::GetWindowSize( );
+		popup_window->DrawList->AddRect( position, popup_max, ImGui::GetColorU32( ImGuiCol_MenuOutline ), style.WindowRounding );
+		if ( g_menu_cloude )
+			popup_window->DrawList->AddRect( position + ImVec2( 1.f, 1.f ), popup_max - ImVec2( 1.f, 1.f ), IM_COL32( 6, 7, 7, 255 ), 0.f );
 
-		if ( Selectable( "always on", key_data->m_key_style == EKeyStyles::KEY_STYLE_ALWAYS_ON,
+		const char* const always_label = g_menu_cloude ? "Always" : "always on";
+		const char* const hold_label = g_menu_cloude ? "Hold" : "hold";
+		const char* const toggle_label = g_menu_cloude ? "Toggle" : "toggle";
+		if ( Selectable( always_label, key_data->m_key_style == EKeyStyles::KEY_STYLE_ALWAYS_ON,
 		                 ImGuiSelectableFlags_::ImGuiSelectableFlags_DontClosePopups ) )
 			key_data->m_key_style = EKeyStyles::KEY_STYLE_ALWAYS_ON;
 
-		if ( Selectable( "hold", key_data->m_key_style == EKeyStyles::KEY_STYLE_HOLD, ImGuiSelectableFlags_::ImGuiSelectableFlags_DontClosePopups ) )
+		if ( Selectable( hold_label, key_data->m_key_style == EKeyStyles::KEY_STYLE_HOLD, ImGuiSelectableFlags_::ImGuiSelectableFlags_DontClosePopups ) )
 			key_data->m_key_style = EKeyStyles::KEY_STYLE_HOLD;
 
-		if ( Selectable( "toggle", key_data->m_key_style == EKeyStyles::KEY_STYLE_TOGGLE,
+		if ( Selectable( toggle_label, key_data->m_key_style == EKeyStyles::KEY_STYLE_TOGGLE,
 		                 ImGuiSelectableFlags_::ImGuiSelectableFlags_DontClosePopups ) )
 			key_data->m_key_style = EKeyStyles::KEY_STYLE_TOGGLE;
 
@@ -2423,6 +2520,9 @@ bool ImGui::Keybind( const char* label, key_bind_t* key_data, bool has_style )
 		window->DrawList->AddRectFilled( ImVec2( b.x - 1.f, a.y ), b, IM_COL32( 40, 46, 34, 255 ) );
 		window->DrawList->AddText( ImVec2( a.x + 6.f, a.y + 3.f ), g.ActiveId == id ? IM_COL32( 196, 181, 80, 255 ) : IM_COL32( 255, 255, 255, 255 ),
 		                           buf_display );
+	} else if ( g_menu_cloude ) {
+		ImFont* const key_font = g_render.menu_font( true );
+		window->DrawList->AddText( key_font, key_font->FontSize, frame_bb.Min, GetColorU32( ImGuiCol_TextDisabled ), buf_display );
 	} else {
 		window->DrawList->AddText( frame_bb.Min, key_text, buf_display );
 	}
@@ -3913,7 +4013,7 @@ bool ImGui::SliderScalar( const char* label, ImGuiDataType data_type, void* p_da
 	ImGuiContext& g         = *GImGui;
 	const ImGuiStyle& style = g.Style;
 	const ImGuiID id        = window->GetID( label );
-	const float h           = GetFrameHeight( ) - 2.f;
+	const float h           = g_menu_cloude ? 8.f : GetFrameHeight( ) - 2.f;
 	const ImVec2 label_size = CalcTextSize( label, NULL, true );
 
 	// bar starts at the frame column, same left edge as a checkbox box, and its own label sits
@@ -3980,6 +4080,8 @@ bool ImGui::SliderScalar( const char* label, ImGuiDataType data_type, void* p_da
 		// keep bar + fill + label visible under the typing box
 		if ( g_menu_aventum )
 			RenderVerticalGradient( window->DrawList, frame_bb.Min, frame_bb.Max, IM_COL32( 51, 51, 51, 255 ), IM_COL32( 23, 23, 23, 255 ) );
+		else if ( g_menu_cloude )
+			RenderVerticalGradient( window->DrawList, frame_bb.Min, frame_bb.Max, IM_COL32( 34, 40, 40, 255 ), IM_COL32( 19, 23, 23, 255 ) );
 		else
 			RenderFrame( frame_bb.Min, frame_bb.Max, ImGui::GetColorU32( ImGuiCol_MenuFrame ), true, g.Style.FrameRounding );
 		window->DrawList->AddRect( frame_bb.Min, frame_bb.Max, ImGui::GetColorU32( ImGuiCol_MenuOutline ), g.Style.FrameRounding );
@@ -3991,6 +4093,12 @@ bool ImGui::SliderScalar( const char* label, ImGuiDataType data_type, void* p_da
 			if ( g_menu_aventum )
 				RenderVerticalGradient( window->DrawList, frame_bb.Min, fill_max, ImColor( accent_fill.Value.x, accent_fill.Value.y, accent_fill.Value.z, 1.f ),
 				                        IM_COL32( 23, 23, 23, 255 ) );
+			else if ( g_menu_cloude ) {
+				const ImVec4 accent = ImGui::GetStyleColorVec4( ImGuiCol_Accent );
+				RenderVerticalGradient( window->DrawList, frame_bb.Min, fill_max, ImGui::ColorConvertFloat4ToU32( accent ),
+				                        ImGui::ColorConvertFloat4ToU32( ImVec4( accent.x * ( 145.f / 255.f ), accent.y * ( 145.f / 255.f ),
+				                                                                accent.z * ( 145.f / 255.f ), accent.w ) ) );
+			}
 			else
 				window->DrawList->AddRectFilled( frame_bb.Min, fill_max, ImColor( accent_fill.Value.x, accent_fill.Value.y, accent_fill.Value.z, 1.f ),
 				                                 last_fill_width->second > 1.f ? g.Style.FrameRounding : 0.f );
@@ -4035,6 +4143,8 @@ bool ImGui::SliderScalar( const char* label, ImGuiDataType data_type, void* p_da
 		window->DrawList->AddRectFilled( ImVec2( b.x - 1.f, a.y ), b, IM_COL32( 128, 128, 128, 255 ) );
 	} else if ( g_menu_aventum )
 		RenderVerticalGradient( window->DrawList, frame_bb.Min, frame_bb.Max, IM_COL32( 51, 51, 51, 255 ), IM_COL32( 23, 23, 23, 255 ) );
+	else if ( g_menu_cloude )
+		RenderVerticalGradient( window->DrawList, frame_bb.Min, frame_bb.Max, IM_COL32( 34, 40, 40, 255 ), IM_COL32( 19, 23, 23, 255 ) );
 	else
 		RenderFrame( frame_bb.Min, frame_bb.Max, ImGui::GetColorU32( ImGuiCol_MenuFrame ), true, g.Style.FrameRounding );
 
@@ -4089,6 +4199,13 @@ bool ImGui::SliderScalar( const char* label, ImGuiDataType data_type, void* p_da
 		if ( g_menu_aventum )
 			RenderVerticalGradient( window->DrawList, frame_bb.Min, ImVec2( frame_bb.Min.x + old_value_data->second, frame_bb.Max.y ),
 			                        ImColor( accent_color.Value.x, accent_color.Value.y, accent_color.Value.z, 1.f ), IM_COL32( 23, 23, 23, 255 ) );
+		else if ( g_menu_cloude ) {
+			const ImVec4 accent = ImGui::GetStyleColorVec4( ImGuiCol_Accent );
+			RenderVerticalGradient( window->DrawList, frame_bb.Min, ImVec2( frame_bb.Min.x + old_value_data->second, frame_bb.Max.y ),
+			                        ImGui::ColorConvertFloat4ToU32( accent ),
+			                        ImGui::ColorConvertFloat4ToU32( ImVec4( accent.x * ( 145.f / 255.f ), accent.y * ( 145.f / 255.f ),
+			                                                                accent.z * ( 145.f / 255.f ), accent.w ) ) );
+		}
 		else
 			window->DrawList->AddRectFilled( frame_bb.Min, ImVec2( frame_bb.Min.x + old_value_data->second, frame_bb.Max.y ),
 			                                 ImColor( accent_color.Value.x, accent_color.Value.y, accent_color.Value.z, 1.f ),
@@ -4105,15 +4222,23 @@ bool ImGui::SliderScalar( const char* label, ImGuiDataType data_type, void* p_da
 
 	const ImColor text_color = GetColorU32( ImGuiCol_Text );
 
-	PushStyleColor( ImGuiCol_Text, g_gui_demo_style ? GetStyleColorVec4( ImGuiCol_Text )
-	                                 : g_menu_aventum ? GetStyleColorVec4( ImGuiCol_TextDisabled )
-	                                                  : ImVec4( text_color.Value.x, text_color.Value.y, text_color.Value.z,
-	                                                            text_color.Value.w * text_animation.AnimationData->second ) );
-	RenderText( ImVec2( frame_bb.Max.x - CalcTextSize( value_buf ).x, total_bb.Min.y + style.FramePadding.y - 3 ), value_buf, value_buf_end );
-
-	if ( label_size.x > 0.0f )
-		RenderText( ImVec2( frame_bb.Min.x, total_bb.Min.y + style.FramePadding.y - 4.f ), label );
-	PopStyleColor( );
+	const ImVec2 value_pos( frame_bb.Max.x - CalcTextSize( value_buf ).x, total_bb.Min.y + style.FramePadding.y - 3 );
+	if ( g_menu_cloude ) {
+		PushStyleColor( ImGuiCol_Text, GetStyleColorVec4( ImGuiCol_TextDisabled ) );
+		RenderText( value_pos, value_buf, value_buf_end );
+		PopStyleColor( );
+		if ( label_size.x > 0.0f )
+			RenderText( ImVec2( frame_bb.Min.x, total_bb.Min.y + style.FramePadding.y - 4.f ), label );
+	} else {
+		PushStyleColor( ImGuiCol_Text, g_gui_demo_style ? GetStyleColorVec4( ImGuiCol_Text )
+		                                 : g_menu_aventum ? GetStyleColorVec4( ImGuiCol_TextDisabled )
+		                                                  : ImVec4( text_color.Value.x, text_color.Value.y, text_color.Value.z,
+		                                                            text_color.Value.w * text_animation.AnimationData->second ) );
+		RenderText( value_pos, value_buf, value_buf_end );
+		if ( label_size.x > 0.0f )
+			RenderText( ImVec2( frame_bb.Min.x, total_bb.Min.y + style.FramePadding.y - 4.f ), label );
+		PopStyleColor( );
+	}
 
 	IMGUI_TEST_ENGINE_ITEM_INFO( id, label, g.LastItemData.StatusFlags );
 	return value_changed;
@@ -5179,15 +5304,16 @@ bool ImGui::InputTextEx( const char* label, const char* hint, char* buf, int buf
 		BeginGroup( );
 	const ImGuiID id        = window->GetID( label );
 	const ImVec2 label_size = CalcTextSize( label, NULL, true );
-	const ImVec2 frame_size = CalcItemSize( size_arg, CalcItemWidth( ),
-	                                        ( is_multiline ? g.FontSize * 8.0f : label_size.y ) + style.FramePadding.y +
-	                                            4.f * 2.0f ); // Arbitrary default of 8 lines high for multi-line
+	const float default_frame_height = is_multiline ? g.FontSize * 8.0f + style.FramePadding.y + 4.f * 2.0f
+	                                               : g_menu_cloude ? 25.f : label_size.y + style.FramePadding.y + 4.f * 2.0f;
+	const ImVec2 frame_size = CalcItemSize( size_arg, CalcItemWidth( ), default_frame_height ); // 8 lines high for multi-line
 	const ImVec2 total_size = ImVec2( frame_size.x + ( label_size.x > 0.0f ? style.ItemInnerSpacing.x + label_size.x : 0.0f ), frame_size.y );
 
 	// Honor the caller's bb for MergedItem (slider text box); else the shared frame column.
+	const float single_line_frame_height = g_menu_cloude ? frame_size.y : 17.f;
 	const ImRect frame_bb = merged_item ? ImRect( window->DC.CursorPos, window->DC.CursorPos + frame_size )
 	                                    : ImRect( ImVec2( GetRowFrameLeft( ), window->DC.CursorPos.y ),
-	                                              ImVec2( GetRowFrameRight( ), window->DC.CursorPos.y + 17.f ) );
+	                                              ImVec2( GetRowFrameRight( ), window->DC.CursorPos.y + single_line_frame_height ) );
 	const ImRect total_bb( frame_bb.Min, frame_bb.Max + ImVec2( label_size.x > 0.0f ? ( style.ItemInnerSpacing.x + label_size.x ) : 0.0f, 0.0f ) );
 
 	ImGuiWindow* draw_window               = window;
@@ -5814,6 +5940,8 @@ bool ImGui::InputTextEx( const char* label, const char* hint, char* buf, int buf
 		/* aventum text input ( +0x246ed0 ): 24 -> 19 */
 		if ( g_menu_aventum )
 			RenderVerticalGradient( window->DrawList, frame_bb.Min, frame_bb.Max, IM_COL32( 24, 24, 24, 255 ), IM_COL32( 19, 19, 19, 255 ) );
+		else if ( g_menu_cloude )
+			RenderVerticalGradient( window->DrawList, frame_bb.Min, frame_bb.Max, IM_COL32( 34, 40, 40, 255 ), IM_COL32( 19, 23, 23, 255 ) );
 		else
 			RenderFrame( frame_bb.Min, frame_bb.Max, ImGui::GetColorU32( ImGuiCol_MenuFrame ), true, style.PopupRounding );
 		window->DrawList->AddRect( frame_bb.Min, frame_bb.Max, ImGui::GetColorU32( ImGuiCol_MenuOutline ), g.Style.FrameRounding );
@@ -5821,7 +5949,9 @@ bool ImGui::InputTextEx( const char* label, const char* hint, char* buf, int buf
 
 	const ImVec4 clip_rect( frame_bb.Min.x, frame_bb.Min.y, frame_bb.Min.x + inner_size.x,
 	                        frame_bb.Min.y + inner_size.y ); // Not using frame_bb.Max because we have adjusted size
-	ImVec2 draw_pos = is_multiline ? draw_window->DC.CursorPos + ImVec2( 5.f, 4.f ) : frame_bb.Min + style.FramePadding + ImVec2( 5.f, 2.f );
+	ImVec2 draw_pos = is_multiline ? draw_window->DC.CursorPos + ImVec2( 5.f, 4.f )
+	                              : frame_bb.Min + ( g_menu_cloude && !merged_item ? ImVec2( 8.f, ( frame_bb.GetHeight( ) - g.FontSize ) * 0.5f )
+	                                                                                 : style.FramePadding + ImVec2( 5.f, 2.f ) );
 	ImVec2 text_size( 0.0f, 0.0f );
 
 	// Set upper limit of single-line InputTextEx() at 2 million characters strings. The current pathological worst case is a long line
@@ -5842,9 +5972,11 @@ bool ImGui::InputTextEx( const char* label, const char* hint, char* buf, int buf
 	text_animation.Update( hovered || g.ActiveId == id ? 4.f : -4.f, 1.f, 0.5f, 1.f );
 
 	const ImColor text_color = GetColorU32( ImGuiCol_Text );
-
-	PushStyleColor( ImGuiCol_Text,
-	                ImVec4( text_color.Value.x, text_color.Value.y, text_color.Value.z, text_color.Value.w * text_animation.AnimationData->second ) );
+	if ( g_menu_cloude )
+		PushStyleColor( ImGuiCol_Text, GetStyleColorVec4( is_displaying_hint ? ImGuiCol_TextDisabled : ImGuiCol_Text ) );
+	else
+		PushStyleColor( ImGuiCol_Text,
+		                ImVec4( text_color.Value.x, text_color.Value.y, text_color.Value.z, text_color.Value.w * text_animation.AnimationData->second ) );
 
 	if ( render_cursor || render_selection ) {
 		IM_ASSERT( state != NULL );
@@ -6396,6 +6528,8 @@ static bool picker_text_box( const char* label, char* buf, int buf_size, float w
 	window->DrawList->AddText( ImVec2( pos.x, pos.y + text_off.y ), GetColorU32( ImGuiCol_TextDisabled ), name );
 	if ( g_menu_aventum )
 		RenderVerticalGradient( window->DrawList, bb.Min, bb.Max, IM_COL32( 24, 24, 24, 255 ), IM_COL32( 19, 19, 19, 255 ) );
+	else if ( g_menu_cloude )
+		RenderVerticalGradient( window->DrawList, bb.Min, bb.Max, IM_COL32( 34, 40, 40, 255 ), IM_COL32( 19, 23, 23, 255 ) );
 	else
 		RenderFrame( bb.Min, bb.Max, GetColorU32( ImGuiCol_MenuFrame ), true, style.FrameRounding );
 	window->DrawList->AddRect( bb.Min, bb.Max, GetColorU32( ImGuiCol_MenuOutline ), style.FrameRounding );
@@ -6868,7 +7002,8 @@ bool ImGui::ColorButton( const char* desc_id, const ImVec4& col, ImGuiColorEditF
 		window->DrawList->AddRectFilled( bb.Min, ImVec2( bb.Min.x + 1.f, bb.Max.y ), IM_COL32( 128, 128, 128, 255 ) );
 		window->DrawList->AddRectFilled( ImVec2( bb.Min.x, bb.Max.y - 1.f ), bb.Max, IM_COL32( 40, 46, 34, 255 ) );
 		window->DrawList->AddRectFilled( ImVec2( bb.Max.x - 1.f, bb.Min.y ), bb.Max, IM_COL32( 40, 46, 34, 255 ) );
-	}
+	} else if ( g_menu_cloude )
+		window->DrawList->AddRect( bb.Min, bb.Max, IM_COL32( 21, 25, 24, 255 ), 0.f );
 	// RenderNavHighlight( bb, id );
 
 	// Drag and Drop Source
@@ -7658,6 +7793,14 @@ bool ImGui::Selectable( const char* label, bool selected, ImGuiSelectableFlags f
 		const ImU32 text_col = selected ? IM_COL32( 196, 181, 80, 255 ) : IM_COL32( 255, 255, 255, 255 );
 		window->DrawList->AddText( text_pos + ImVec2( 1.f, 1.f ), IM_COL32( 0, 0, 0, 255 ), label, text_end );
 		window->DrawList->AddText( text_pos, text_col, label, text_end );
+	} else if ( g_menu_cloude ) {
+		/* Cloude dropdown option: plain Text label plus an animated 18x2 Accent underline when selected. */
+		const float selected = selected_text_animation.AnimationData->second;
+		const ImVec2 cloude_text_pos( text_min.x, bb.Min.y + ( bb.GetHeight( ) - label_size.y ) * 0.5f + ( 1.f - selected ) * 3.f );
+		window->DrawList->AddText( cloude_text_pos, GetColorU32( ImGuiCol_Text ), label, FindRenderedTextEnd( label ) );
+		if ( selected > 0.f )
+			window->DrawList->AddRectFilled( ImVec2( text_min.x, bb.Max.y - 2.f ),
+			                                 ImVec2( text_min.x + 18.f * selected, bb.Max.y ), GetColorU32( ImGuiCol_Accent, selected ) );
 	} else {
 		PushStyleColor( ImGuiCol_Text, blended_color );
 		RenderTextClipped( text_min, text_max, label, NULL, &label_size, style.SelectableTextAlign, &bb );

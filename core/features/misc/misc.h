@@ -39,4 +39,10 @@ namespace n_misc_impl
 	void server_browser_frame( );
 	void server_browser_release( );
 
+	void team_damage_render( );
+
+	void discord_rpc_start( );
+	void discord_rpc_stop( );
+	void discord_rpc_frame( const std::string& map );
+
 }

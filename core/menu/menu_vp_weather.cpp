@@ -8,9 +8,9 @@ namespace
 	void direction( const std::uint32_t x, const std::uint32_t y, const std::uint32_t z, const char* id )
 	{
 		const std::string tag = std::string( "##" ) + id;
-		menu_widgets::slider_float( ( "direction x" + tag ).c_str( ), &GET_VARIABLE( x, float ), -1000.f, 1000.f, "%.0f" );
-		menu_widgets::slider_float( ( "direction y" + tag ).c_str( ), &GET_VARIABLE( y, float ), -1000.f, 1000.f, "%.0f" );
-		menu_widgets::slider_float( ( "direction z" + tag ).c_str( ), &GET_VARIABLE( z, float ), -1000.f, 1000.f, "%.0f" );
+		ImGui::SliderFloat( ( "direction x" + tag ).c_str( ), &GET_VARIABLE( x, float ), -1000.f, 1000.f, "%.0f" );
+		ImGui::SliderFloat( ( "direction y" + tag ).c_str( ), &GET_VARIABLE( y, float ), -1000.f, 1000.f, "%.0f" );
+		ImGui::SliderFloat( ( "direction z" + tag ).c_str( ), &GET_VARIABLE( z, float ), -1000.f, 1000.f, "%.0f" );
 	}
 }
 
@@ -20,32 +20,32 @@ void menu_vp_weather_precip( )
 	const int type = GET_VARIABLE( g_variables.m_precipitation_type, int ) - k_precip_vp_first;
 	switch ( type ) {
 	case 0:
-		menu_widgets::color( "color##vp stars", &GET_VARIABLE( g_variables.m_vp_weather_stars_color, c_color ), color_picker_no_alpha_flags );
+		ImGui::ColorEdit4( "color##vp stars", &GET_VARIABLE( g_variables.m_vp_weather_stars_color, c_color ), color_picker_no_alpha_flags );
 		/* labels swapped vs the vars exactly like the donor ui */
-		menu_widgets::slider_float( "intensity##vp stars", &GET_VARIABLE( g_variables.m_vp_weather_stars_glow_intensity, float ), 0.f, 5.f, "%.1f" );
-		menu_widgets::slider_float( "glow intensity##vp stars", &GET_VARIABLE( g_variables.m_vp_weather_stars_intensity, float ), 0.1f, 5.f, "%.1f" );
-		menu_widgets::slider_float( "density##vp stars", &GET_VARIABLE( g_variables.m_vp_weather_stars_density, float ), 100.f, 1000.f, "%.0f" );
+		ImGui::SliderFloat( "intensity##vp stars", &GET_VARIABLE( g_variables.m_vp_weather_stars_glow_intensity, float ), 0.f, 5.f, "%.1f" );
+		ImGui::SliderFloat( "glow intensity##vp stars", &GET_VARIABLE( g_variables.m_vp_weather_stars_intensity, float ), 0.1f, 5.f, "%.1f" );
+		ImGui::SliderFloat( "density##vp stars", &GET_VARIABLE( g_variables.m_vp_weather_stars_density, float ), 100.f, 1000.f, "%.0f" );
 		direction( g_variables.m_vp_weather_stars_gravity_x, g_variables.m_vp_weather_stars_gravity_y, g_variables.m_vp_weather_stars_gravity_z, "vp stars" );
 		break;
 	case 1:
-		menu_widgets::color( "color##vp snow", &GET_VARIABLE( g_variables.m_vp_weather_snow_color, c_color ), color_picker_no_alpha_flags );
-		menu_widgets::slider_float( "size##vp snow", &GET_VARIABLE( g_variables.m_vp_weather_snow_size, float ), 0.1f, 1.f, "%.1f" );
-		menu_widgets::slider_float( "glow intensity##vp snow", &GET_VARIABLE( g_variables.m_vp_weather_snow_glow_intensity, float ), 0.f, 5.f, "%.1f" );
-		menu_widgets::slider_float( "density##vp snow", &GET_VARIABLE( g_variables.m_vp_weather_snow_density, float ), 100.f, 1000.f, "%.0f" );
-		menu_widgets::slider_float( "opacity##vp snow", &GET_VARIABLE( g_variables.m_vp_weather_snow_opacity, float ), 0.f, 1.f, "%.2f" );
-		menu_widgets::slider_float( "glow opacity##vp snow", &GET_VARIABLE( g_variables.m_vp_weather_snow_glow_opacity, float ), 0.f, 1.f, "%.2f" );
+		ImGui::ColorEdit4( "color##vp snow", &GET_VARIABLE( g_variables.m_vp_weather_snow_color, c_color ), color_picker_no_alpha_flags );
+		ImGui::SliderFloat( "size##vp snow", &GET_VARIABLE( g_variables.m_vp_weather_snow_size, float ), 0.1f, 1.f, "%.1f" );
+		ImGui::SliderFloat( "glow intensity##vp snow", &GET_VARIABLE( g_variables.m_vp_weather_snow_glow_intensity, float ), 0.f, 5.f, "%.1f" );
+		ImGui::SliderFloat( "density##vp snow", &GET_VARIABLE( g_variables.m_vp_weather_snow_density, float ), 100.f, 1000.f, "%.0f" );
+		ImGui::SliderFloat( "opacity##vp snow", &GET_VARIABLE( g_variables.m_vp_weather_snow_opacity, float ), 0.f, 1.f, "%.2f" );
+		ImGui::SliderFloat( "glow opacity##vp snow", &GET_VARIABLE( g_variables.m_vp_weather_snow_glow_opacity, float ), 0.f, 1.f, "%.2f" );
 		direction( g_variables.m_vp_weather_snow_gravity_x, g_variables.m_vp_weather_snow_gravity_y, g_variables.m_vp_weather_snow_gravity_z, "vp snow" );
 		break;
 	case 2:
-		menu_widgets::color( "color##vp ash", &GET_VARIABLE( g_variables.m_vp_weather_ash_color, c_color ), color_picker_no_alpha_flags );
-		menu_widgets::slider_float( "duration##vp ash", &GET_VARIABLE( g_variables.m_vp_weather_ash_duration, float ), 1.f, 10.f, "%.1f s" );
-		menu_widgets::slider_float( "density##vp ash", &GET_VARIABLE( g_variables.m_vp_weather_ash_density, float ), 100.f, 1000.f, "%.0f" );
-		menu_widgets::slider_float( "ash density##vp ash", &GET_VARIABLE( g_variables.m_vp_weather_ash_child_density, float ), 100.f, 1000.f, "%.0f" );
+		ImGui::ColorEdit4( "color##vp ash", &GET_VARIABLE( g_variables.m_vp_weather_ash_color, c_color ), color_picker_no_alpha_flags );
+		ImGui::SliderFloat( "duration##vp ash", &GET_VARIABLE( g_variables.m_vp_weather_ash_duration, float ), 1.f, 10.f, "%.1f s" );
+		ImGui::SliderFloat( "density##vp ash", &GET_VARIABLE( g_variables.m_vp_weather_ash_density, float ), 100.f, 1000.f, "%.0f" );
+		ImGui::SliderFloat( "ash density##vp ash", &GET_VARIABLE( g_variables.m_vp_weather_ash_child_density, float ), 100.f, 1000.f, "%.0f" );
 		direction( g_variables.m_vp_weather_ash_gravity_x, g_variables.m_vp_weather_ash_gravity_y, g_variables.m_vp_weather_ash_gravity_z, "vp ash" );
 		break;
 	case 3:
 	case 4:
-	case 5: menu_widgets::color( "color##vp weather", &GET_VARIABLE( g_variables.m_vp_weather_color, c_color ), color_picker_alpha_flags ); break;
+	case 5: ImGui::ColorEdit4( "color##vp weather", &GET_VARIABLE( g_variables.m_vp_weather_color, c_color ), color_picker_alpha_flags ); break;
 	default: break;
 	}
 }

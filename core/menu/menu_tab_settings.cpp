@@ -1,8 +1,4 @@
 #include "menu_internal.h"
-<<<<<<< HEAD
-#include "gui/widgets.h"
-=======
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 #include "names_pure.h"
 #include "particle_shapes.h"
 
@@ -20,6 +16,8 @@ void menu_vp_removals_third_person( );
 
 #pragma comment( lib, "comdlg32.lib" )
 #pragma comment( lib, "winhttp.lib" )
+
+bool g_gui_demo_style = false;
 
 namespace
 {
@@ -227,7 +225,7 @@ void n_menu::impl_t::tab_inventory( )
 	const auto skin_selector = []( const char* label, const std::vector< n_skins::paint_kit_entry_t >& kits, int* paint_kit,
 	                               ImGuiTextFilter& filter ) {
 		if ( kits.empty( ) ) {
-			menu_widgets::slider_int( label, paint_kit, 0, 1200, "%d" );
+			ImGui::SliderInt( label, paint_kit, 0, 1200, "%d" );
 			return;
 		}
 
@@ -318,7 +316,7 @@ void n_menu::impl_t::tab_inventory( )
 
 			const std::string label = std::string( "##" ) + id + " color " + std::to_string( i );
 
-			if ( menu_widgets::color( label.c_str( ), colors[ i ], color_picker_no_alpha_flags, 3 - i ) )
+			if ( ImGui::ColorEdit4( label.c_str( ), colors[ i ], color_picker_no_alpha_flags, 3 - i ) )
 				g_skins.m_forcing_update = true;
 		}
 
@@ -336,11 +334,7 @@ void n_menu::impl_t::tab_inventory( )
 	};
 
 	const auto update_button = []( ) {
-<<<<<<< HEAD
 		if ( ImGui::Button( "refresh", ImVec2( -1.f, 15.f ) ) )
-=======
-		if ( ImGui::Button( "update", ImVec2( -1.f, 15.f ) ) )
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			g_skins.m_full_update = true;
 	};
 
@@ -361,7 +355,7 @@ void n_menu::impl_t::tab_inventory( )
 			}
 		}
 
-		menu_widgets::checkbox( "same skins on both teams", &same );
+		ImGui::Checkbox( "same skins on both teams", &same );
 
 		if ( !same && ImGui::Button( edit_t ? "copy from counter terrorist" : "copy from terrorist", ImVec2( -1.f, 15.f ) ) )
 			copy_from_other( edit_t );
@@ -422,8 +416,8 @@ void n_menu::impl_t::tab_inventory( )
 				g_skins.m_forcing_update = true;
 			} );
 
-			menu_widgets::checkbox( "enable weapon skins", &GET_VARIABLE( TV( m_weapon_skins_enable ), bool ) );
-			menu_widgets::combo( "weapon", &GET_VARIABLE( g_variables.m_weapon_skins_selected, int ),
+			ImGui::Checkbox( "enable weapon skins", &GET_VARIABLE( TV( m_weapon_skins_enable ), bool ) );
+			ImGui::Combo( "weapon", &GET_VARIABLE( g_variables.m_weapon_skins_selected, int ),
 			              "usp-s\0p2000\0glock-18\0p250\0five-seven\0tec-9\0cz75-auto\0dual berettas\0deagle\0r8 revolver\0famas\0galil "
 			              "ar\0m4a4\0m4a1-s\0ak-47\0sg 553\0aug\0ssg 08\0awp\0scar-20\0g3sg1\0sawed-off\0m249\0negev\0mag-7\0xm1014\0nova\0pp-"
 			              "bizon\0mp5-sd\0mp7\0mp9\0mac-10\0p90\0ump-45\0zeus x27\0" );
@@ -442,15 +436,15 @@ void n_menu::impl_t::tab_inventory( )
 				static ImGuiTextFilter weapon_skin_filter{ };
 				skin_selector( "paint kit", g_skins.m_parser_skins, &paint_kits[ sel ], weapon_skin_filter );
 
-				menu_widgets::slider_float( "wear", &wears[ sel ], 0.0001f, 1.f, "%.4f" );
-				menu_widgets::slider_int( "pattern", &seeds[ sel ], 0, 1023, "%d" );
+				ImGui::SliderFloat( "wear", &wears[ sel ], 0.0001f, 1.f, "%.4f" );
+				ImGui::SliderInt( "pattern", &seeds[ sel ], 0, 1023, "%d" );
 
 				bool stattrak = stattraks[ sel ];
-				if ( menu_widgets::checkbox( "stattrak", &stattrak ) )
+				if ( ImGui::Checkbox( "stattrak", &stattrak ) )
 					stattraks[ sel ] = stattrak;
 
 				if ( stattrak )
-					menu_widgets::slider_int( "kills", &stattrak_kills[ sel ], 0, 99999, "%d" );
+					ImGui::SliderInt( "kills", &stattrak_kills[ sel ], 0, 99999, "%d" );
 
 				static char weapon_name[ 41 ] = { };
 				static int last_selected      = -1;
@@ -475,7 +469,7 @@ void n_menu::impl_t::tab_inventory( )
 				     sel < static_cast< int >( colors_2.size( ) ) && sel < static_cast< int >( colors_3.size( ) ) &&
 				     sel < static_cast< int >( colors_4.size( ) ) ) {
 					bool custom_color = custom_colors[ sel ];
-					if ( menu_widgets::checkbox( "custom color", &custom_color ) ) {
+					if ( ImGui::Checkbox( "custom color", &custom_color ) ) {
 						custom_colors[ sel ]     = custom_color;
 						g_skins.m_forcing_update = true;
 
@@ -494,7 +488,7 @@ void n_menu::impl_t::tab_inventory( )
 				auto& sticker_scales    = GET_VARIABLE( TV( m_weapon_skins_sticker_scale ), std::vector< float > );
 				auto& sticker_rotations = GET_VARIABLE( TV( m_weapon_skins_sticker_rotation ), std::vector< float > );
 
-				menu_widgets::combo( "sticker slot", &GET_VARIABLE( g_variables.m_weapon_skins_sticker_slot, int ),
+				ImGui::Combo( "sticker slot", &GET_VARIABLE( g_variables.m_weapon_skins_sticker_slot, int ),
 				              "slot 1\0slot 2\0slot 3\0slot 4\0slot 5\0" );
 
 				const int slot    = GET_VARIABLE( g_variables.m_weapon_skins_sticker_slot, int );
@@ -507,9 +501,9 @@ void n_menu::impl_t::tab_inventory( )
 					skin_selector( "sticker", g_skins.m_parser_stickers, &sticker_kits[ sticker ], sticker_filter );
 
 					if ( sticker_kits[ sticker ] > 0 ) {
-						menu_widgets::slider_float( "sticker wear", &sticker_wears[ sticker ], 0.f, 1.f, "%.4f" );
-						menu_widgets::slider_float( "sticker scale", &sticker_scales[ sticker ], 0.1f, 5.f, "%.2f" );
-						menu_widgets::slider_float( "sticker rotation", &sticker_rotations[ sticker ], 0.f, 360.f, "%.0f" );
+						ImGui::SliderFloat( "sticker wear", &sticker_wears[ sticker ], 0.f, 1.f, "%.4f" );
+						ImGui::SliderFloat( "sticker scale", &sticker_scales[ sticker ], 0.1f, 5.f, "%.2f" );
+						ImGui::SliderFloat( "sticker rotation", &sticker_rotations[ sticker ], 0.f, 360.f, "%.0f" );
 					}
 				}
 			}
@@ -568,29 +562,29 @@ void n_menu::impl_t::tab_inventory( )
 		menu_columns_next( );
 
 		if ( menu_group_begin( "knife" ) ) {
-			menu_widgets::checkbox( "enable knife", &GET_VARIABLE( TV( m_knife_enable ), bool ) );
+			ImGui::Checkbox( "enable knife", &GET_VARIABLE( TV( m_knife_enable ), bool ) );
 			if ( GET_VARIABLE( TV( m_knife_enable ), bool ) ) {
 				auto& knife_model = GET_VARIABLE( TV( m_knife_model ), int );
 				int knife_menu_index = knife_model == 17 ? 0 : knife_model > 17 ? knife_model - 1 : knife_model;
-				if ( menu_widgets::combo( "knife model", &knife_menu_index,
+				if ( ImGui::Combo( "knife model", &knife_menu_index,
 				              "default\0bayonet\0m9 bayonet\0karambit\0bowie\0butterfly\0falchion\0flip\0gut\0huntsman\0shadow "
 				              "daggers\0navaja\0stiletto\0talon\0ursus\0default ct\0default t\0css "
 				              "knife\0outdoor\0canis\0cord\0skeleton\0kukri\0" ) )
 					knife_model = knife_menu_index >= 17 ? knife_menu_index + 1 : knife_menu_index;
 
 				if ( GET_VARIABLE( TV( m_knife_model ), int ) == 10 )
-					menu_widgets::checkbox( "fix view", &GET_VARIABLE( TV( m_knife_fix_view ), bool ) );
+					ImGui::Checkbox( "fix view", &GET_VARIABLE( TV( m_knife_fix_view ), bool ) );
 
 				static ImGuiTextFilter knife_skin_filter{ };
 				skin_selector( "paint kit", g_skins.m_parser_skins, &GET_VARIABLE( TV( m_knife_paint_kit ), int ),
 				               knife_skin_filter );
 
-				menu_widgets::slider_float( "knife wear", &GET_VARIABLE( TV( m_knife_wear ), float ), 0.0001f, 1.f, "%.4f" );
-				menu_widgets::slider_int( "knife pattern", &GET_VARIABLE( TV( m_knife_seed ), int ), 0, 1023, "%d" );
+				ImGui::SliderFloat( "knife wear", &GET_VARIABLE( TV( m_knife_wear ), float ), 0.0001f, 1.f, "%.4f" );
+				ImGui::SliderInt( "knife pattern", &GET_VARIABLE( TV( m_knife_seed ), int ), 0, 1023, "%d" );
 
-				menu_widgets::checkbox( "knife stattrak", &GET_VARIABLE( TV( m_knife_stattrak ), bool ) );
+				ImGui::Checkbox( "knife stattrak", &GET_VARIABLE( TV( m_knife_stattrak ), bool ) );
 				if ( GET_VARIABLE( TV( m_knife_stattrak ), bool ) ) {
-					menu_widgets::slider_int( "knife kills", &GET_VARIABLE( TV( m_knife_stattrak_kills ), int ), 0, 99999, "%d" );
+					ImGui::SliderInt( "knife kills", &GET_VARIABLE( TV( m_knife_stattrak_kills ), int ), 0, 99999, "%d" );
 				}
 
 				static char knife_name[ 41 ] = { };
@@ -601,7 +595,7 @@ void n_menu::impl_t::tab_inventory( )
 				else if ( !ImGui::IsItemActive( ) && knife_name_var != knife_name )
 					copy_to_buffer( knife_name, sizeof( knife_name ), knife_name_var );
 
-				if ( menu_widgets::checkbox( "custom color##knife", &GET_VARIABLE( TV( m_knife_custom_color ), bool ) ) ) {
+				if ( ImGui::Checkbox( "custom color##knife", &GET_VARIABLE( TV( m_knife_custom_color ), bool ) ) ) {
 					g_skins.m_forcing_update = true;
 
 					if ( GET_VARIABLE( TV( m_knife_custom_color ), bool ) )
@@ -648,7 +642,7 @@ void n_menu::impl_t::tab_inventory( )
 				g_skins.m_forcing_update = true;
 			} );
 
-			menu_widgets::checkbox( "enable agents", &GET_VARIABLE( g_variables.m_agent_enable, bool ) );
+			ImGui::Checkbox( "enable agents", &GET_VARIABLE( g_variables.m_agent_enable, bool ) );
 			if ( GET_VARIABLE( g_variables.m_agent_enable, bool ) ) {
 				static ImGuiTextFilter t_agent_filter{ }, ct_agent_filter{ };
 				if ( same || edit_t )
@@ -664,7 +658,7 @@ void n_menu::impl_t::tab_inventory( )
 		menu_columns_next( );
 
 		if ( menu_group_begin( "gloves" ) ) {
-			menu_widgets::checkbox( "enable gloves", &GET_VARIABLE( TV( m_gloves_enable ), bool ) );
+			ImGui::Checkbox( "enable gloves", &GET_VARIABLE( TV( m_gloves_enable ), bool ) );
 			if ( GET_VARIABLE( TV( m_gloves_enable ), bool ) ) {
 				static const char* const glove_models[] = { "default", "broken fang", "bloodhound", "sport", "slick",
 					                                        "leather wrap", "moto", "specialist", "hydra" };
@@ -676,8 +670,8 @@ void n_menu::impl_t::tab_inventory( )
 				skin_selector( "paint kit", g_skins.m_parser_gloves, &GET_VARIABLE( TV( m_gloves_paint_kit ), int ),
 				               glove_skin_filter );
 
-				menu_widgets::slider_float( "glove wear", &GET_VARIABLE( TV( m_gloves_wear ), float ), 0.0001f, 1.f, "%.4f" );
-				menu_widgets::slider_int( "glove pattern", &GET_VARIABLE( TV( m_gloves_seed ), int ), 0, 1023, "%d" );
+				ImGui::SliderFloat( "glove wear", &GET_VARIABLE( TV( m_gloves_wear ), float ), 0.0001f, 1.f, "%.4f" );
+				ImGui::SliderInt( "glove pattern", &GET_VARIABLE( TV( m_gloves_seed ), int ), 0, 1023, "%d" );
 			}
 
 			update_button( );
@@ -701,15 +695,10 @@ void n_menu::impl_t::tab_fonts( )
 		menu_columns_begin( );
 
 		if ( menu_group_begin( name ) ) {
-			menu_widgets::slider_int( "size", &GET_VARIABLE( settings_var, font_setting_t ).m_size, 0, 50, "%d" );
+			ImGui::SliderInt( "size", &GET_VARIABLE( settings_var, font_setting_t ).m_size, 0, 50, "%d" );
 
-			menu_widgets::multiselect( "font flags", GET_VARIABLE( flags_var, std::vector< bool > ),
-<<<<<<< HEAD
-			                   { "no antialias", "dropshadow", "outline", "monospace" },
-=======
-			                   { "no antialias", "dropshadow", "outline", "monospace", "bold" },
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
-			                   GET_VARIABLE( flags_var, std::vector< bool > ).size( ) );
+static const std::vector< const char* > font_flag_names = { "no antialias", "dropshadow", "outline", "monospace" };
+			ImGui::MultiCombo( "font flags", GET_VARIABLE( flags_var, std::vector< bool > ), font_flag_names, static_cast< int >( font_flag_names.size( ) ) );
 
 			if ( ImGui::Button( "reset to default", ImVec2( -1.f, 15.f ) ) )
 				g_render.m_custom_fonts[ custom_font ] = g_render.m_fonts[ default_font ];
@@ -753,48 +742,30 @@ void n_menu::impl_t::tab_fonts( )
 		break;
 	}
 	case 2: {
-<<<<<<< HEAD
 		auto& font_var = GET_VARIABLE( g_variables.m_def_hud_font, std::string );
-=======
-		auto& font_var = GET_VARIABLE( g_variables.m_chud_hud_font_custom, std::string );
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 		static char chud_font_buffer[ 64 ] = { };
 		static ImGuiTextFilter chud_font_search_filter{ };
 
 		menu_columns_begin( );
 
-<<<<<<< HEAD
 		if ( menu_group_begin( "didy hud font" ) ) {
 			/* live like the default hud page: picked FILE -> fontconfig via g_hud_font queue, chud rebuilds */
 			text_buffer_sync( "font file", font_var, chud_font_buffer, sizeof( chud_font_buffer ) );
 
-			menu_widgets::slider_float( "font scale", &GET_VARIABLE( g_variables.m_def_hud_font_scale, float ), 50.f, 150.f, "%.0f%%" );
-			menu_widgets::slider_float( "text nudge x", &GET_VARIABLE( g_variables.m_def_hud_font_nudge_x, float ), -20.f, 20.f, "%.0f" );
-			menu_widgets::slider_float( "text nudge y", &GET_VARIABLE( g_variables.m_def_hud_font_nudge_y, float ), -20.f, 20.f, "%.0f" );
-=======
-		if ( menu_group_begin( "chud hud font" ) ) {
-			/* live like the default hud page: picked FILE -> fontconfig via g_hud_font queue, chud rebuilds */
-			text_buffer_sync( "font file", font_var, chud_font_buffer, sizeof( chud_font_buffer ) );
-
-			menu_widgets::slider_float( "font scale", &GET_VARIABLE( g_variables.m_chud_hud_font_scale, float ), 50.f, 150.f, "%.0f%%" );
-			menu_widgets::slider_float( "text nudge x", &GET_VARIABLE( g_variables.m_chud_hud_font_nudge_x, float ), -20.f, 20.f, "%.0f" );
-			menu_widgets::slider_float( "text nudge y", &GET_VARIABLE( g_variables.m_chud_hud_font_nudge_y, float ), -20.f, 20.f, "%.0f" );
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
+			ImGui::SliderFloat( "font scale", &GET_VARIABLE( g_variables.m_def_hud_font_scale, float ), 50.f, 150.f, "%.0f%%" );
+			ImGui::SliderFloat( "text nudge x", &GET_VARIABLE( g_variables.m_def_hud_font_nudge_x, float ), -20.f, 20.f, "%.0f" );
+			ImGui::SliderFloat( "text nudge y", &GET_VARIABLE( g_variables.m_def_hud_font_nudge_y, float ), -20.f, 20.f, "%.0f" );
 
 			/* same var as the default hud page: hinting is panorama wide */
-			menu_widgets::combo( "text quality", &GET_VARIABLE( g_variables.m_def_hud_font_quality, int ), "stock\0sharp (full hinting)\0smooth (light hinting)\0unhinted\0" );
+			ImGui::Combo( "text quality", &GET_VARIABLE( g_variables.m_def_hud_font_quality, int ), "stock\0sharp (full hinting)\0smooth (light hinting)\0unhinted\0" );
 
 			if ( ImGui::Button( "apply again", ImVec2( -1.f, 15.f ) ) )
 				g_chud.reapply_font( );
 
 			if ( ImGui::Button( "back to stratum2", ImVec2( -1.f, 15.f ) ) ) {
 				font_var.clear( );
-<<<<<<< HEAD
 				GET_VARIABLE( g_variables.m_def_hud_font_quality, int ) = 0;
-=======
-				GET_VARIABLE( g_variables.m_chud_hud_font, int ) = 0;
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 				chud_font_buffer[ 0 ] = '\0';
 			}
 
@@ -839,12 +810,12 @@ void n_menu::impl_t::tab_fonts( )
 			   edit, no restart ( g_hud_font ) */
 			text_buffer_sync( "font file", font_var, def_font_buffer, sizeof( def_font_buffer ) );
 
-			menu_widgets::slider_float( "font scale", &GET_VARIABLE( g_variables.m_def_hud_font_scale, float ), 50.f, 150.f, "%.0f%%" );
-			menu_widgets::slider_float( "text nudge x", &GET_VARIABLE( g_variables.m_def_hud_font_nudge_x, float ), -20.f, 20.f, "%.0f" );
-			menu_widgets::slider_float( "text nudge y", &GET_VARIABLE( g_variables.m_def_hud_font_nudge_y, float ), -20.f, 20.f, "%.0f" );
+			ImGui::SliderFloat( "font scale", &GET_VARIABLE( g_variables.m_def_hud_font_scale, float ), 50.f, 150.f, "%.0f%%" );
+			ImGui::SliderFloat( "text nudge x", &GET_VARIABLE( g_variables.m_def_hud_font_nudge_x, float ), -20.f, 20.f, "%.0f" );
+			ImGui::SliderFloat( "text nudge y", &GET_VARIABLE( g_variables.m_def_hud_font_nudge_y, float ), -20.f, 20.f, "%.0f" );
 
 			/* FT_Load_Glyph hinting for every panorama glyph, stock font included ( g_hud_font.glyph_flags ) */
-			menu_widgets::combo( "text quality", &GET_VARIABLE( g_variables.m_def_hud_font_quality, int ), "stock\0sharp (full hinting)\0smooth (light hinting)\0unhinted\0" );
+			ImGui::Combo( "text quality", &GET_VARIABLE( g_variables.m_def_hud_font_quality, int ), "stock\0sharp (full hinting)\0smooth (light hinting)\0unhinted\0" );
 
 			if ( ImGui::Button( "apply again", ImVec2( -1.f, 15.f ) ) )
 				g_hud_font.apply_now( );
@@ -883,15 +854,6 @@ void n_menu::impl_t::tab_fonts( )
 		menu_columns_end( );
 		break;
 	}
-<<<<<<< HEAD
-=======
-	case 4: {
-		static ImGuiTextFilter net_graph_font_search_filter{ };
-		render_font_page( "net graph font", g_variables.m_net_graph_font_settings, g_variables.m_net_graph_font_flags,
-		                  e_custom_font_names::custom_font_name_net_graph, e_font_names::font_name_legendware_lucida_10, net_graph_font_search_filter );
-		break;
-	}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	}
 }
 
@@ -992,7 +954,8 @@ void n_menu::impl_t::player_list_page( )
 		const ImVec2 panel_size = ImGui::GetWindowSize( );
 		const ImVec2 panel_max( panel_min.x + panel_size.x, panel_min.y + panel_size.y );
 		ImDrawList* const draw = ImGui::GetWindowDrawList( );
-		if ( g_gui_demo_style ) {
+		static bool g_gui_demo_style = false;
+	if ( g_gui_demo_style ) {
 			draw->AddRectFilled( panel_min, panel_max, IM_COL32( 76, 88, 68, 255 ) );
 			draw->AddRectFilled( panel_min, ImVec2( panel_max.x, panel_min.y + 1.f ), IM_COL32( 128, 128, 128, 255 ) );
 			draw->AddRectFilled( panel_min, ImVec2( panel_min.x + 1.f, panel_max.y ), IM_COL32( 128, 128, 128, 255 ) );
@@ -1003,7 +966,7 @@ void n_menu::impl_t::player_list_page( )
 		ImGui::Text( "players (%d)", static_cast< int >( players.size( ) ) );
 		ImGui::Separator( );
 		ImGui::BeginChild( "##player list rows", ImVec2( 0.f, ImMax( 92.f, ImGui::GetContentRegionAvail( ).y - 132.f ) ), false,
-		                   ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar, false );
+		                   ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar );
 		ImDrawList* const rows_draw = ImGui::GetWindowDrawList( );
 		for ( const menu_player_t& player : players ) {
 			const int index = player.m_index;
@@ -1053,7 +1016,7 @@ void n_menu::impl_t::player_list_page( )
 			auto& entry = g_player_list[ index ];
 			ImGui::PushID( "selected player detail" );
 			ImGui::BeginChild( "##selected player detail", ImVec2( 0.f, 112.f ), false,
-			                   ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse, false );
+			                   ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse );
 			const ImVec2 detail_min = ImGui::GetWindowPos( );
 			const ImVec2 detail_size = ImGui::GetWindowSize( );
 			const ImVec2 detail_max( detail_min.x + detail_size.x, detail_min.y + detail_size.y );
@@ -1353,9 +1316,9 @@ void n_menu::impl_t::servers_page( )
 		                                      ImGui::GetColorU32( ImGuiCol_Separator ) );
 		ImGui::SetCursorPosY( line_y + 1.f + spacing );
 
-		stale |= menu_widgets::checkbox( "cybershoke only", &cybershoke_only );
+		stale |= ImGui::Checkbox( "cybershoke only", &cybershoke_only );
 		ImGui::SameLine( 0.f, 12.f );
-		stale |= menu_widgets::checkbox( "hide full", &hide_full );
+		stale |= ImGui::Checkbox( "hide full", &hide_full );
 
 		if ( stale ) {
 			stale = false;
@@ -1423,7 +1386,7 @@ void n_menu::impl_t::servers_page( )
 		/* bottom = join: standard 15 px button, frame 19 ( cvars_page execute ). scrollbar style is read inside Begin, pop right after */
 		ImGui::PushStyleVar( ImGuiStyleVar_ScrollbarSize, k_scrollbar );
 		ImGui::PushStyleVar( ImGuiStyleVar_GrabMinSize, 20.f );
-		const bool rows_open = ImGui::BeginChild( "##server rows", ImVec2( 0.f, -( 15.f + 4.f + spacing ) ), false, 0, false );
+		const bool rows_open = ImGui::BeginChild( "##server rows", ImVec2( 0.f, -( 15.f + 4.f + spacing ) ), false, 0 );
 		ImGui::PopStyleVar( 2 );
 		if ( rows_open ) {
 			if ( rows.empty( ) )
@@ -1482,114 +1445,85 @@ void n_menu::impl_t::tab_aimbot( )
 	static const std::vector< const char* > k_aim_hitbox_names = { "head", "neck", "chest", "stomach" };
 	menu_columns_begin( );
 	if ( menu_group_begin( "aimbot" ) ) {
-		menu_widgets::checkbox( "enable aimbot", &GET_VARIABLE( g_variables.m_aimbot_enable, bool ) );
-		menu_widgets::keybind( "aimbot key", &GET_VARIABLE( g_variables.m_aimbot_key, key_bind_t ) );
-		menu_widgets::checkbox( "silent aim", &GET_VARIABLE( g_variables.m_aimbot_silent, bool ) );
-		menu_widgets::checkbox( "Auto Knife", &GET_VARIABLE( g_variables.m_auto_knife, bool ) );
+		ImGui::Checkbox( "enable aimbot", &GET_VARIABLE( g_variables.m_aimbot_enable, bool ) );
+		ImGui::Keybind( "aimbot key", &GET_VARIABLE( g_variables.m_aimbot_key, key_bind_t ) );
+		ImGui::Checkbox( "silent aim", &GET_VARIABLE( g_variables.m_aimbot_silent, bool ) );
+		ImGui::Checkbox( "Auto Knife", &GET_VARIABLE( g_variables.m_auto_knife, bool ) );
 		if ( GET_VARIABLE( g_variables.m_auto_knife, bool ) ) {
-			menu_widgets::keybind( "Auto Knife key", &GET_VARIABLE( g_variables.m_auto_knife_key, key_bind_t ) );
+			ImGui::Keybind( "Auto Knife key", &GET_VARIABLE( g_variables.m_auto_knife_key, key_bind_t ) );
 			static const std::vector< const char* > knife_types = { "backstab", "stab" };
-			menu_widgets::multiselect( "attack types##auto knife", GET_VARIABLE( g_variables.m_auto_knife_types, std::vector< bool > ), knife_types, 2 );
-			menu_widgets::slider_float( "fov##auto knife", &GET_VARIABLE( g_variables.m_auto_knife_fov, float ), 0.f, 180.f, "%.1f deg" );
+			ImGui::MultiCombo( "attack types##auto knife", GET_VARIABLE( g_variables.m_auto_knife_types, std::vector< bool > ), knife_types, 2 );
+			ImGui::SliderFloat( "fov##auto knife", &GET_VARIABLE( g_variables.m_auto_knife_fov, float ), 0.f, 180.f, "%.1f deg" );
 		}
 		auto& selected = GET_VARIABLE( g_variables.m_aimbot_weapon_settings, int );
 		selected       = ImClamp( selected, 0, 7 );
-		menu_widgets::combo( "weapon settings##aimbot", &selected, "general\0pistols\0heavy pistols\0rifles\0smg\0sniper\0scout\0heavy\0" );
+		ImGui::Combo( "weapon settings##aimbot", &selected, "general\0pistols\0heavy pistols\0rifles\0smg\0sniper\0scout\0heavy\0" );
 		if ( selected == 0 ) {
-			menu_widgets::slider_float( "fov##aimbot", &GET_VARIABLE( g_variables.m_aimbot_fov, float ), 0.5f, 180.f, "%.1f deg" );
-			menu_widgets::slider_float( "smooth##aimbot", &GET_VARIABLE( g_variables.m_aimbot_smooth, float ), 1.f, 30.f, "%.1f" );
+			ImGui::SliderFloat( "fov##aimbot", &GET_VARIABLE( g_variables.m_aimbot_fov, float ), 0.5f, 180.f, "%.1f deg" );
+			ImGui::SliderFloat( "smooth##aimbot", &GET_VARIABLE( g_variables.m_aimbot_smooth, float ), 1.f, 30.f, "%.1f" );
 			auto& hb = GET_VARIABLE( g_variables.m_aimbot_hitboxes, std::vector< bool > );
 			std::vector< bool > hb_shown( hb.begin( ), hb.begin( ) + 4 );
-			if ( menu_widgets::multiselect( "hitboxes##aimbot", hb_shown, k_aim_hitbox_names, 4 ) )
+			if ( ImGui::MultiCombo( "hitboxes##aimbot", hb_shown, k_aim_hitbox_names, 4 ) )
 				for ( int s = 0; s < 4; ++s )
 					hb[ s ] = hb_shown[ s ];
-<<<<<<< HEAD
-			// unified bodypart selector for aimbot
-			{
-				static const char* bp_names[ ] = { "head", "neck", "spine", "pelvis", "chest", "stomach", "left arm", "right arm", "left leg", "right leg", "left foot", "right foot", "left hand", "right hand" };
-				int bp_sel = GET_VARIABLE( g_variables.m_bodypart_selector, int );
-				int bp_mask = 0;
-				for ( int i = 0; i < 14; ++i ) bp_mask |= GET_VARIABLE( g_variables.m_bodyparts, std::vector< bool > )[ i ] ? ( 1 << i ) : 0;
-				gui_bodypart_selector( "aimbot_bodypart", ImGui::GetCursorPosX( ), ImGui::GetCursorPosY( ), 200.f, &bp_sel, &bp_mask, bp_names, 14 );
-				GET_VARIABLE( g_variables.m_bodypart_selector, int ) = bp_sel;
-				for ( int i = 0; i < 14; ++i ) GET_VARIABLE( g_variables.m_bodyparts, std::vector< bool > )[ i ] = ( bp_mask & ( 1 << i ) ) != 0;
-				ImGui::Dummy( ImVec2( 0.f, 4.f ) );
-			}
+// unified bodypart selector for aimbot
+		{
+			static const char* bp_names[ ] = { "head", "neck", "spine", "pelvis", "chest", "stomach", "left arm", "right arm", "left leg", "right leg", "left foot", "right foot", "left hand", "right hand" };
+			int bp_sel = GET_VARIABLE( g_variables.m_bodypart_selector, int );
+			ImGui::Combo( "bodypart##selector", &bp_sel, bp_names, 14 );
+			std::vector< const char* > bp_name_vec( bp_names, bp_names + 14 );
+			ImGui::MultiCombo( "bodyparts##mask", GET_VARIABLE( g_variables.m_bodyparts, std::vector< bool > ), bp_name_vec, 14 );
+			GET_VARIABLE( g_variables.m_bodypart_selector, int ) = bp_sel;
+			ImGui::Dummy( ImVec2( 0.f, 4.f ) );
+		}
 
-=======
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
-			menu_widgets::checkbox( "recoil control (rcs)", &GET_VARIABLE( g_variables.m_aimbot_rcs, bool ) );
+			ImGui::Checkbox( "recoil control (rcs)", &GET_VARIABLE( g_variables.m_aimbot_rcs, bool ) );
 			if ( GET_VARIABLE( g_variables.m_aimbot_rcs, bool ) )
-				menu_widgets::slider_float( "rcs scale", &GET_VARIABLE( g_variables.m_aimbot_rcs_scale, float ), 0.f, 2.f, "%.2f" );
+				ImGui::SliderFloat( "rcs scale", &GET_VARIABLE( g_variables.m_aimbot_rcs_scale, float ), 0.f, 2.f, "%.2f" );
 		} else {
 			const int c         = selected - 1;
 			auto& overrides     = GET_VARIABLE( g_variables.m_aimbot_class_override, std::vector< bool > );
 			bool override_on    = overrides[ c ];
-			if ( menu_widgets::checkbox( "override general##aimbot class", &override_on ) )
+			if ( ImGui::Checkbox( "override general##aimbot class", &override_on ) )
 				overrides[ c ] = override_on;
 			if ( override_on ) {
-				menu_widgets::slider_float( "fov##aimbot class", &GET_VARIABLE( g_variables.m_aimbot_class_fov, std::vector< float > )[ c ], 0.5f, 180.f, "%.1f deg" );
-				menu_widgets::slider_float( "smooth##aimbot class", &GET_VARIABLE( g_variables.m_aimbot_class_smooth, std::vector< float > )[ c ], 1.f, 30.f, "%.1f" );
+				ImGui::SliderFloat( "fov##aimbot class", &GET_VARIABLE( g_variables.m_aimbot_class_fov, std::vector< float > )[ c ], 0.5f, 180.f, "%.1f deg" );
+				ImGui::SliderFloat( "smooth##aimbot class", &GET_VARIABLE( g_variables.m_aimbot_class_smooth, std::vector< float > )[ c ], 1.f, 30.f, "%.1f" );
 				auto& hb = GET_VARIABLE( g_variables.m_aimbot_class_hitboxes, std::vector< bool > );
 				std::vector< bool > hb_shown( hb.begin( ) + c * 7, hb.begin( ) + c * 7 + 4 );
-				if ( menu_widgets::multiselect( "hitboxes##aimbot class", hb_shown, k_aim_hitbox_names, 4 ) )
+				if ( ImGui::MultiCombo( "hitboxes##aimbot class", hb_shown, k_aim_hitbox_names, 4 ) )
 					for ( int s = 0; s < 4; ++s )
 						hb[ c * 7 + s ] = hb_shown[ s ];
-				menu_widgets::slider_float( "rcs scale##aimbot class", &GET_VARIABLE( g_variables.m_aimbot_class_rcs_scale, std::vector< float > )[ c ], 0.f, 2.f,
+				ImGui::SliderFloat( "rcs scale##aimbot class", &GET_VARIABLE( g_variables.m_aimbot_class_rcs_scale, std::vector< float > )[ c ], 0.f, 2.f,
 				                    "%.2f" );
 			}
 		}
-		menu_widgets::checkbox( "nospread (seed)", &GET_VARIABLE( g_variables.m_aimbot_nospread, bool ) );
-		menu_widgets::checkbox( "auto shoot", &GET_VARIABLE( g_variables.m_aimbot_autoshoot, bool ) );
-		menu_widgets::checkbox( "auto scope", &GET_VARIABLE( g_variables.m_aimbot_autoscope, bool ) );
-		menu_widgets::checkbox( "visibility check", &GET_VARIABLE( g_variables.m_aimbot_vis_check, bool ) );
-		menu_widgets::checkbox( "autowall", &GET_VARIABLE( g_variables.m_aimbot_autowall, bool ) );
+		ImGui::Checkbox( "nospread (seed)", &GET_VARIABLE( g_variables.m_aimbot_nospread, bool ) );
+		ImGui::Checkbox( "auto shoot", &GET_VARIABLE( g_variables.m_aimbot_autoshoot, bool ) );
+		ImGui::Checkbox( "auto scope", &GET_VARIABLE( g_variables.m_aimbot_autoscope, bool ) );
+		ImGui::Checkbox( "visibility check", &GET_VARIABLE( g_variables.m_aimbot_vis_check, bool ) );
+		ImGui::Checkbox( "autowall", &GET_VARIABLE( g_variables.m_aimbot_autowall, bool ) );
 		if ( GET_VARIABLE( g_variables.m_aimbot_autowall, bool ) ) {
 			ImGui::OptionPopup(
-				"autowall settings", [ & ]( ) { menu_widgets::slider_int( "min damage", &GET_VARIABLE( g_variables.m_aimbot_min_damage, int ), 1, 100 ); },
+				"autowall settings", [ & ]( ) { ImGui::SliderInt( "min damage", &GET_VARIABLE( g_variables.m_aimbot_min_damage, int ), 1, 100 ); },
 				ImVec2( 220.f, -1.f ) );
 		}
-		menu_widgets::checkbox( "target teammates", &GET_VARIABLE( g_variables.m_aimbot_teammates, bool ) );
-		menu_widgets::checkbox( "draw fov", &GET_VARIABLE( g_variables.m_aimbot_draw_fov, bool ) );
+		ImGui::Checkbox( "target teammates", &GET_VARIABLE( g_variables.m_aimbot_teammates, bool ) );
+		ImGui::Checkbox( "draw fov", &GET_VARIABLE( g_variables.m_aimbot_draw_fov, bool ) );
 		if ( GET_VARIABLE( g_variables.m_aimbot_draw_fov, bool ) ) {
 			ImGui::SameLine( );
-			menu_widgets::color( "##aimbot fov color", &GET_VARIABLE( g_variables.m_aimbot_fov_color, c_color ), color_picker_alpha_flags );
+			ImGui::ColorEdit4( "##aimbot fov color", &GET_VARIABLE( g_variables.m_aimbot_fov_color, c_color ), color_picker_alpha_flags );
 		}
 	}
 	menu_group_end( );
 	menu_columns_next( );
 	if ( menu_group_begin( "triggerbot" ) ) {
-		menu_widgets::checkbox( "enable triggerbot", &GET_VARIABLE( g_variables.m_triggerbot_enable, bool ) );
-		menu_widgets::keybind( "triggerbot key", &GET_VARIABLE( g_variables.m_triggerbot_key, key_bind_t ) );
-		menu_widgets::slider_int( "delay##triggerbot", &GET_VARIABLE( g_variables.m_triggerbot_delay_ms, int ), 0, 500, "%d ms" );
-		menu_widgets::checkbox( "target teammates##triggerbot", &GET_VARIABLE( g_variables.m_triggerbot_teammates, bool ) );
+		ImGui::Checkbox( "enable triggerbot", &GET_VARIABLE( g_variables.m_triggerbot_enable, bool ) );
+		ImGui::Keybind( "triggerbot key", &GET_VARIABLE( g_variables.m_triggerbot_key, key_bind_t ) );
+		ImGui::SliderInt( "delay##triggerbot", &GET_VARIABLE( g_variables.m_triggerbot_delay_ms, int ), 0, 500, "%d ms" );
+		ImGui::Checkbox( "target teammates##triggerbot", &GET_VARIABLE( g_variables.m_triggerbot_teammates, bool ) );
 	}
 	menu_group_end( );
-<<<<<<< HEAD
-=======
-	if ( menu_group_begin( "grenade aimbot" ) ) {
-		menu_widgets::checkbox( "grenade aimbot", &GET_VARIABLE( g_variables.m_grenade_aim, bool ) );
-		menu_widgets::keybind( "grenade aim key", &GET_VARIABLE( g_variables.m_grenade_aim_key, key_bind_t ) );
-
-		const std::vector< const char* > grenade_labels = { "flashbang", "he grenade", "smoke", "molotov", "decoy" };
-		auto& grenade_types                             = GET_VARIABLE( g_variables.m_grenade_aim_types, std::vector< bool > );
-		menu_widgets::multiselect( "grenades##grenade aim", grenade_types, grenade_labels, static_cast< int >( grenade_types.size( ) ) );
-		menu_widgets::slider_float( "grenade fov", &GET_VARIABLE( g_variables.m_grenade_aim_fov, float ), 1.f, 180.f, "%.0f" );
-		menu_widgets::combo( "arc##grenade aim", &GET_VARIABLE( g_variables.m_grenade_aim_arc, int ), "auto\0low\0lob\0" );
-		menu_widgets::checkbox( "wall bounce##grenade aim", &GET_VARIABLE( g_variables.m_grenade_aim_bounce, bool ) );
-		menu_widgets::checkbox( "silent##grenade aim", &GET_VARIABLE( g_variables.m_grenade_aim_silent, bool ) );
-		menu_widgets::checkbox( "auto throw##grenade aim", &GET_VARIABLE( g_variables.m_grenade_aim_auto_throw, bool ) );
-		menu_widgets::checkbox( "draw path##grenade aim", &GET_VARIABLE( g_variables.m_grenade_aim_draw, bool ) );
-		if ( GET_VARIABLE( g_variables.m_grenade_aim_draw, bool ) )
-			ImGui::OptionPopup(
-				"grenade aim path settings",
-				[ & ]( ) {
-					menu_widgets::color( "path##grenade aim color", &GET_VARIABLE( g_variables.m_grenade_aim_color, c_color ), color_picker_alpha_flags );
-				},
-				ImVec2( 220.f, -1.f ) );
-	}
-	menu_group_end( );
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	menu_columns_end( );
 }
 
@@ -1611,7 +1545,7 @@ void n_menu::impl_t::tab_misc( )
 	menu_columns_begin( );
 
 	if ( menu_group_begin( "overlays" ) ) {
-		menu_widgets::checkbox( "watermark", &GET_VARIABLE( g_variables.m_watermark, bool ) );
+		ImGui::Checkbox( "watermark", &GET_VARIABLE( g_variables.m_watermark, bool ) );
 		if ( GET_VARIABLE( g_variables.m_watermark, bool ) ) {
 			ImGui::OptionPopup(
 				"watermark settings",
@@ -1620,84 +1554,92 @@ void n_menu::impl_t::tab_misc( )
 					auto& selected = GET_VARIABLE( g_variables.m_watermark_fields, std::vector<bool> );
 					if ( selected.size( ) != fields.size( ) )
 						selected = { false, true, true, true };
-					menu_widgets::multiselect( "show##watermark fields", selected, fields, static_cast<int>( fields.size( ) ) );
-<<<<<<< HEAD
+					ImGui::MultiCombo( "show##watermark fields", selected, fields, static_cast<int>( fields.size( ) ) );
 
-=======
-					menu_widgets::checkbox( "animated title##watermark lumi", &GET_VARIABLE( g_variables.m_watermark_lumi_animated_title, bool ) );
-					menu_widgets::checkbox( "gif next to watermark##watermark gif", &GET_VARIABLE( g_variables.m_watermark_gif, bool ) );
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 				},
 				ImVec2( 220.f, -1.f ) );
 		}
 
-		menu_widgets::checkbox( "spectator list", &GET_VARIABLE( g_variables.m_spectators_list, bool ) );
+		ImGui::Checkbox( "spectator list", &GET_VARIABLE( g_variables.m_spectators_list, bool ) );
 		if ( GET_VARIABLE( g_variables.m_spectators_list, bool ) ) {
 			ImGui::OptionPopup(
 				"spectators settings",
 				[]( ) {
-					menu_widgets::checkbox( "show targets##interwebz", &GET_VARIABLE( g_variables.m_spectators_list_show_target, bool ) );
-					menu_widgets::checkbox( "always show##interwebz", &GET_VARIABLE( g_variables.m_spectators_list_always_show, bool ) );
+					ImGui::Checkbox( "show targets##interwebz", &GET_VARIABLE( g_variables.m_spectators_list_show_target, bool ) );
+					ImGui::Checkbox( "always show##interwebz", &GET_VARIABLE( g_variables.m_spectators_list_always_show, bool ) );
 				},
 				ImVec2( 220.f, -1.f ) );
 		}
 
-<<<<<<< HEAD
 	/* media player: always on, always top right, lumi disabled, cover art + progress bar removed, background disabled, waveform + lyrics disabled */
 	ImGui::Label( "media player keybinds" );
-	menu_widgets::keybind( "previous song##media_previous", &GET_VARIABLE( g_variables.m_media_previous_key, key_bind_t ), false );
-	menu_widgets::keybind( "pause / play##media_toggle", &GET_VARIABLE( g_variables.m_media_play_pause_key, key_bind_t ), false );
-	menu_widgets::keybind( "next song##media_next", &GET_VARIABLE( g_variables.m_media_next_key, key_bind_t ), false );
+	ImGui::Keybind( "previous song##media_previous", &GET_VARIABLE( g_variables.m_media_previous_key, key_bind_t ) );
+	ImGui::Keybind( "pause / play##media_toggle", &GET_VARIABLE( g_variables.m_media_play_pause_key, key_bind_t ) );
+	ImGui::Keybind( "next song##media_next", &GET_VARIABLE( g_variables.m_media_next_key, key_bind_t ) );
 
 
-	/* hit marker: rep style, always on; hit sound always plays via trick sound system */
-=======
-		menu_widgets::checkbox( "media player", &GET_VARIABLE( g_variables.m_media_player, bool ) );
-		if ( GET_VARIABLE( g_variables.m_media_player, bool ) ) {
-			ImGui::OptionPopup(
-				"media player controls",
-				[ ]( ) {
-					menu_widgets::keybind( "previous song##media_previous", &GET_VARIABLE( g_variables.m_media_previous_key, key_bind_t ), false );
-					menu_widgets::keybind( "pause / play##media_toggle", &GET_VARIABLE( g_variables.m_media_play_pause_key, key_bind_t ), false );
-					menu_widgets::keybind( "next song##media_next", &GET_VARIABLE( g_variables.m_media_next_key, key_bind_t ), false );
-				},
-				ImVec2( 220.f, -1.f ) );
-		}
+	ImGui::Checkbox( "hit marker", &GET_VARIABLE( g_variables.m_hit_marker, bool ) );
+	if ( GET_VARIABLE( g_variables.m_hit_marker, bool ) ) {
+		ImGui::OptionPopup(
+			"hit marker settings",
+			[ ]( ) {
+			auto& style = GET_VARIABLE( g_variables.m_hit_marker_style, int );
+			style       = ImClamp( style, 0, 1 );
+			ImGui::Combo( "style##hitmarkerstyle", &style, "botox\0skeet\0" );
+			ImGui::SliderFloat( "size##hitmarkersize", &GET_VARIABLE( g_variables.m_hit_marker_size, float ), 4.f, 30.f, "%.0f",
+			                    ImGuiSliderFlags_AlwaysClamp );
+			ImGui::SliderFloat( "speed##hitmarkerspeed", &GET_VARIABLE( g_variables.m_hit_marker_speed, float ), 0.25f, 3.f, "%.2f",
+			                    ImGuiSliderFlags_AlwaysClamp );
+			ImGui::SliderFloat( "thickness##hitmarkerthickness", &GET_VARIABLE( g_variables.m_hit_marker_thickness, float ), 0.5f, 4.f,
+			                    "%.1f", ImGuiSliderFlags_AlwaysClamp );
+			ImGui::ColorEdit4( "color##hitmarkercolor", &GET_VARIABLE( g_variables.m_hit_marker_color, c_color ), color_picker_alpha_flags );
 
+			if ( style == 1 )
+				ImGui::ColorEdit4( "shadow color##hitmarkershadowcolor", &GET_VARIABLE( g_variables.m_hit_marker_outline_color, c_color ),
+				                   color_picker_alpha_flags );
+			else {
+				ImGui::Checkbox( "outline##hitmarkeroutline", &GET_VARIABLE( g_variables.m_hit_marker_outline, bool ) );
+				if ( GET_VARIABLE( g_variables.m_hit_marker_outline, bool ) ) {
+					ImGui::ColorEdit4( "outline color##hitmarkeroutlinecolor",
+					                   &GET_VARIABLE( g_variables.m_hit_marker_outline_color, c_color ), color_picker_alpha_flags );
+					ImGui::SliderFloat( "outline thickness##hitmarkeroutlinethickness",
+					                    &GET_VARIABLE( g_variables.m_hit_marker_outline_thickness, float ), 0.5f, 4.f, "%.1f",
+					                    ImGuiSliderFlags_AlwaysClamp );
+				}
+			}
+			},
+			ImVec2( 220.f, -1.f ) );
+	}
 
-		menu_widgets::checkbox( "hit marker", &GET_VARIABLE( g_variables.m_hit_marker, bool ) );
+	ImGui::Checkbox( "hit sound", &GET_VARIABLE( g_variables.m_hit_sound, bool ) );
+	if ( GET_VARIABLE( g_variables.m_hit_sound, bool ) ) {
+		ImGui::OptionPopup(
+			"hit sound settings",
+			[]( ) {
+				/* id 2 (money_collect_01.wav) is not shipped in the sounds folder; hide it and sanitize stale configs. */
+				static constexpr int k_ids[]       = { 0, 1, 3, 4, 5, 6, 7 };
+				static const char* const k_names[] = { "arena switch", "button", "beep", "custom", "bell", "blip", "power switch" };
+				int& type_var                      = GET_VARIABLE( g_variables.m_hit_sound_type, int );
+				int shown                          = 0;
+				for ( int i = 0; i < IM_ARRAYSIZE( k_ids ); i++ )
+					if ( k_ids[ i ] == type_var )
+						shown = i;
+				ImGui::Combo( "sound##hitsound", &shown, k_names, IM_ARRAYSIZE( k_names ) );
+				type_var = k_ids[ shown ];
 
+				if ( type_var == 4 )
+					sound_file_combo( "sound file##hitsndpath", GET_VARIABLE( g_variables.m_hit_sound_custom, std::string ) );
 
-		menu_widgets::checkbox( "hit sound", &GET_VARIABLE( g_variables.m_hit_sound, bool ) );
-		if ( GET_VARIABLE( g_variables.m_hit_sound, bool ) ) {
-			ImGui::OptionPopup(
-				"hit sound settings",
-				[]( ) {
-					/* id 2 money = money_collect_01.wav, never shipped in C:\rep-cs2\sounds ( silent ): hidden, stale id snaps to arena switch */
-					static constexpr int k_ids[]       = { 0, 1, 3, 4, 5, 6, 7 };
-					static const char* const k_names[] = { "arena switch", "button", "beep", "custom", "bell", "blip", "power switch" };
-					int& type_var                      = GET_VARIABLE( g_variables.m_hit_sound_type, int );
-					int shown                          = 0;
-					for ( int i = 0; i < IM_ARRAYSIZE( k_ids ); i++ )
-						if ( k_ids[ i ] == type_var )
-							shown = i;
-					menu_widgets::combo( "sound##hitsound", &shown, k_names, IM_ARRAYSIZE( k_names ) );
-					type_var = k_ids[ shown ];
-
-					if ( type_var == 4 ) {
-						sound_file_combo( "sound file##hitsndpath", GET_VARIABLE( g_variables.m_hit_sound_custom, std::string ) );
-					}
-
-					menu_widgets::slider_float( "volume##hitsndvol", &GET_VARIABLE( g_variables.m_hit_sound_volume, float ), 0.f, 2.f, "%.2f" );
-				},
-				ImVec2( 220.f, -1.f ) );
-		}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
+				ImGui::SliderFloat( "volume##hitsndvol", &GET_VARIABLE( g_variables.m_hit_sound_volume, float ), 0.f, 2.f, "%.2f",
+				                    ImGuiSliderFlags_AlwaysClamp );
+			},
+			ImVec2( 220.f, -1.f ) );
+	}
 
 
 		/* where a player died. smoke / soul / bouncy balls / minecraft are our own particles ( balls only on your own kills ), fade = Mori vpcf.
 		   ids 0 1 2 4 7 9 were csgo particles kill_on_death never spawned: hidden, a stale one snaps to smoke puff */
-		menu_widgets::checkbox( "death particles", &GET_VARIABLE( g_variables.m_death_particles, bool ) );
+		ImGui::Checkbox( "death particles", &GET_VARIABLE( g_variables.m_death_particles, bool ) );
 		if ( GET_VARIABLE( g_variables.m_death_particles, bool ) ) {
 			ImGui::OptionPopup(
 				"death particles settings",
@@ -1709,56 +1651,56 @@ void n_menu::impl_t::tab_misc( )
 					for ( int i = 0; i < IM_ARRAYSIZE( k_ids ); i++ )
 						if ( k_ids[ i ] == type_var )
 							shown = i;
-					menu_widgets::combo( "effect##deathparticles", &shown, k_names, IM_ARRAYSIZE( k_names ) );
+					ImGui::Combo( "effect##deathparticles", &shown, k_names, IM_ARRAYSIZE( k_names ) );
 					type_var       = k_ids[ shown ];
 					const int type = type_var;
 
 					/* Mori kill effect: fade.vpcf tinted rgb, no alpha */
 					if ( type == 10 ) {
-						menu_widgets::color( "color##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_color, c_color ), color_picker_no_alpha_flags );
+						ImGui::ColorEdit4( "color##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_color, c_color ), color_picker_no_alpha_flags );
 						return;
 					}
 
 					if ( type == 8 )
-						menu_widgets::combo( "drops##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_mc_mode, int ),
+						ImGui::Combo( "drops##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_mc_mode, int ),
 						              "only x\0both x and xp\0only xp\0" );
 
 					if ( type == 5 )
-						menu_widgets::combo( "soul##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_soul_style, int ),
+						ImGui::Combo( "soul##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_soul_style, int ),
 						              "energy\0heavy electrical\0light electrical\0core\0explode\0" );
 
 					if ( type != 3 && type != 8 ) {
 						// color of the body part each particle comes from; color below = fallback when that part is off screen / behind a wall
-						menu_widgets::checkbox( "model colors##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_model_colors, bool ) );
-						menu_widgets::checkbox( "multicolor##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_multicolor, bool ) );
+						ImGui::Checkbox( "model colors##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_model_colors, bool ) );
+						ImGui::Checkbox( "multicolor##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_multicolor, bool ) );
 						c_color& dp_color = GET_VARIABLE( g_variables.m_death_particles_color, c_color );
 						if ( !GET_VARIABLE( g_variables.m_death_particles_multicolor, bool ) )
-							menu_widgets::color( "color##deathparticles", &dp_color, color_picker_alpha_flags );
+							ImGui::ColorEdit4( "color##deathparticles", &dp_color, color_picker_alpha_flags );
 						else {
 							int dp_alpha = dp_color[ 3 ];
-							if ( menu_widgets::slider_int( "alpha##deathparticles", &dp_alpha, 0, 255, "%d", ImGuiSliderFlags_AlwaysClamp ) )
+							if ( ImGui::SliderInt( "alpha##deathparticles", &dp_alpha, 0, 255, "%d", ImGuiSliderFlags_AlwaysClamp ) )
 								dp_color[ 3 ] = static_cast< std::uint8_t >( dp_alpha );
 						}
 					}
 					if ( type == 5 ) {
-						menu_widgets::checkbox( "glow##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_glow, bool ) );
-						menu_widgets::combo( "shape##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_soul_shape, int ), n_particle_shape::k_names );
+						ImGui::Checkbox( "glow##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_glow, bool ) );
+						ImGui::Combo( "shape##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_soul_shape, int ), n_particle_shape::k_names );
 					}
 
 					if ( type == 6 )
-						menu_widgets::slider_int( "balls##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_amount, int ), 5, 100, "%d",
+						ImGui::SliderInt( "balls##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_amount, int ), 5, 100, "%d",
 						                  ImGuiSliderFlags_AlwaysClamp );
 					else if ( type != 8 )
-						menu_widgets::slider_int( "amount##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_amount, int ), 1, 40,
+						ImGui::SliderInt( "amount##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_amount, int ), 1, 40,
 						                  "%d per bone", ImGuiSliderFlags_AlwaysClamp );
 
-					menu_widgets::slider_float( "size##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_size, float ), 0.5f, type == 6 ? 4.f : 3.f,
+					ImGui::SliderFloat( "size##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_size, float ), 0.5f, type == 6 ? 4.f : 3.f,
 						                    "%.1fx", ImGuiSliderFlags_AlwaysClamp );
 					if ( type != 8 )
-						menu_widgets::slider_float( "lifetime##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_lifetime, float ), 1.f, 8.f,
+						ImGui::SliderFloat( "lifetime##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_lifetime, float ), 1.f, 8.f,
 						                    "%.1f s", ImGuiSliderFlags_AlwaysClamp );
 					else if ( GET_VARIABLE( g_variables.m_death_particles_mc_mode, int ) != 0 )
-						menu_widgets::slider_float( "xp stays##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_mc_xp_time, float ), 1.f, 60.f,
+						ImGui::SliderFloat( "xp stays##deathparticles", &GET_VARIABLE( g_variables.m_death_particles_mc_xp_time, float ), 1.f, 60.f,
 						                    "%.0f s", ImGuiSliderFlags_AlwaysClamp );
 				},
 				ImVec2( 220.f, -1.f ) );
@@ -1771,18 +1713,18 @@ void n_menu::impl_t::tab_misc( )
 	menu_columns_next( );
 
 	if ( menu_group_begin( "game" ) ) {
-		menu_widgets::checkbox( "360 bind", &GET_VARIABLE( g_variables.m_360_bind, bool ) );
+		ImGui::Checkbox( "360 bind", &GET_VARIABLE( g_variables.m_360_bind, bool ) );
 		if ( GET_VARIABLE( g_variables.m_360_bind, bool ) ) {
 			ImGui::OptionPopup(
 				"360 bind settings",
 				[ & ]( ) {
 					auto& key = GET_VARIABLE( g_variables.m_360_bind_key, key_bind_t );
 					key.m_key_style = 1;
-					menu_widgets::keybind( "360 key", &key, false );
+					ImGui::Keybind( "360 key", &key );
 					key.m_key_style = 1;
-					menu_widgets::slider_float( "turn speed##360", &GET_VARIABLE( g_variables.m_360_bind_speed, float ), 30.f, 1440.f, "%.0f deg/s" );
-					menu_widgets::combo( "easing##360", &GET_VARIABLE( g_variables.m_360_bind_easing, int ), "none\0ease in\0ease out\0both\0" );
-					menu_widgets::slider_float( "easing speed##360", &GET_VARIABLE( g_variables.m_360_bind_easing_speed, float ), 0.1f, 4.f, "%.2fx" );
+					ImGui::SliderFloat( "turn speed##360", &GET_VARIABLE( g_variables.m_360_bind_speed, float ), 30.f, 1440.f, "%.0f deg/s" );
+					ImGui::Combo( "easing##360", &GET_VARIABLE( g_variables.m_360_bind_easing, int ), "none\0ease in\0ease out\0both\0" );
+					ImGui::SliderFloat( "easing speed##360", &GET_VARIABLE( g_variables.m_360_bind_easing_speed, float ), 0.1f, 4.f, "%.2fx" );
 				},
 				ImVec2( 220.f, -1.f ) );
 		}
@@ -1797,7 +1739,7 @@ void n_menu::impl_t::tab_misc( )
 					if ( anim > 4 )
 						anim = 4;
 
-					menu_widgets::combo( "animation##clantag", &anim, "static\0typewriter\0scroll\0frame by frame\0now playing\0" );
+					ImGui::Combo( "animation##clantag", &anim, "static\0typewriter\0scroll\0frame by frame\0now playing\0" );
 
 					static char tag_buffer[ 65 ] = { };
 					auto& tag_var                = GET_VARIABLE( g_variables.m_clantag_text, std::string );
@@ -1860,7 +1802,7 @@ void n_menu::impl_t::tab_misc( )
 							}
 							byte_hint( frame.m_text );
 
-							if ( menu_widgets::slider_float( "hold time##clantag frame", &frame.m_hold, 0.1f, 10.f, "%.1f s", ImGuiSliderFlags_AlwaysClamp ) )
+							if ( ImGui::SliderFloat( "hold time##clantag frame", &frame.m_hold, 0.1f, 10.f, "%.1f s", ImGuiSliderFlags_AlwaysClamp ) )
 								changed = true;
 
 							if ( ImGui::Button( "move up##clantag", ImVec2( -1.f, 15.f ) ) && selected > 0 ) {
@@ -1898,31 +1840,31 @@ void n_menu::impl_t::tab_misc( )
 					if ( anim == 4 )
 						ImGui::TextDisabled( "tag text shows when nothing plays" );
 					if ( anim == 1 || anim == 2 || anim == 4 )
-						menu_widgets::slider_float( "speed##clantag", &GET_VARIABLE( g_variables.m_clantag_speed, float ), 0.1f, 2.f, "%.1f s" );
+						ImGui::SliderFloat( "speed##clantag", &GET_VARIABLE( g_variables.m_clantag_speed, float ), 0.1f, 2.f, "%.1f s" );
 					if ( anim == 1 )
-						menu_widgets::slider_float( "hold time##clantag", &GET_VARIABLE( g_variables.m_clantag_hold, float ), 0.5f, 10.f, "%.1f s" );
+						ImGui::SliderFloat( "hold time##clantag", &GET_VARIABLE( g_variables.m_clantag_hold, float ), 0.5f, 10.f, "%.1f s" );
 				},
 				ImVec2( 220.f, -1.f ) );
 		}
 
-		menu_widgets::checkbox( "chat translator", &GET_VARIABLE( g_variables.m_chat_translator, bool ) );
+		ImGui::Checkbox( "chat translator", &GET_VARIABLE( g_variables.m_chat_translator, bool ) );
 		if ( GET_VARIABLE( g_variables.m_chat_translator, bool ) ) {
 			ImGui::OptionPopup(
 				"chat translator settings",
 				[]( ) {
-					menu_widgets::combo( "translate to##chat translator", &GET_VARIABLE( g_variables.m_chat_translator_language, int ),
+					ImGui::Combo( "translate to##chat translator", &GET_VARIABLE( g_variables.m_chat_translator_language, int ),
 					              n_chat_extras::k_language_names );
 				},
 				ImVec2( 220.f, -1.f ) );
 		}
 
-		menu_widgets::checkbox( "bot names", &GET_VARIABLE( g_variables.m_bot_names, bool ) );
+		ImGui::Checkbox( "bot names", &GET_VARIABLE( g_variables.m_bot_names, bool ) );
 		if ( GET_VARIABLE( g_variables.m_bot_names, bool ) ) {
 			ImGui::OptionPopup(
 				"bot names settings",
 				[]( ) {
 					const int mode = GET_VARIABLE( g_variables.m_bot_names_mode, int );
-					menu_widgets::combo( "names##botnames", &GET_VARIABLE( g_variables.m_bot_names_mode, int ),
+					ImGui::Combo( "names##botnames", &GET_VARIABLE( g_variables.m_bot_names_mode, int ),
 					              "original\0same name\0random string\0steam names\0" );
 
 					if ( mode == 1 ) {
@@ -1930,16 +1872,16 @@ void n_menu::impl_t::tab_misc( )
 						static char name_buffer[ 128 ] = { };
 						text_buffer_sync( "name##botnames", name_var, name_buffer, sizeof( name_buffer ) );
 					} else if ( mode == 2 ) {
-						menu_widgets::slider_int( "length##botnames", &GET_VARIABLE( g_variables.m_bot_names_length, int ), 1, 32 );
+						ImGui::SliderInt( "length##botnames", &GET_VARIABLE( g_variables.m_bot_names_length, int ), 1, 32 );
 					} else if ( mode == 3 ) {
 						ImGui::Label( "%s", bot_names_status( ).c_str( ) );
 						ImGui::TextDisabled( "Only verified Steam avatars are applied; 25%% chance of a profile-group tag." );
 					}
 
-					menu_widgets::checkbox( "remove bot prefix##botnames", &GET_VARIABLE( g_variables.m_bot_names_no_prefix, bool ) );
-					menu_widgets::checkbox( "random ping##botnames",&GET_VARIABLE( g_variables.m_bot_names_ping, bool ) );
-					menu_widgets::checkbox( "random rank + medal##botnames", &GET_VARIABLE( g_variables.m_bot_names_profile, bool ) );
-					menu_widgets::checkbox( "teammate colors##botnames", &GET_VARIABLE( g_variables.m_bot_names_colors, bool ) );
+					ImGui::Checkbox( "remove bot prefix##botnames", &GET_VARIABLE( g_variables.m_bot_names_no_prefix, bool ) );
+					ImGui::Checkbox( "random ping##botnames",&GET_VARIABLE( g_variables.m_bot_names_ping, bool ) );
+					ImGui::Checkbox( "random rank + medal##botnames", &GET_VARIABLE( g_variables.m_bot_names_profile, bool ) );
+					ImGui::Checkbox( "teammate colors##botnames", &GET_VARIABLE( g_variables.m_bot_names_colors, bool ) );
 
 					if ( ImGui::Button( "randomize##botnames", ImVec2( -1.f, 15.f ) ) )
 						bot_names_randomize( );
@@ -1948,14 +1890,14 @@ void n_menu::impl_t::tab_misc( )
 		}
 
 
-		menu_widgets::checkbox( "custom name", &GET_VARIABLE( g_variables.m_use_custom_username, bool ) );
+		ImGui::Checkbox( "custom name", &GET_VARIABLE( g_variables.m_use_custom_username, bool ) );
 		if ( GET_VARIABLE( g_variables.m_use_custom_username, bool ) ) {
 			ImGui::OptionPopup(
 				"custom name settings",
 				[]( ) {
 					static char name_buffer[ 64 ] = { };
 					text_buffer_sync( "your name##customname", GET_VARIABLE( g_variables.m_custom_username, std::string ), name_buffer, sizeof( name_buffer ) );
-					menu_widgets::checkbox( "cycle name##customname", &GET_VARIABLE( g_variables.m_enable_name_cycle, bool ) );
+					ImGui::Checkbox( "cycle name##customname", &GET_VARIABLE( g_variables.m_enable_name_cycle, bool ) );
 					if ( GET_VARIABLE( g_variables.m_enable_name_cycle, bool ) )
 						name_entry_list( "##names", g_variables.m_name_cycle, g_variables.m_name_cycle_count, "+ add name" );
 				},
@@ -1963,49 +1905,49 @@ void n_menu::impl_t::tab_misc( )
 		}
 
 
-		menu_widgets::checkbox( "performance", &GET_VARIABLE( g_variables.m_performance, bool ) );
+		ImGui::Checkbox( "performance", &GET_VARIABLE( g_variables.m_performance, bool ) );
 		if ( GET_VARIABLE( g_variables.m_performance, bool ) ) {
 			ImGui::OptionPopup(
 				"performance settings",
 				[]( ) {
-					menu_widgets::checkbox( "high priority", &GET_VARIABLE( g_variables.m_performance_high_priority, bool ) );
+					ImGui::Checkbox( "high priority", &GET_VARIABLE( g_variables.m_performance_high_priority, bool ) );
 
-					menu_widgets::checkbox( "game on fast cores", &GET_VARIABLE( g_variables.m_performance_fast_cores, bool ) );
+					ImGui::Checkbox( "game on fast cores", &GET_VARIABLE( g_variables.m_performance_fast_cores, bool ) );
 
-					menu_widgets::checkbox( "full fps when tabbed out", &GET_VARIABLE( g_variables.m_performance_no_focus_sleep, bool ) );
+					ImGui::Checkbox( "full fps when tabbed out", &GET_VARIABLE( g_variables.m_performance_no_focus_sleep, bool ) );
 				},
 				ImVec2( 220.f, -1.f ) );
 		}
 
-		menu_widgets::checkbox( "third person", &GET_VARIABLE( g_variables.m_third_person, bool ) );
+		ImGui::Checkbox( "third person", &GET_VARIABLE( g_variables.m_third_person, bool ) );
 		if ( GET_VARIABLE( g_variables.m_third_person, bool ) ) {
 			ImGui::OptionPopup(
 				"third person settings",
 				[ & ]( ) {
 					ImGui::Label( "third person keybind" );
-					menu_widgets::keybind( "third person key", &GET_VARIABLE( g_variables.m_third_person_key, key_bind_t ) );
+					ImGui::Keybind( "third person key", &GET_VARIABLE( g_variables.m_third_person_key, key_bind_t ) );
 
-					menu_widgets::slider_float( "distance##third person", &GET_VARIABLE( g_variables.m_third_person_distance, float ), 20.f, 300.f,
+					ImGui::SliderFloat( "distance##third person", &GET_VARIABLE( g_variables.m_third_person_distance, float ), 20.f, 300.f,
 				                        "%.0f u", ImGuiSliderFlags_AlwaysClamp );
 					menu_vp_removals_third_person( );
-					menu_widgets::slider_float( "offset side##third person", &GET_VARIABLE( g_variables.m_third_person_offset_side, float ), -60.f,
+					ImGui::SliderFloat( "offset side##third person", &GET_VARIABLE( g_variables.m_third_person_offset_side, float ), -60.f,
 				                        60.f, "%.0f u", ImGuiSliderFlags_AlwaysClamp );
-					menu_widgets::slider_float( "offset up##third person", &GET_VARIABLE( g_variables.m_third_person_offset_up, float ), -60.f, 60.f,
+					ImGui::SliderFloat( "offset up##third person", &GET_VARIABLE( g_variables.m_third_person_offset_up, float ), -60.f, 60.f,
 				                        "%.0f u", ImGuiSliderFlags_AlwaysClamp );
 
-					menu_widgets::checkbox( "wall collision##third person", &GET_VARIABLE( g_variables.m_third_person_collision, bool ) );
+					ImGui::Checkbox( "wall collision##third person", &GET_VARIABLE( g_variables.m_third_person_collision, bool ) );
 				},
 				ImVec2( 220.f, -1.f ) );
 		}
 
-		menu_widgets::checkbox( "force region", &GET_VARIABLE( g_variables.m_force_region, bool ) );
+		ImGui::Checkbox( "force region", &GET_VARIABLE( g_variables.m_force_region, bool ) );
 		if ( GET_VARIABLE( g_variables.m_force_region, bool ) ) {
 			ImGui::OptionPopup(
 				"force region settings",
 				[]( ) {
 					auto& index = GET_VARIABLE( g_variables.m_force_region_index, int );
 					index       = ImClamp( index, 0, k_force_region_count - 1 );
-					menu_widgets::combo(
+					ImGui::Combo(
 						"region##force region", &index,
 						[]( void*, int i, const char** out ) {
 							*out = k_force_regions[ i ].m_name;
@@ -2239,6 +2181,8 @@ void n_menu::impl_t::tab_settings( )
 	menu_group_end( );
 
 	if ( menu_group_begin( "system" ) ) {
+		ImGui::Checkbox( "debug log", &GET_VARIABLE( g_variables.m_debug_log, bool ) );
+		ImGui::Checkbox( "safe mode", &GET_VARIABLE( g_variables.m_safe_mode, bool ) );
 	}
 	menu_group_end( );
 
@@ -2250,57 +2194,35 @@ void n_menu::impl_t::tab_settings( )
 	menu_group_end( );
 
 	if ( menu_group_begin( "menu" ) ) {
-		menu_widgets::slider_float( "menu width##repmenu", &GET_VARIABLE( g_variables.m_rep_menu_width, float ), 600.f, 1400.f, "%.0f px", ImGuiSliderFlags_AlwaysClamp );
-		menu_widgets::slider_float( "menu height##repmenu", &GET_VARIABLE( g_variables.m_rep_menu_height, float ), 480.f, 1100.f, "%.0f px", ImGuiSliderFlags_AlwaysClamp );
-
-		menu_widgets::color( "accent color##accent color", &GET_VARIABLE( g_variables.m_accent, c_color ), color_picker_no_alpha_flags );
+		ImGui::ColorEdit4( "accent color##accent color", &GET_VARIABLE( g_variables.m_accent, c_color ), color_picker_no_alpha_flags );
 
 		{
 			int& opacity = GET_VARIABLE( g_variables.m_menu_opacity, int );
-			menu_widgets::slider_int( "menu opacity", &opacity, 50, 100, "%d%%", ImGuiSliderFlags_AlwaysClamp );
+			ImGui::SliderInt( "menu opacity", &opacity, 50, 100, "%d%%", ImGuiSliderFlags_AlwaysClamp );
 			opacity = ImClamp( ( opacity + 2 ) / 5 * 5, 50, 100 );
 		}
 
-		{
-			float& dpi_scale       = GET_VARIABLE( g_variables.m_dpi_scale, float );
-			static float dpi_edit  = 100.f;
-			static bool dpi_active = false;
+		float& dpi_scale = GET_VARIABLE( g_variables.m_dpi_scale, float );
+		ImGui::SliderFloat( "menu / UI scale", &dpi_scale, 25.f, 200.f, "%.0f%%", ImGuiSliderFlags_AlwaysClamp );
+		if ( ImGui::IsItemHovered( ) )
+			ImGui::SetTooltip( "Scales the menu and ImGui overlays. The next option also scales movable panels." );
+		ImGui::Checkbox( "dpi scale panels", &GET_VARIABLE( g_variables.m_dpi_scale_panels, bool ) );
 
-			if ( !dpi_active )
-				dpi_edit = dpi_scale;
-
-<<<<<<< HEAD
-
-=======
-			menu_widgets::slider_float( "dpi scale", &dpi_edit, 25.f, 200.f, "%.0f%%", ImGuiSliderFlags_AlwaysClamp );
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
-
-			dpi_active = ImGui::IsItemActive( );
-			if ( !dpi_active )
-				dpi_scale = dpi_edit;
-
-<<<<<<< HEAD
-
-=======
-			menu_widgets::checkbox( "dpi scale panels", &GET_VARIABLE( g_variables.m_dpi_scale_panels, bool ) );
-		}
-
-		menu_widgets::checkbox( "background blur", &GET_VARIABLE( g_variables.m_menu_blur, bool ) );
+		ImGui::Checkbox( "background blur", &GET_VARIABLE( g_variables.m_menu_blur, bool ) );
 		if ( GET_VARIABLE( g_variables.m_menu_blur, bool ) ) {
 			ImGui::OptionPopup(
 				"background blur settings##menu blur settings",
 				[ & ]( ) {
-					menu_widgets::slider_float( "max blur##menu blur", &GET_VARIABLE( g_variables.m_menu_blur_amount, float ), 0.f, 100.f, "%.0f%%",
-				                        ImGuiSliderFlags_AlwaysClamp );
-					menu_widgets::slider_float( "darken##menu blur", &GET_VARIABLE( g_variables.m_menu_blur_darken, float ), 0.f, 100.f, "%.0f%%",
-				                        ImGuiSliderFlags_AlwaysClamp );
+					ImGui::SliderFloat( "max blur##menu blur", &GET_VARIABLE( g_variables.m_menu_blur_amount, float ), 0.f, 100.f, "%.0f%%",
+					                    ImGuiSliderFlags_AlwaysClamp );
+					ImGui::SliderFloat( "darken##menu blur", &GET_VARIABLE( g_variables.m_menu_blur_darken, float ), 0.f, 100.f, "%.0f%%",
+					                    ImGuiSliderFlags_AlwaysClamp );
 				},
 				ImVec2( 220.f, -1.f ) );
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		}
 
 		ImGui::Label( "menu key" );
-		menu_widgets::keybind( "menu key##menu key", &GET_VARIABLE( g_variables.m_menu_key, key_bind_t ), false );
+		ImGui::Keybind( "menu key##menu key", &GET_VARIABLE( g_variables.m_menu_key, key_bind_t ) );
 	}
 	menu_group_end( );
 

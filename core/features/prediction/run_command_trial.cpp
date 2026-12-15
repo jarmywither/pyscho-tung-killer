@@ -811,8 +811,8 @@ namespace
 	// replay (solace's mode 1, the command start's replay of unpredicted commands): each command goes through the game's own
 	// PlayerRunCommand (services vtable[32], it moves the tick base itself) with the controller's current command (+0x780)
 	// pointing at it, and the globals are left to it
-	int run_trial_raw( CCSPlayerController* pController, C_CSPlayerPawn* pPawn, CUserCmd* pCommand, const std::vector<CUserCmd*>& before, int ticks,
-	                   void* callback_context, RunCommandTrial::tick_callback_t onTick, bool replay = false )
+	int RunRaw(CCSPlayerController* pController, C_CSPlayerPawn* pPawn, CUserCmd* pCommand, const std::vector<CUserCmd*>& before, int ticks,
+		const std::function<bool(int index)>& onTick, bool replay = false)
 	{
 		Helpers& helpers = GetHelpers();
 		if (!helpers.Valid || !pController || !pPawn || !pCommand || InTrial)
@@ -1127,7 +1127,7 @@ namespace
 			from = ran = beforeCount;
 			++cache.Hits;
 			CurrentIndex = 0;
-			if ( onTick && onTick( callback_context, 0 ) )
+			if (onTick && onTick(0))
 				from = total;
 		}
 		// after the last replayed command, before the callback sees it
@@ -1173,7 +1173,7 @@ namespace
 
 				++ran;
 				capture(i);
-				if ( onTick && onTick( callback_context, i - beforeCount + 1 ) )
+				if (onTick && onTick(i - beforeCount + 1))
 					break;
 				continue;
 			}
@@ -1210,7 +1210,7 @@ namespace
 			++ran;
 			capture(i);
 
-			if ( onTick && onTick( callback_context, i - beforeCount + 1 ) )
+			if (onTick && onTick(i - beforeCount + 1))
 				break;
 		}
 
@@ -1331,10 +1331,16 @@ namespace RunCommandTrial
 		return true;
 	}
 
-	int RunRaw( CCSPlayerController* pController, C_CSPlayerPawn* pPawn, CUserCmd* pCommand, const std::vector<CUserCmd*>& before, int ticks,
-	            void* callback_context, const tick_callback_t callback, const bool replay )
+	int Run(CCSPlayerController* pController, C_CSPlayerPawn* pPawn, CUserCmd* pCommand, const std::vector<CUserCmd*>& before, int ticks,
+		const std::function<bool(int tick)>& onTick, bool game)
 	{
-		return run_trial_raw( pController, pPawn, pCommand, before, ticks, callback_context, callback, replay );
+		// solace's wrapper 0x18078ce40: the callback only sees the ticks of the command itself
+		return RunRaw(pController, pPawn, pCommand, before, ticks, [&](int index) -> bool
+			{
+				if (index < 1)
+					return false;
+				return onTick ? onTick(index) : false;
+			}, game);
 	}
 
 	// solace capped at 8 (125 ms): high ping killed every trial feature. 64 = 1 s, ring holds 150.

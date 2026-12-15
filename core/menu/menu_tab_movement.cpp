@@ -1,8 +1,6 @@
 #include "menu_internal.h"
 #include "particle_shapes.h"
 
-#include <cfloat>
-
 void n_menu::impl_t::tab_movement( )
 {
 	switch ( this->m_subtab ) {
@@ -11,611 +9,581 @@ void n_menu::impl_t::tab_movement( )
 
 		const auto leg_surf_knobs = [ & ]( const char* id, float& fov, int& ticks ) {
 			ImGui::PushID( id );
-			menu_widgets::checkbox( "use duck pose", &GET_VARIABLE( g_variables.m_mv_leg_surf_duck_pose, bool ) );
-			menu_widgets::checkbox( "acceleration", &GET_VARIABLE( g_variables.m_mv_leg_surf_accel, bool ) );
+			ImGui::Checkbox( "use duck pose", &GET_VARIABLE( g_variables.m_mv_leg_surf_duck_pose, bool ) );
+			ImGui::Checkbox( "acceleration", &GET_VARIABLE( g_variables.m_mv_leg_surf_accel, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_leg_surf_accel, bool ) )
-				menu_widgets::checkbox( "legit acceleration", &GET_VARIABLE( g_variables.m_mv_leg_surf_accel_legit, bool ) );
-			menu_widgets::slider_float( "assist max fov", &fov, 0.f, 90.f, fov <= 0.f ? "off" : "%.0f deg", ImGuiSliderFlags_AlwaysClamp );
-			menu_widgets::slider_int( "assist max ticks", &ticks, 0, 64, ticks <= 0 ? "off" : "%d", ImGuiSliderFlags_AlwaysClamp );
+				ImGui::Checkbox( "legit acceleration", &GET_VARIABLE( g_variables.m_mv_leg_surf_accel_legit, bool ) );
+			ImGui::SliderFloat( "assist max fov", &fov, 0.f, 90.f, fov <= 0.f ? "off" : "%.0f deg", ImGuiSliderFlags_AlwaysClamp );
+			ImGui::SliderInt( "assist max ticks", &ticks, 0, 64, ticks <= 0 ? "off" : "%d", ImGuiSliderFlags_AlwaysClamp );
 			ImGui::PopID( );
 		};
 
 		if ( menu_group_begin( "movement" ) ) {
-			menu_widgets::checkbox( "bunny hop", &GET_VARIABLE( g_variables.m_mv_bhop, bool ) );
+			ImGui::Checkbox( "bunny hop", &GET_VARIABLE( g_variables.m_mv_bhop, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_bhop, bool ) ) {
 				ImGui::OptionPopup(
 					"bunny hop settings",
 					[ & ]( ) {
-						menu_widgets::checkbox( "legit bhop##mvbhoplegit", &GET_VARIABLE( g_variables.m_mv_bhop_legit, bool ) );
-						menu_widgets::checkbox( "duck slow landings##mvbhoplandduck", &GET_VARIABLE( g_variables.m_mv_bhop_landing_duck, bool ) );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
+						ImGui::SliderInt( "hit chance##mvbhophit", &GET_VARIABLE( g_variables.m_mv_bhop_hit_chance, int ), 0, 100, "%d%%", ImGuiSliderFlags_AlwaysClamp );
+						ImGui::Checkbox( "duck slow landings##mvbhoplandduck", &GET_VARIABLE( g_variables.m_mv_bhop_landing_duck, bool ) );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-			menu_widgets::checkbox( "delay hop", &GET_VARIABLE( g_variables.m_mv_delay_hop, bool ) );
+			ImGui::Checkbox( "delay hop", &GET_VARIABLE( g_variables.m_mv_delay_hop, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_delay_hop, bool ) ) {
 				ImGui::OptionPopup(
 					"delay hop settings",
 					[ & ]( ) {
 						ImGui::Label( "delay hop keybind" );
-						menu_widgets::keybind( "delay hop key", &GET_VARIABLE( g_variables.m_mv_delay_hop_key, key_bind_t ) );
-						menu_widgets::slider_int( "ticks to wait##mvdhticks", &GET_VARIABLE( g_variables.m_mv_delay_hop_ticks, int ), 1, 8, "%d", ImGuiSliderFlags_AlwaysClamp );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
+						ImGui::Keybind( "delay hop key", &GET_VARIABLE( g_variables.m_mv_delay_hop_key, key_bind_t ) );
+						ImGui::SliderInt( "ticks to wait##mvdhticks", &GET_VARIABLE( g_variables.m_mv_delay_hop_ticks, int ), 1, 8, "%d", ImGuiSliderFlags_AlwaysClamp );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-			menu_widgets::checkbox( "edge jump", &GET_VARIABLE( g_variables.m_mv_edge_jump, bool ) );
+			ImGui::Checkbox( "edge jump", &GET_VARIABLE( g_variables.m_mv_edge_jump, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_edge_jump, bool ) ) {
 				ImGui::OptionPopup(
 					"edge jump settings",
 					[ & ]( ) {
 						ImGui::Label( "edge jump keybind" );
-						menu_widgets::keybind( "edge jump key", &GET_VARIABLE( g_variables.m_mv_edge_jump_key, key_bind_t ) );
-						menu_widgets::checkbox( "on ladders##mvejladder", &GET_VARIABLE( g_variables.m_mv_edge_jump_ladder, bool ) );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
+						ImGui::Keybind( "edge jump key", &GET_VARIABLE( g_variables.m_mv_edge_jump_key, key_bind_t ) );
+						ImGui::Checkbox( "on ladders##mvejladder", &GET_VARIABLE( g_variables.m_mv_edge_jump_ladder, bool ) );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-			menu_widgets::checkbox( "long jump", &GET_VARIABLE( g_variables.m_mv_long_jump, bool ) );
+			ImGui::Checkbox( "long jump", &GET_VARIABLE( g_variables.m_mv_long_jump, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_long_jump, bool ) ) {
 				ImGui::OptionPopup(
 					"long jump settings",
 					[ & ]( ) {
 						ImGui::Label( "long jump keybind" );
-						menu_widgets::keybind( "long jump key", &GET_VARIABLE( g_variables.m_mv_long_jump_key, key_bind_t ) );
-						menu_widgets::checkbox( "edge jump##mvljej", &GET_VARIABLE( g_variables.m_mv_long_jump_edge_jump, bool ) );
+						ImGui::Keybind( "long jump key", &GET_VARIABLE( g_variables.m_mv_long_jump_key, key_bind_t ) );
+						ImGui::Checkbox( "edge jump##mvljej", &GET_VARIABLE( g_variables.m_mv_long_jump_edge_jump, bool ) );
 						if ( GET_VARIABLE( g_variables.m_mv_long_jump_edge_jump, bool ) )
-							menu_widgets::checkbox( "on ladders##mvljejladder", &GET_VARIABLE( g_variables.m_mv_long_jump_edge_jump_ladder, bool ) );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
+							ImGui::Checkbox( "on ladders##mvljejladder", &GET_VARIABLE( g_variables.m_mv_long_jump_edge_jump_ladder, bool ) );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-			menu_widgets::checkbox( "mini jump", &GET_VARIABLE( g_variables.m_mv_mini_jump, bool ) );
+			ImGui::Checkbox( "mini jump", &GET_VARIABLE( g_variables.m_mv_mini_jump, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_mini_jump, bool ) ) {
 				ImGui::OptionPopup(
 					"mini jump settings",
 					[ & ]( ) {
 						ImGui::Label( "mini jump keybind" );
-						menu_widgets::keybind( "mini jump key", &GET_VARIABLE( g_variables.m_mv_mini_jump_key, key_bind_t ) );
-						menu_widgets::checkbox( "edge jump##mvmjej", &GET_VARIABLE( g_variables.m_mv_mini_jump_edge_jump, bool ) );
-						menu_widgets::checkbox( "hold crouch##mvmjduck", &GET_VARIABLE( g_variables.m_mv_mini_jump_hold_duck, bool ) );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
+						ImGui::Keybind( "mini jump key", &GET_VARIABLE( g_variables.m_mv_mini_jump_key, key_bind_t ) );
+						ImGui::Checkbox( "edge jump##mvmjej", &GET_VARIABLE( g_variables.m_mv_mini_jump_edge_jump, bool ) );
+						ImGui::Checkbox( "hold crouch##mvmjduck", &GET_VARIABLE( g_variables.m_mv_mini_jump_hold_duck, bool ) );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-			menu_widgets::checkbox( "jump bug", &GET_VARIABLE( g_variables.m_mv_jump_bug, bool ) );
+			ImGui::Checkbox( "jump bug", &GET_VARIABLE( g_variables.m_mv_jump_bug, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_jump_bug, bool ) ) {
 				ImGui::OptionPopup(
 					"jump bug settings",
 					[ & ]( ) {
 						ImGui::Label( "jump bug keybind" );
-						menu_widgets::keybind( "jump bug key", &GET_VARIABLE( g_variables.m_mv_jump_bug_key, key_bind_t ) );
-						menu_widgets::checkbox( "standing##mvjbstand", &GET_VARIABLE( g_variables.m_mv_jump_bug_standing, bool ) );
-						menu_widgets::checkbox( "crouching##mvjbcrouch", &GET_VARIABLE( g_variables.m_mv_jump_bug_crouching, bool ) );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
+						ImGui::Keybind( "jump bug key", &GET_VARIABLE( g_variables.m_mv_jump_bug_key, key_bind_t ) );
+						ImGui::Checkbox( "standing##mvjbstand", &GET_VARIABLE( g_variables.m_mv_jump_bug_standing, bool ) );
+						ImGui::Checkbox( "crouching##mvjbcrouch", &GET_VARIABLE( g_variables.m_mv_jump_bug_crouching, bool ) );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-			menu_widgets::checkbox( "crouch bug", &GET_VARIABLE( g_variables.m_mv_crouch_bug, bool ) );
+			ImGui::Checkbox( "crouch bug", &GET_VARIABLE( g_variables.m_mv_crouch_bug, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_crouch_bug, bool ) ) {
 				ImGui::OptionPopup(
 					"crouch bug settings",
 					[ & ]( ) {
 						ImGui::Label( "crouch bug keybind" );
-						menu_widgets::keybind( "crouch bug key", &GET_VARIABLE( g_variables.m_mv_crouch_bug_key, key_bind_t ) );
-						menu_widgets::checkbox( "standing##mvcbstand", &GET_VARIABLE( g_variables.m_mv_crouch_bug_standing, bool ) );
-						menu_widgets::checkbox( "crouching##mvcbcrouch", &GET_VARIABLE( g_variables.m_mv_crouch_bug_crouching, bool ) );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-
-
-
-
-			/* air strafe: always on, always advanced, fully directional */
-			ImGui::Label( "air strafe keybind" );
-			menu_widgets::keybind( "air strafe key", &GET_VARIABLE( g_variables.m_mv_air_strafe_key, key_bind_t ) );
-			menu_widgets::checkbox( "sub tick strafer##mvasquant", &GET_VARIABLE( g_variables.m_mv_strafe_quantized, bool ) );
-=======
+						ImGui::Keybind( "crouch bug key", &GET_VARIABLE( g_variables.m_mv_crouch_bug_key, key_bind_t ) );
+						ImGui::Checkbox( "standing##mvcbstand", &GET_VARIABLE( g_variables.m_mv_crouch_bug_standing, bool ) );
+						ImGui::Checkbox( "crouching##mvcbcrouch", &GET_VARIABLE( g_variables.m_mv_crouch_bug_crouching, bool ) );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
 
+			ImGui::Checkbox( "air duck", &GET_VARIABLE( g_variables.m_mv_air_duck, bool ) );
+			if ( GET_VARIABLE( g_variables.m_mv_air_duck, bool ) ) {
+				ImGui::OptionPopup(
+					"air duck settings",
+					[ & ]( ) {
+						ImGui::Label( "air duck keybind" );
+						ImGui::Keybind( "air duck key", &GET_VARIABLE( g_variables.m_mv_air_duck_key, key_bind_t ) );
+					},
+					ImVec2( 220.f, -1.f ) );
+			}
 
-			menu_widgets::checkbox( "auto duck", &GET_VARIABLE( g_variables.m_mv_auto_duck, bool ) );
+			ImGui::Checkbox( "auto duck", &GET_VARIABLE( g_variables.m_mv_auto_duck, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_auto_duck, bool ) ) {
 				ImGui::OptionPopup(
 					"auto duck settings",
 					[ & ]( ) {
 						ImGui::Label( "auto duck keybind" );
-						menu_widgets::keybind( "auto duck key", &GET_VARIABLE( g_variables.m_mv_auto_duck_key, key_bind_t ) );
-						menu_widgets::slider_int( "ticks##mvautoduck", &GET_VARIABLE( g_variables.m_mv_auto_duck_ticks, int ), 1, 32, "%d", ImGuiSliderFlags_AlwaysClamp );
+						ImGui::Keybind( "auto duck key", &GET_VARIABLE( g_variables.m_mv_auto_duck_key, key_bind_t ) );
+						ImGui::SliderInt( "ticks##mvautoduck", &GET_VARIABLE( g_variables.m_mv_auto_duck_ticks, int ), 1, 32, "%d", ImGuiSliderFlags_AlwaysClamp );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
 
-			menu_widgets::checkbox( "air strafe", &GET_VARIABLE( g_variables.m_mv_air_strafe, bool ) );
+			ImGui::Checkbox( "air strafe", &GET_VARIABLE( g_variables.m_mv_air_strafe, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_air_strafe, bool ) ) {
 				ImGui::OptionPopup(
 					"air strafe settings",
 					[ & ]( ) {
 						ImGui::Label( "air strafe keybind" );
-						menu_widgets::keybind( "air strafe key", &GET_VARIABLE( g_variables.m_mv_air_strafe_key, key_bind_t ) );
-						menu_widgets::checkbox( "sub tick strafer##mvasquant", &GET_VARIABLE( g_variables.m_mv_strafe_quantized, bool ) );
+						ImGui::Keybind( "air strafe key", &GET_VARIABLE( g_variables.m_mv_air_strafe_key, key_bind_t ) );
+						ImGui::Combo( "type##mvastype", &GET_VARIABLE( g_variables.m_mv_air_strafe_type, int ), "normal\0advanced\0" );
+						ImGui::Checkbox( "fully directional##mvasdir", &GET_VARIABLE( g_variables.m_mv_air_strafe_directional, bool ) );
+						ImGui::Checkbox( "sub tick strafer##mvasquant", &GET_VARIABLE( g_variables.m_mv_strafe_quantized, bool ) );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
+			ImGui::Checkbox( "legit auto strafer", &GET_VARIABLE( g_variables.m_mv_legit_strafe, bool ) );
+			if ( GET_VARIABLE( g_variables.m_mv_legit_strafe, bool ) ) {
+				ImGui::OptionPopup(
+					"legit auto strafer settings",
+					[ & ]( ) {
+						ImGui::Label( "legit auto strafer keybind" );
+						ImGui::Keybind( "legit auto strafer key", &GET_VARIABLE( g_variables.m_mv_legit_strafe_key, key_bind_t ) );
+						ImGui::Checkbox( "check mouse##mvlsmouse", &GET_VARIABLE( g_variables.m_mv_legit_strafe_check_mouse, bool ) );
+						ImGui::Checkbox( "check buttons##mvlsbuttons", &GET_VARIABLE( g_variables.m_mv_legit_strafe_check_buttons, bool ) );
+					},
+					ImVec2( 220.f, -1.f ) );
+			}
 
-			menu_widgets::checkbox( "no ladder regrab", &GET_VARIABLE( g_variables.m_mv_no_ladder_regrab, bool ) );
+			ImGui::Checkbox( "no ladder regrab", &GET_VARIABLE( g_variables.m_mv_no_ladder_regrab, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_no_ladder_regrab, bool ) ) {
 				ImGui::OptionPopup(
 					"no ladder regrab settings",
-<<<<<<< HEAD
-					[ & ]( ) { menu_widgets::checkbox( "ignore held keys##mvnlrheld", &GET_VARIABLE( g_variables.m_mv_no_ladder_regrab_ignore_held, bool ) ); 
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
-					[ & ]( ) { menu_widgets::checkbox( "ignore held keys##mvnlrheld", &GET_VARIABLE( g_variables.m_mv_no_ladder_regrab_ignore_held, bool ) ); },
+					[ & ]( ) { ImGui::Checkbox( "ignore held keys##mvnlrheld", &GET_VARIABLE( g_variables.m_mv_no_ladder_regrab_ignore_held, bool ) ); },
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
+			ImGui::Checkbox( "ladder glide", &GET_VARIABLE( g_variables.m_mv_ladder_glide, bool ) );
+			if ( GET_VARIABLE( g_variables.m_mv_ladder_glide, bool ) ) {
+				ImGui::OptionPopup(
+					"ladder glide settings",
+					[ & ]( ) {
+						ImGui::Label( "ladder glide keybind" );
+						ImGui::Keybind( "ladder glide key", &GET_VARIABLE( g_variables.m_mv_ladder_glide_key, key_bind_t ) );
+					},
+					ImVec2( 220.f, -1.f ) );
+			}
 
+			ImGui::Checkbox( "fast ladder", &GET_VARIABLE( g_variables.m_mv_fast_ladder, bool ) );
+			if ( GET_VARIABLE( g_variables.m_mv_fast_ladder, bool ) ) {
+				ImGui::OptionPopup(
+					"fast ladder settings",
+					[ & ]( ) {
+						ImGui::Label( "fast ladder keybind" );
+						ImGui::Keybind( "fast ladder key", &GET_VARIABLE( g_variables.m_mv_fast_ladder_key, key_bind_t ) );
+					},
+					ImVec2( 220.f, -1.f ) );
+			}
 
-			menu_widgets::checkbox( "instant descent", &GET_VARIABLE( g_variables.m_mv_instant_descent, bool ) );
+			ImGui::Checkbox( "instant descent", &GET_VARIABLE( g_variables.m_mv_instant_descent, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_instant_descent, bool ) ) {
 				ImGui::OptionPopup(
 					"instant descent settings",
 					[ & ]( ) {
 						ImGui::Label( "instant descent keybind" );
-						menu_widgets::keybind( "instant descent key", &GET_VARIABLE( g_variables.m_mv_instant_descent_key, key_bind_t ) );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
+						ImGui::Keybind( "instant descent key", &GET_VARIABLE( g_variables.m_mv_instant_descent_key, key_bind_t ) );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-			menu_widgets::checkbox( "auto fireman", &GET_VARIABLE( g_variables.m_mv_fireman, bool ) );
+			ImGui::Checkbox( "auto fireman", &GET_VARIABLE( g_variables.m_mv_fireman, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_fireman, bool ) ) {
 				ImGui::OptionPopup(
 					"auto fireman settings",
 					[ & ]( ) {
 						ImGui::Label( "fireman keybind" );
-						menu_widgets::keybind( "fireman key", &GET_VARIABLE( g_variables.m_mv_fireman_key, key_bind_t ) );
-						menu_widgets::checkbox( "move to ladder##mvfrapproach", &GET_VARIABLE( g_variables.m_mv_fireman_approach, bool ) );
-						menu_widgets::checkbox( "sides only##mvfrsides", &GET_VARIABLE( g_variables.m_mv_fireman_sides_only, bool ) );
+						ImGui::Keybind( "fireman key", &GET_VARIABLE( g_variables.m_mv_fireman_key, key_bind_t ) );
+						ImGui::Checkbox( "move to ladder##mvfrapproach", &GET_VARIABLE( g_variables.m_mv_fireman_approach, bool ) );
+						ImGui::Checkbox( "sides only##mvfrsides", &GET_VARIABLE( g_variables.m_mv_fireman_sides_only, bool ) );
 						if ( GET_VARIABLE( g_variables.m_mv_fireman_sides_only, bool ) ) {
 							ImGui::Label( "side keybind" );
-							menu_widgets::keybind( "fireman side key", &GET_VARIABLE( g_variables.m_mv_fireman_side_key, key_bind_t ) );
+							ImGui::Keybind( "fireman side key", &GET_VARIABLE( g_variables.m_mv_fireman_side_key, key_bind_t ) );
 						}
-						menu_widgets::checkbox( "diagnostics##mvfrdiag", &GET_VARIABLE( g_variables.m_mv_fireman_diagnostics, bool ) );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
+						ImGui::Checkbox( "diagnostics##mvfrdiag", &GET_VARIABLE( g_variables.m_mv_fireman_diagnostics, bool ) );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-			menu_widgets::checkbox( "edge bug", &GET_VARIABLE( g_variables.m_mv_edge_bug, bool ) );
+			ImGui::Checkbox( "edge bug", &GET_VARIABLE( g_variables.m_mv_edge_bug, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_edge_bug, bool ) ) {
 				ImGui::OptionPopup(
 					"edge bug settings",
 					[ & ]( ) {
 						ImGui::Label( "edgebug keybind" );
-						menu_widgets::keybind( "edge bug key", &GET_VARIABLE( g_variables.m_mv_edge_bug_key, key_bind_t ) );
+						ImGui::Keybind( "edge bug key", &GET_VARIABLE( g_variables.m_mv_edge_bug_key, key_bind_t ) );
 						/* standing -> standing ebs only, holding duck -> ducked ebs only */
-						if ( menu_widgets::checkbox( "current stance only##ebcurstance", &GET_VARIABLE( g_variables.m_mv_edge_bug_cur_stance, bool ) ) &&
+						if ( ImGui::Checkbox( "current stance only##ebcurstance", &GET_VARIABLE( g_variables.m_mv_edge_bug_cur_stance, bool ) ) &&
 						     GET_VARIABLE( g_variables.m_mv_edge_bug_cur_stance, bool ) )
 							GET_VARIABLE( g_variables.m_mv_edge_bug_dont_unduck, bool ) = false;
 						/* standing -> both, holding duck -> ducked ebs only, never released */
-						if ( menu_widgets::checkbox( "dont unduck##ebdontunduck", &GET_VARIABLE( g_variables.m_mv_edge_bug_dont_unduck, bool ) ) &&
+						if ( ImGui::Checkbox( "dont unduck##ebdontunduck", &GET_VARIABLE( g_variables.m_mv_edge_bug_dont_unduck, bool ) ) &&
 						     GET_VARIABLE( g_variables.m_mv_edge_bug_dont_unduck, bool ) )
 							GET_VARIABLE( g_variables.m_mv_edge_bug_cur_stance, bool ) = false;
-						const float eb_predict_cap = 4.f;
-						menu_widgets::slider_float( "edge bug predict time", &GET_VARIABLE( g_variables.m_mv_edge_bug_predict_time, float ), 0.02f, eb_predict_cap, "%.2f s" );
+						ImGui::SliderFloat( "edge bug predict time", &GET_VARIABLE( g_variables.m_mv_edge_bug_predict_time, float ), 0.02f, 2.f, "%.2f s" );
 						/* none picked = both */
 						if ( !GET_VARIABLE( g_variables.m_mv_edge_bug_cur_stance, bool ) && !GET_VARIABLE( g_variables.m_mv_edge_bug_dont_unduck, bool ) )
-<<<<<<< HEAD
-							menu_widgets::multiselect( "stance##ebtypes", GET_VARIABLE( g_variables.m_mv_edge_bug_types, std::vector< bool > ), { "ducked", "standing" ,
-=======
-							menu_widgets::multiselect( "stance##ebtypes", GET_VARIABLE( g_variables.m_mv_edge_bug_types, std::vector< bool > ), { "ducked", "standing" },
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
+							ImGui::MultiCombo( "stance##ebtypes", GET_VARIABLE( g_variables.m_mv_edge_bug_types, std::vector< bool > ), { "ducked", "standing" },
 							                   GET_VARIABLE( g_variables.m_mv_edge_bug_types, std::vector< bool > ).size( ) );
 
-						menu_widgets::checkbox( "autostrafe to edge", &GET_VARIABLE( g_variables.m_mv_edge_bug_autostrafe_to_edge, bool ) );
+						ImGui::Checkbox( "autostrafe to edge", &GET_VARIABLE( g_variables.m_mv_edge_bug_autostrafe_to_edge, bool ) );
 						if ( GET_VARIABLE( g_variables.m_mv_edge_bug_autostrafe_to_edge, bool ) ) {
 							/* cone on the PATH, not the push: max bend off the starting course; lips outside it are never picked. 180 = unclamped */
-							menu_widgets::slider_float( "max path bend##ebstrafemax", &GET_VARIABLE( g_variables.m_mv_edge_bug_autostrafe_max_angle, float ), 0.f, 180.f,
+							ImGui::SliderFloat( "max path bend##ebstrafemax", &GET_VARIABLE( g_variables.m_mv_edge_bug_autostrafe_max_angle, float ), 0.f, 180.f,
 							                    "%.0f deg" );
+							/* all the turning a plan may do, left + right added up: low = only small nudges, high = more catches but curvy paths */
+							ImGui::SliderFloat( "max turn##ebmaxturn", &GET_VARIABLE( g_variables.m_mv_edge_bug_max_turn, float ), 15.f, 360.f, "%.0f deg" );
+							/* steer shapes on the air model first ( ~20x cheaper than a game run ), finds confirmed by the game */
+							ImGui::Checkbox( "scout##ebscout", &GET_VARIABLE( g_variables.m_mv_edge_bug_scout, bool ) );
 							/* bisect a sideways push between a run that lands on the lip and one that misses it */
-							menu_widgets::checkbox( "lip refine##ebrefine", &GET_VARIABLE( g_variables.m_mv_edge_bug_lip_refine, bool ) );
-							if ( GET_VARIABLE( g_variables.m_mv_edge_bug_lip_refine, bool ) )
-<<<<<<< HEAD
-								menu_widgets::slider_int( "refine steps##ebrefsteps", &GET_VARIABLE( g_variables.m_mv_edge_bug_refine_steps, int ), 1, 64 );
-						/* path bend and ebanat shapes: always enabled */
+							ImGui::Checkbox( "lip refine##ebrefine", &GET_VARIABLE( g_variables.m_mv_edge_bug_lip_refine, bool ) );
+							/* push off the lip late ( on it ) or hook in then out ( beside it ): leaves the edge faster = wider eb window */
+							ImGui::Checkbox( "lip exit##ebexit", &GET_VARIABLE( g_variables.m_mv_edge_bug_lip_exit, bool ) );
+							if ( GET_VARIABLE( g_variables.m_mv_edge_bug_lip_refine, bool ) || GET_VARIABLE( g_variables.m_mv_edge_bug_lip_exit, bool ) )
+								ImGui::SliderInt( "refine steps##ebrefsteps", &GET_VARIABLE( g_variables.m_mv_edge_bug_refine_steps, int ), 1, 12 );
+							ImGui::Checkbox( "path bend##ebbend", &GET_VARIABLE( g_variables.m_mv_edge_bug_path_bend, bool ) );
+							ImGui::Checkbox( "ebanat shapes##ebshapes", &GET_VARIABLE( g_variables.m_mv_edge_bug_ebanat_shapes, bool ) );
 						}
-						/* duck timing and full window: always enabled */
-						/* capped wall-clock allowance: 1x ~= 1.25 ms, max ~= 1.9 ms at 64 tick */
-						menu_widgets::slider_float( "search effort##ebeffort", &GET_VARIABLE( g_variables.m_mv_edge_bug_search_effort, float ), 0.25f, 3.0f, "%.2fx" );
-						/* search from takeoff, not only once falling: more cmds searched per jump, eb may own the keys from the jump on */
-						menu_widgets::checkbox( "delta strafe EB##ebdelta", &GET_VARIABLE( g_variables.m_mv_edge_bug_delta_strafe, bool ) );
-						if ( GET_VARIABLE( g_variables.m_mv_edge_bug_delta_strafe, bool ) )
-			menu_widgets::slider_float( "follow speed##ebdelta", &GET_VARIABLE( g_variables.m_mv_edge_bug_delta_speed, float ), 30.f, 1440.f, "%.0f deg/s" );
-			}
-=======
-								menu_widgets::slider_int( "refine steps##ebrefsteps", &GET_VARIABLE( g_variables.m_mv_edge_bug_refine_steps, int ), 1, 12 );
-							menu_widgets::checkbox( "path bend##ebbend", &GET_VARIABLE( g_variables.m_mv_edge_bug_path_bend, bool ) );
-							menu_widgets::checkbox( "ebanat shapes##ebshapes", &GET_VARIABLE( g_variables.m_mv_edge_bug_ebanat_shapes, bool ) );
-						}
-						menu_widgets::checkbox( "duck timing##ebducktiming", &GET_VARIABLE( g_variables.m_mv_edge_bug_duck_timing, bool ) );
+						ImGui::Checkbox( "duck timing##ebducktiming", &GET_VARIABLE( g_variables.m_mv_edge_bug_duck_timing, bool ) );
 						if ( GET_VARIABLE( g_variables.m_mv_edge_bug_duck_timing, bool ) )
-							menu_widgets::checkbox( "full window##ebfullwin", &GET_VARIABLE( g_variables.m_mv_edge_bug_full_window, bool ) );
-						/* capped wall-clock allowance: 1x ~= 1.25 ms, max ~= 1.9 ms at 64 tick */
-						menu_widgets::slider_float( "search effort##ebeffort", &GET_VARIABLE( g_variables.m_mv_edge_bug_search_effort, float ), 0.25f, 1.5f, "%.2fx" );
+							ImGui::Checkbox( "full window##ebfullwin", &GET_VARIABLE( g_variables.m_mv_edge_bug_full_window, bool ) );
+						/* sim budget per search: 1x = csgo cost ( 0.3 tick ), 3x = 0.9 tick: more finds, fewer fps while falling with the key */
+						ImGui::SliderFloat( "search effort##ebeffort", &GET_VARIABLE( g_variables.m_mv_edge_bug_search_effort, float ), 0.25f, 3.f, "%.2fx" );
 						/* search from takeoff, not only once falling: more cmds searched per jump, eb may own the keys from the jump on */
-						menu_widgets::checkbox( "search while rising##ebrising", &GET_VARIABLE( g_variables.m_mv_edge_bug_search_rising, bool ) );
-						menu_widgets::checkbox( "delta strafe EB##ebdelta", &GET_VARIABLE( g_variables.m_mv_edge_bug_delta_strafe, bool ) );
-						if ( GET_VARIABLE( g_variables.m_mv_edge_bug_delta_strafe, bool ) )
-							menu_widgets::slider_float( "follow speed##ebdelta", &GET_VARIABLE( g_variables.m_mv_edge_bug_delta_speed, float ), 30.f, 1440.f, "%.0f deg/s" );
+						ImGui::Checkbox( "search while rising##ebrising", &GET_VARIABLE( g_variables.m_mv_edge_bug_search_rising, bool ) );
 
-						menu_widgets::checkbox( "mouse steer##ebsteer",  &GET_VARIABLE( g_variables.m_mv_edge_bug_mouse_steer, bool ) );
+						ImGui::Checkbox( "mouse steer##ebsteer", &GET_VARIABLE( g_variables.m_mv_edge_bug_mouse_steer, bool ) );
 						if ( GET_VARIABLE( g_variables.m_mv_edge_bug_mouse_steer, bool ) ) {
-							menu_widgets::slider_int( "paths##ebpaths", &GET_VARIABLE( g_variables.m_mv_edge_bug_paths, int ), 1, 8 );
-							menu_widgets::checkbox( "prevent changing stance##ebkeepst", &GET_VARIABLE( g_variables.m_mv_edge_bug_steer_keep_stance, bool ) );
+							ImGui::SliderInt( "paths##ebpaths", &GET_VARIABLE( g_variables.m_mv_edge_bug_paths, int ), 1, 8 );
+							ImGui::Checkbox( "prevent changing stance##ebkeepst", &GET_VARIABLE( g_variables.m_mv_edge_bug_steer_keep_stance, bool ) );
 						}
 
-						menu_widgets::checkbox( "lock mouse on find", &GET_VARIABLE( g_variables.m_mv_edge_bug_mouse_lock, bool ) );
+						ImGui::Checkbox( "lock mouse on find", &GET_VARIABLE( g_variables.m_mv_edge_bug_mouse_lock, bool ) );
 						if ( GET_VARIABLE( g_variables.m_mv_edge_bug_mouse_lock, bool ) ) {
-							menu_widgets::combo( "lock type##eblocktype", &GET_VARIABLE( g_variables.m_mv_edge_bug_mouse_lock_type, int ), "smooth\0full\0" );
-							menu_widgets::slider_float( "lock strength##eblockstr", &GET_VARIABLE( g_variables.m_mv_edge_bug_mouse_lock_strength, float ), 0.f, 100.f,
+							ImGui::Combo( "lock type##eblocktype", &GET_VARIABLE( g_variables.m_mv_edge_bug_mouse_lock_type, int ), "smooth\0full\0" );
+							ImGui::SliderFloat( "lock strength##eblockstr", &GET_VARIABLE( g_variables.m_mv_edge_bug_mouse_lock_strength, float ), 0.f, 100.f,
 							                    "%.0f%%" );
 						}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-						menu_widgets::combo( "detection sound##ebsound", &GET_VARIABLE( g_variables.m_mv_edge_bug_sound, int ),
+						ImGui::Combo( "detection sound##ebsound", &GET_VARIABLE( g_variables.m_mv_edge_bug_sound, int ),
 						              "none\0arena switch\0button\0money\0beep\0custom\0" );
 						if ( GET_VARIABLE( g_variables.m_mv_edge_bug_sound, int ) == 5 )
 							sound_file_combo( "sound file##ebsndpath", GET_VARIABLE( g_variables.m_mv_edge_bug_sound_file, std::string ) );
 						if ( GET_VARIABLE( g_variables.m_mv_edge_bug_sound, int ) > 0 )
-							menu_widgets::slider_float( "sound volume##ebsndvol", &GET_VARIABLE( g_variables.m_mv_edge_bug_sound_volume, float ), 0.f, 2.f, "%.2f" );
+							ImGui::SliderFloat( "sound volume##ebsndvol", &GET_VARIABLE( g_variables.m_mv_edge_bug_sound_volume, float ), 0.f, 2.f, "%.2f" );
 
-<<<<<<< HEAD
-						menu_widgets::combo( "detection mode##ebdetectmode", &GET_VARIABLE( g_variables.m_mv_edge_bug_detection_mode, int ), "normal\0enhanced\0ebanat\0hybrid\0" );
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
-						menu_widgets::combo( "detection mode##ebdetectmode", &GET_VARIABLE( g_variables.m_mv_edge_bug_detection_mode, int ), "normal\0enhanced\0ebanat\0" );
-						menu_widgets::checkbox( "allow dirty detections##mvebdirty", &GET_VARIABLE( g_variables.m_mv_edge_bug_dirty_detections, bool ) );
+						ImGui::Combo( "detection mode##ebdetectmode", &GET_VARIABLE( g_variables.m_mv_edge_bug_detection_mode, int ), "normal\0enhanced\0ebanat\0" );
+						ImGui::Checkbox( "allow dirty detections##mvebdirty", &GET_VARIABLE( g_variables.m_mv_edge_bug_dirty_detections, bool ) );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
 
-			menu_widgets::checkbox( "edgebug visualize", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize, bool ) );
+			ImGui::Checkbox( "edgebug visualize", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_edge_bug_visualize, bool ) ) {
 				ImGui::OptionPopup(
 					"edgebug visualize settings",
 					[ & ]( ) {
-						menu_widgets::color( "outline color##ebvizcolor", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_color, c_color ), color_picker_alpha_flags );
-						menu_widgets::slider_float( "visualize thickness##ebvizthick", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_thickness, float ), 0.5f, 10.f,
+						ImGui::ColorEdit4( "outline color##ebvizcolor", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_color, c_color ), color_picker_alpha_flags );
+						ImGui::SliderFloat( "visualize thickness##ebvizthick", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_thickness, float ), 0.5f, 10.f,
 						                    "%.1f" );
-						menu_widgets::combo( "pad shape##ebvizshape", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_shape, int ), "square\0circle\0" );
-						menu_widgets::combo( "pad fill##ebvizfill", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_fill, int ), "outline\0filled\0filled + outline\0" );
+						ImGui::Combo( "pad shape##ebvizshape", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_shape, int ), "square\0circle\0" );
+						ImGui::Combo( "pad fill##ebvizfill", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_fill, int ), "outline\0filled\0filled + outline\0" );
 						if ( GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_fill, int ) != 0 ) {
-							menu_widgets::color( "pad color##ebvizpadcolor", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_pad_color, c_color ),
+							ImGui::ColorEdit4( "pad color##ebvizpadcolor", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_pad_color, c_color ),
 							                   color_picker_alpha_flags );
-							menu_widgets::slider_float( "fill opacity##ebvizfilla", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_fill_alpha, float ), 0.05f, 1.f,
+							ImGui::SliderFloat( "fill opacity##ebvizfilla", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_fill_alpha, float ), 0.05f, 1.f,
 							                    "%.2f" );
 						}
-						menu_widgets::slider_float( "pad size##ebvizsize", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_size, float ), 4.f, 64.f, "%.0f" );
-						menu_widgets::checkbox( "project onto geometry", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_projected, bool ) );
+						ImGui::SliderFloat( "pad size##ebvizsize", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_size, float ), 4.f, 64.f, "%.0f" );
+						ImGui::Checkbox( "project onto geometry", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_projected, bool ) );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
 
-			menu_widgets::checkbox( "edge bug flash", &GET_VARIABLE( g_variables.m_mv_edge_bug_flash, bool ) );
+			ImGui::Checkbox( "edge bug flash", &GET_VARIABLE( g_variables.m_mv_edge_bug_flash, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_edge_bug_flash, bool ) ) {
 				ImGui::OptionPopup(
 					"edge bug flash settings",
 					[ & ]( ) {
-						menu_widgets::color( "flash color##mvebflash", &GET_VARIABLE( g_variables.m_mv_edge_bug_flash_color, c_color ),
+						ImGui::ColorEdit4( "flash color##mvebflash", &GET_VARIABLE( g_variables.m_mv_edge_bug_flash_color, c_color ),
 						                   color_picker_alpha_flags );
-						menu_widgets::slider_int( "flash duration##mvebflashdur", &GET_VARIABLE( g_variables.m_mv_edge_bug_flash_duration, int ), 50, 1500,
+						ImGui::SliderInt( "flash duration##mvebflashdur", &GET_VARIABLE( g_variables.m_mv_edge_bug_flash_duration, int ), 50, 1500,
 						                  "%d ms", ImGuiSliderFlags_AlwaysClamp );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
 
 			/* edge skip: walk off / bug on a lip, strafe back + air duck onto it. own key, never while holding duck */
-			menu_widgets::checkbox( "edge skip", &GET_VARIABLE( g_variables.m_mv_edge_skip, bool ) );
+			ImGui::Checkbox( "edge skip", &GET_VARIABLE( g_variables.m_mv_edge_skip, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_edge_skip, bool ) ) {
 				ImGui::OptionPopup(
 					"edge skip settings",
 					[ & ]( ) {
 						ImGui::Label( "edge skip keybind" );
-						menu_widgets::keybind( "edge skip key", &GET_VARIABLE( g_variables.m_mv_edge_skip_key, key_bind_t ) );
-						menu_widgets::checkbox( "use edgebug settings##esuseeb", &GET_VARIABLE( g_variables.m_mv_edge_skip_use_eb, bool ) );
+						ImGui::Keybind( "edge skip key", &GET_VARIABLE( g_variables.m_mv_edge_skip_key, key_bind_t ) );
+						ImGui::Checkbox( "use edgebug settings##esuseeb", &GET_VARIABLE( g_variables.m_mv_edge_skip_use_eb, bool ) );
 						if ( GET_VARIABLE( g_variables.m_mv_edge_skip_use_eb, bool ) )
 							return;
-						menu_widgets::slider_float( "predict time##esptime", &GET_VARIABLE( g_variables.m_mv_edge_skip_predict_time, float ), 0.02f, 2.f, "%.2f s" );
-						menu_widgets::slider_float( "max path bend##esbend", &GET_VARIABLE( g_variables.m_mv_edge_skip_max_angle, float ), 0.f, 180.f, "%.0f deg" );
-						menu_widgets::slider_int( "search amount##essearch", &GET_VARIABLE( g_variables.m_mv_edge_skip_search_amount, int ), 1, 4 );
+						ImGui::SliderFloat( "predict time##esptime", &GET_VARIABLE( g_variables.m_mv_edge_skip_predict_time, float ), 0.02f, 2.f, "%.2f s" );
+						ImGui::SliderFloat( "max path bend##esbend", &GET_VARIABLE( g_variables.m_mv_edge_skip_max_angle, float ), 0.f, 180.f, "%.0f deg" );
+						ImGui::SliderInt( "search amount##essearch", &GET_VARIABLE( g_variables.m_mv_edge_skip_search_amount, int ), 1, 4 );
 
-						menu_widgets::checkbox( "lock mouse on find##eslock", &GET_VARIABLE( g_variables.m_mv_edge_skip_mouse_lock, bool ) );
+						ImGui::Checkbox( "lock mouse on find##eslock", &GET_VARIABLE( g_variables.m_mv_edge_skip_mouse_lock, bool ) );
 						if ( GET_VARIABLE( g_variables.m_mv_edge_skip_mouse_lock, bool ) ) {
-							menu_widgets::combo( "lock type##eslocktype", &GET_VARIABLE( g_variables.m_mv_edge_skip_mouse_lock_type, int ), "smooth\0full\0" );
-							menu_widgets::slider_float( "lock strength##eslockstr", &GET_VARIABLE( g_variables.m_mv_edge_skip_mouse_lock_strength, float ), 0.f,
+							ImGui::Combo( "lock type##eslocktype", &GET_VARIABLE( g_variables.m_mv_edge_skip_mouse_lock_type, int ), "smooth\0full\0" );
+							ImGui::SliderFloat( "lock strength##eslockstr", &GET_VARIABLE( g_variables.m_mv_edge_skip_mouse_lock_strength, float ), 0.f,
 							                    100.f, "%.0f%%" );
 						}
 
-						menu_widgets::combo( "detection sound##essound", &GET_VARIABLE( g_variables.m_mv_edge_skip_sound, int ),
+						ImGui::Combo( "detection sound##essound", &GET_VARIABLE( g_variables.m_mv_edge_skip_sound, int ),
 						              "none\0arena switch\0button\0money\0beep\0custom\0" );
 						if ( GET_VARIABLE( g_variables.m_mv_edge_skip_sound, int ) == 5 )
 							sound_file_combo( "sound file##essndpath", GET_VARIABLE( g_variables.m_mv_edge_skip_sound_file, std::string ) );
 						if ( GET_VARIABLE( g_variables.m_mv_edge_skip_sound, int ) > 0 )
-							menu_widgets::slider_float( "sound volume##essndvol", &GET_VARIABLE( g_variables.m_mv_edge_skip_sound_volume, float ), 0.f, 2.f, "%.2f" );
+							ImGui::SliderFloat( "sound volume##essndvol", &GET_VARIABLE( g_variables.m_mv_edge_skip_sound_volume, float ), 0.f, 2.f, "%.2f" );
 
-						menu_widgets::checkbox( "visualize##esviz", &GET_VARIABLE( g_variables.m_mv_edge_skip_visualize, bool ) );
+						ImGui::Checkbox( "visualize##esviz", &GET_VARIABLE( g_variables.m_mv_edge_skip_visualize, bool ) );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-			menu_widgets::checkbox( "pixel surf", &GET_VARIABLE( g_variables.m_mv_pixel_surf, bool ) );
+			ImGui::Checkbox( "pixel surf", &GET_VARIABLE( g_variables.m_mv_pixel_surf, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_pixel_surf, bool ) ) {
 				ImGui::OptionPopup(
 					"pixel surf settings",
 					[ & ]( ) {
 						ImGui::Label( "pixel surf keybind" );
-						menu_widgets::keybind( "pixel surf key", &GET_VARIABLE( g_variables.m_mv_pixel_surf_key, key_bind_t ) );
-<<<<<<< HEAD
-							leg_surf_knobs( "mvpsleg", GET_VARIABLE( g_variables.m_mv_leg_surf_assist_fov, float ), GET_VARIABLE( g_variables.m_mv_leg_surf_assist_ticks, int ) );
-=======
-						menu_widgets::checkbox( "advanced search##psadvanced", &GET_VARIABLE( g_variables.m_mv_pixel_surf_advanced, bool ) );
-						if ( ImGui::IsItemHovered( ) )
-							ImGui::SetTooltip( "Pixel Surf rides the tiny ledge contact where the player hull catches between a wall and its top edge. Advanced search tests more nearby ledges and candidate air-acceleration directions with the game's movement on a trial player, then reapplies the chosen move. It can use more CPU while the Pixel Surf key is held." );
+						ImGui::Keybind( "pixel surf key", &GET_VARIABLE( g_variables.m_mv_pixel_surf_key, key_bind_t ) );
 						leg_surf_knobs( "mvpsleg", GET_VARIABLE( g_variables.m_mv_leg_surf_assist_fov, float ), GET_VARIABLE( g_variables.m_mv_leg_surf_assist_ticks, int ) );
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
-						menu_widgets::combo( "detection sound##pssound", &GET_VARIABLE( g_variables.m_mv_pixel_surf_sound, int ),
+						ImGui::Combo( "detection sound##pssound", &GET_VARIABLE( g_variables.m_mv_pixel_surf_sound, int ),
 						              "none\0arena switch\0button\0money\0beep\0custom\0" );
 						if ( GET_VARIABLE( g_variables.m_mv_pixel_surf_sound, int ) == 5 )
 							sound_file_combo( "sound file##pssndpath", GET_VARIABLE( g_variables.m_mv_pixel_surf_sound_file, std::string ) );
 						if ( GET_VARIABLE( g_variables.m_mv_pixel_surf_sound, int ) > 0 )
-							menu_widgets::slider_float( "sound volume##pssndvol", &GET_VARIABLE( g_variables.m_mv_pixel_surf_sound_volume, float ), 0.f, 2.f, "%.2f" );
-<<<<<<< HEAD
-						leg_surf_knobs( "ps_tb", GET_VARIABLE( g_variables.m_mv_texture_bug_assist_fov, float ), GET_VARIABLE( g_variables.m_mv_texture_bug_assist_ticks, int ) );
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
-						menu_widgets::checkbox( "texturebug assist##ps_tb", &GET_VARIABLE( g_variables.m_mv_texture_bug, bool ) );
-						if ( GET_VARIABLE( g_variables.m_mv_texture_bug, bool ) ) {
-							leg_surf_knobs( "ps_tb", GET_VARIABLE( g_variables.m_mv_texture_bug_assist_fov, float ), GET_VARIABLE( g_variables.m_mv_texture_bug_assist_ticks, int ) );
-						menu_widgets::combo( "texturebug sound##ps_tbsound", &GET_VARIABLE( g_variables.m_mv_texture_bug_sound, int ),
-							              "none\0arena switch\0button\0money\0beep\0custom\0" );
-							if ( GET_VARIABLE( g_variables.m_mv_texture_bug_sound, int ) == 5 )
-								sound_file_combo( "sound file##ps_tbsndpath", GET_VARIABLE( g_variables.m_mv_texture_bug_sound_file, std::string ) );
-							if ( GET_VARIABLE( g_variables.m_mv_texture_bug_sound, int ) > 0 )
-								menu_widgets::slider_float( "texturebug volume##ps_tbsndvol", &GET_VARIABLE( g_variables.m_mv_texture_bug_sound_volume, float ), 0.f, 2.f, "%.2f" );
-						}
+							ImGui::SliderFloat( "sound volume##pssndvol", &GET_VARIABLE( g_variables.m_mv_pixel_surf_sound_volume, float ), 0.f, 2.f, "%.2f" );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-
-			menu_widgets::checkbox( "head surf", &GET_VARIABLE( g_variables.m_mv_head_surf, bool ) );
+			ImGui::Checkbox( "head surf", &GET_VARIABLE( g_variables.m_mv_head_surf, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_head_surf, bool ) ) {
 				ImGui::OptionPopup(
 					"head surf settings",
 					[ & ]( ) {
 						ImGui::Label( "head surf keybind" );
-						menu_widgets::keybind( "head surf key", &GET_VARIABLE( g_variables.m_mv_head_surf_key, key_bind_t ) );
-<<<<<<< HEAD
-						menu_widgets::checkbox( "reverse##mvhsreverse", &GET_VARIABLE( g_variables.m_mv_head_surf_reverse, bool ) );
-						menu_widgets::checkbox( "show surfs##mvhssurfs", &GET_VARIABLE( g_variables.m_mv_head_surf_show_surfs, bool ) );
-=======
-						menu_widgets::checkbox( "reverse & brake##mvhsbrake", &GET_VARIABLE( g_variables.m_mv_head_surf_reverse_brake, bool ) );
-						menu_widgets::checkbox( "use duck pose##mvhsduck", &GET_VARIABLE( g_variables.m_mv_head_surf_duck_pose, bool ) );
-						menu_widgets::checkbox( "advanced head surf##mvhsadv", &GET_VARIABLE( g_variables.m_mv_head_surf_advanced, bool ) );
+						ImGui::Keybind( "head surf key", &GET_VARIABLE( g_variables.m_mv_head_surf_key, key_bind_t ) );
+						ImGui::Checkbox( "reverse & brake##mvhsbrake", &GET_VARIABLE( g_variables.m_mv_head_surf_reverse_brake, bool ) );
+						ImGui::Checkbox( "use duck pose##mvhsduck", &GET_VARIABLE( g_variables.m_mv_head_surf_duck_pose, bool ) );
+						ImGui::Checkbox( "advanced##mvhsadv", &GET_VARIABLE( g_variables.m_mv_head_surf_advanced, bool ) );
 						if ( GET_VARIABLE( g_variables.m_mv_head_surf_advanced, bool ) )
-							menu_widgets::slider_float( "cpu allowance##mvhsadvms", &GET_VARIABLE( g_variables.m_mv_head_surf_advanced_ms, float ), 1.f, 50.f, "%.1f ms" );
-						menu_widgets::checkbox( "visualise##mvhsviz", &GET_VARIABLE( g_variables.m_mv_head_surf_visualise, bool ) );
-						menu_widgets::checkbox( "lines##mvhslines", &GET_VARIABLE( g_variables.m_mv_head_surf_lines, bool ) );
-						menu_widgets::checkbox( "simple visuals##mvhssimple", &GET_VARIABLE( g_variables.m_mv_head_surf_simple, bool ) );
+							ImGui::SliderFloat( "cpu allowance##mvhsadvms", &GET_VARIABLE( g_variables.m_mv_head_surf_advanced_ms, float ), 1.f, 50.f, "%.1f ms" );
+						ImGui::Checkbox( "visualise##mvhsviz", &GET_VARIABLE( g_variables.m_mv_head_surf_visualise, bool ) );
+						ImGui::Checkbox( "lines##mvhslines", &GET_VARIABLE( g_variables.m_mv_head_surf_lines, bool ) );
+						ImGui::Checkbox( "simple visuals##mvhssimple", &GET_VARIABLE( g_variables.m_mv_head_surf_simple, bool ) );
 						if ( GET_VARIABLE( g_variables.m_mv_head_surf_lines, bool ) )
-							menu_widgets::slider_int( "render distance##mvhsdist", &GET_VARIABLE( g_variables.m_mv_head_surf_distance, int ), 100, 2000, "%d u",
+							ImGui::SliderInt( "render distance##mvhsdist", &GET_VARIABLE( g_variables.m_mv_head_surf_distance, int ), 100, 2000, "%d u",
 							                  ImGuiSliderFlags_AlwaysClamp );
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
-						menu_widgets::combo( "detection sound##hssound", &GET_VARIABLE( g_variables.m_mv_head_surf_sound, int ),
+						ImGui::Combo( "detection sound##hssound", &GET_VARIABLE( g_variables.m_mv_head_surf_sound, int ),
 						              "none\0arena switch\0button\0money\0beep\0custom\0" );
 						if ( GET_VARIABLE( g_variables.m_mv_head_surf_sound, int ) == 5 )
 							sound_file_combo( "sound file##hssndpath", GET_VARIABLE( g_variables.m_mv_head_surf_sound_file, std::string ) );
 						if ( GET_VARIABLE( g_variables.m_mv_head_surf_sound, int ) > 0 )
-							menu_widgets::slider_float( "sound volume##hssndvol", &GET_VARIABLE( g_variables.m_mv_head_surf_sound_volume, float ), 0.f, 2.f, "%.2f" );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
+							ImGui::SliderFloat( "sound volume##hssndvol", &GET_VARIABLE( g_variables.m_mv_head_surf_sound_volume, float ), 0.f, 2.f, "%.2f" );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-			menu_widgets::checkbox( "rise bug", &GET_VARIABLE( g_variables.m_mv_rise_bug, bool ) );
+			ImGui::Checkbox( "rise bug", &GET_VARIABLE( g_variables.m_mv_rise_bug, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_rise_bug, bool ) ) {
 				ImGui::OptionPopup(
 					"rise bug settings",
 					[ & ]( ) {
 						ImGui::Label( "rise bug keybind" );
-						menu_widgets::keybind( "rise bug key", &GET_VARIABLE( g_variables.m_mv_rise_bug_key, key_bind_t ) );
-<<<<<<< HEAD
-						menu_widgets::checkbox( "show surfs##mvrbshow", &GET_VARIABLE( g_variables.m_mv_rise_bug_show_surfs, bool ) );
-					}, ImVec2( 220.f, -1.f )
-			)
-
-			menu_widgets::checkbox( "leg bounce", &GET_VARIABLE( g_variables.m_mv_leg_bounce, bool ) );
-			if ( GET_VARIABLE( g_variables.m_mv_leg_bounce, bool ) ) {
-				ImGui::OptionPopup(
-					"leg bounce settings",
-					[ & ]( ) {
-						ImGui::Label( "leg bounce keybind" );
-						menu_widgets::keybind( "leg bounce key", &GET_VARIABLE( g_variables.m_mv_leg_bounce_key, key_bind_t ) );
-=======
-						menu_widgets::checkbox( "visualise##mvrbviz", &GET_VARIABLE( g_variables.m_mv_rise_bug_visualise, bool ) );
-						menu_widgets::checkbox( "simple visuals##mvrbsimple", &GET_VARIABLE( g_variables.m_mv_rise_bug_simple, bool ) );
+						ImGui::Keybind( "rise bug key", &GET_VARIABLE( g_variables.m_mv_rise_bug_key, key_bind_t ) );
+						ImGui::Checkbox( "visualise##mvrbviz", &GET_VARIABLE( g_variables.m_mv_rise_bug_visualise, bool ) );
+						ImGui::Checkbox( "simple visuals##mvrbsimple", &GET_VARIABLE( g_variables.m_mv_rise_bug_simple, bool ) );
 						auto& min_length = GET_VARIABLE( g_variables.m_mv_rise_bug_min_length, int );
-						menu_widgets::slider_int( "minimum length##mvrbmin", &min_length, 0, 500, min_length <= 0 ? "any" : "%d u", ImGuiSliderFlags_AlwaysClamp );
+						ImGui::SliderInt( "minimum length##mvrbmin", &min_length, 0, 500, min_length <= 0 ? "any" : "%d u", ImGuiSliderFlags_AlwaysClamp );
 						if ( GET_VARIABLE( g_variables.m_mv_rise_bug_visualise, bool ) )
-							menu_widgets::slider_int( "render distance##mvrbdist", &GET_VARIABLE( g_variables.m_mv_rise_bug_distance, int ), 100, 2000, "%d u",
+							ImGui::SliderInt( "render distance##mvrbdist", &GET_VARIABLE( g_variables.m_mv_rise_bug_distance, int ), 100, 2000, "%d u",
 							                  ImGuiSliderFlags_AlwaysClamp );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
 
-			menu_widgets::checkbox( "bounce", &GET_VARIABLE( g_variables.m_mv_bounce, bool ) );
+			ImGui::Checkbox( "bounce", &GET_VARIABLE( g_variables.m_mv_bounce, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_bounce, bool ) ) {
 				ImGui::OptionPopup(
 					"bounce settings",
 					[ & ]( ) {
 						ImGui::Label( "bounce keybind" );
-						menu_widgets::keybind( "bounce key", &GET_VARIABLE( g_variables.m_mv_bounce_key, key_bind_t ) );
-						menu_widgets::checkbox( "leg bounce##mvbnleg", &GET_VARIABLE( g_variables.m_mv_bounce_leg, bool ) );
-						menu_widgets::checkbox( "head bounce##mvbnhead", &GET_VARIABLE( g_variables.m_mv_bounce_head, bool ) );
-						menu_widgets::checkbox( "use duck pose##mvbnduck", &GET_VARIABLE( g_variables.m_mv_bounce_duck_pose, bool ) );
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
+						ImGui::Keybind( "bounce key", &GET_VARIABLE( g_variables.m_mv_bounce_key, key_bind_t ) );
+						ImGui::Checkbox( "leg bounce##mvbnleg", &GET_VARIABLE( g_variables.m_mv_bounce_leg, bool ) );
+						ImGui::Checkbox( "head bounce##mvbnhead", &GET_VARIABLE( g_variables.m_mv_bounce_head, bool ) );
+						ImGui::Checkbox( "use duck pose##mvbnduck", &GET_VARIABLE( g_variables.m_mv_bounce_duck_pose, bool ) );
 						auto& fov = GET_VARIABLE( g_variables.m_mv_bounce_assist_fov, float );
-						menu_widgets::slider_float( "assist max fov##mvbnfov", &fov, 0.f, 90.f, fov <= 0.f ? "off" : "%.0f deg", ImGuiSliderFlags_AlwaysClamp );
+						ImGui::SliderFloat( "assist max fov##mvbnfov", &fov, 0.f, 90.f, fov <= 0.f ? "off" : "%.0f deg", ImGuiSliderFlags_AlwaysClamp );
 						auto& ticks = GET_VARIABLE( g_variables.m_mv_bounce_assist_ticks, int );
-						menu_widgets::slider_int( "assist max ticks##mvbnticks", &ticks, 0, 64, ticks <= 0 ? "off" : "%d", ImGuiSliderFlags_AlwaysClamp );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-
-			menu_widgets::checkbox( "head bounce", &GET_VARIABLE( g_variables.m_mv_head_bounce, bool ) );
-			if ( GET_VARIABLE( g_variables.m_mv_head_bounce, bool ) ) {
-				ImGui::OptionPopup(
-					"head bounce settings",
-					[ & ]( ) {
-						ImGui::Label( "head bounce keybind" );
-						menu_widgets::keybind( "head bounce key", &GET_VARIABLE( g_variables.m_mv_head_bounce_key, key_bind_t ) );
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
+						ImGui::SliderInt( "assist max ticks##mvbnticks", &ticks, 0, 64, ticks <= 0 ? "off" : "%d", ImGuiSliderFlags_AlwaysClamp );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
+			ImGui::Checkbox( "auto bounce", &GET_VARIABLE( g_variables.m_mv_auto_bounce, bool ) );
+			if ( GET_VARIABLE( g_variables.m_mv_auto_bounce, bool ) ) {
+				ImGui::OptionPopup(
+					"auto bounce settings",
+					[ & ]( ) {
+						ImGui::Label( "auto bounce keybind" );
+						ImGui::Keybind( "auto bounce key", &GET_VARIABLE( g_variables.m_mv_auto_bounce_key, key_bind_t ) );
+
+						auto& ab_mode = GET_VARIABLE( g_variables.m_mv_auto_bounce_mode, int );
+						if ( ab_mode < 0 || ab_mode > 2 )
+							ab_mode = 0;
+						ImGui::Combo( "mode##abmode", &ab_mode, "drop in\0keep speed\0stop\0" );
+						ImGui::SliderFloat( "min speed gain", &GET_VARIABLE( g_variables.m_mv_auto_bounce_min_gain, float ), 0.f, 500.f, "%.0f" );
+						ImGui::SliderFloat( "max sim reach##abreach", &GET_VARIABLE( g_variables.m_mv_auto_bounce_reach, float ), 16.f, 512.f, "%.0f u" );
+						ImGui::Checkbox( "auto jump", &GET_VARIABLE( g_variables.m_mv_auto_bounce_jump, bool ) );
+						ImGui::Checkbox( "crouch jump##abcrouch", &GET_VARIABLE( g_variables.m_mv_auto_bounce_crouch, bool ) );
+						ImGui::Checkbox( "auto align##abalign", &GET_VARIABLE( g_variables.m_mv_auto_bounce_align, bool ) );
+						ImGui::Checkbox( "visualize##abviz", &GET_VARIABLE( g_variables.m_mv_auto_bounce_visualize, bool ) );
+						ImGui::ColorEdit4( "visualize color##abvizcolor", &GET_VARIABLE( g_variables.m_mv_auto_bounce_visualize_color, c_color ),
+						                   color_picker_alpha_flags );
+					},
+					ImVec2( 220.f, -1.f ) );
+			}
+
+			ImGui::Checkbox( "texture bug", &GET_VARIABLE( g_variables.m_mv_texture_bug, bool ) );
+			if ( GET_VARIABLE( g_variables.m_mv_texture_bug, bool ) ) {
+				ImGui::OptionPopup(
+					"texture bug settings",
+					[ & ]( ) {
+						ImGui::Label( "texture bug keybind" );
+						ImGui::Keybind( "texture bug key", &GET_VARIABLE( g_variables.m_mv_texture_bug_key, key_bind_t ) );
+						leg_surf_knobs( "mvtbleg", GET_VARIABLE( g_variables.m_mv_texture_bug_assist_fov, float ), GET_VARIABLE( g_variables.m_mv_texture_bug_assist_ticks, int ) );
+						ImGui::Combo( "detection sound##tbsound", &GET_VARIABLE( g_variables.m_mv_texture_bug_sound, int ),
+						              "none\0arena switch\0button\0money\0beep\0custom\0" );
+						if ( GET_VARIABLE( g_variables.m_mv_texture_bug_sound, int ) == 5 )
+							sound_file_combo( "sound file##tbsndpath", GET_VARIABLE( g_variables.m_mv_texture_bug_sound_file, std::string ) );
+						if ( GET_VARIABLE( g_variables.m_mv_texture_bug_sound, int ) > 0 )
+							ImGui::SliderFloat( "sound volume##tbsndvol", &GET_VARIABLE( g_variables.m_mv_texture_bug_sound_volume, float ), 0.f, 2.f, "%.2f" );
+					},
+					ImVec2( 220.f, -1.f ) );
+			}
+
+			ImGui::Checkbox( "airstuck", &GET_VARIABLE( g_variables.m_mv_air_stuck, bool ) );
+			if ( GET_VARIABLE( g_variables.m_mv_air_stuck, bool ) ) {
+				ImGui::OptionPopup(
+					"airstuck settings",
+					[ & ]( ) {
+						ImGui::Label( "airstuck keybind" );
+						ImGui::Keybind( "airstuck key", &GET_VARIABLE( g_variables.m_mv_air_stuck_key, key_bind_t ) );
+						ImGui::Checkbox( "silent##mvassilent", &GET_VARIABLE( g_variables.m_mv_air_stuck_silent, bool ) );
+						ImGui::SliderFloat( "search allowance##mvasms", &GET_VARIABLE( g_variables.m_mv_air_stuck_search_ms, float ), 0.5f, 50.f, "%.1f ms" );
+					},
+					ImVec2( 220.f, -1.f ) );
+			}
 		}
 		menu_group_end( );
 
 		menu_columns_next( );
 
 		if ( menu_group_begin( "other" ) ) {
-			menu_widgets::checkbox( "high ping buffer", &GET_VARIABLE( g_variables.m_mv_net_buffer, bool ) );
+			ImGui::Checkbox( "null strafes", &GET_VARIABLE( g_variables.m_mv_null_strafes, bool ) );
 
+			ImGui::Checkbox( "snap tap", &GET_VARIABLE( g_variables.m_mv_snap_tap, bool ) );
 
-			menu_widgets::checkbox( "snap tap", &GET_VARIABLE( g_variables.m_mv_snap_tap, bool ) );
-
-			menu_widgets::checkbox( "blockbot", &GET_VARIABLE( g_variables.m_mv_blockbot, bool ) );
+			ImGui::Checkbox( "blockbot", &GET_VARIABLE( g_variables.m_mv_blockbot, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_blockbot, bool ) ) {
 				ImGui::OptionPopup(
 					"blockbot settings",
 					[ & ]( ) {
 						ImGui::Label( "blockbot keybind" );
-						menu_widgets::keybind( "blockbot key", &GET_VARIABLE( g_variables.m_mv_blockbot_key, key_bind_t ) );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
+						ImGui::Keybind( "blockbot key", &GET_VARIABLE( g_variables.m_mv_blockbot_key, key_bind_t ) );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-			menu_widgets::checkbox( "quick stop", &GET_VARIABLE( g_variables.m_mv_quick_stop, bool ) );
+			ImGui::Checkbox( "quick stop", &GET_VARIABLE( g_variables.m_mv_quick_stop, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_quick_stop, bool ) ) {
 				ImGui::OptionPopup(
 					"quick stop settings",
-<<<<<<< HEAD
-					[ & ]( ) { menu_widgets::checkbox( "on land##mvqsland", &GET_VARIABLE( g_variables.m_mv_quick_stop_on_land, bool ) ); 
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
-					[ & ]( ) { menu_widgets::checkbox( "on land##mvqsland", &GET_VARIABLE( g_variables.m_mv_quick_stop_on_land, bool ) ); },
+					[ & ]( ) { ImGui::Checkbox( "on land##mvqsland", &GET_VARIABLE( g_variables.m_mv_quick_stop_on_land, bool ) ); },
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-			menu_widgets::checkbox( "edge stop", &GET_VARIABLE( g_variables.m_mv_edge_stop, bool ) );
+			ImGui::Checkbox( "edge stop", &GET_VARIABLE( g_variables.m_mv_edge_stop, bool ) );
 			if ( GET_VARIABLE( g_variables.m_mv_edge_stop, bool ) ) {
 				ImGui::OptionPopup(
 					"edge stop settings",
 					[ & ]( ) {
 						ImGui::Label( "edge stop keybind" );
-						menu_widgets::keybind( "edge stop key", &GET_VARIABLE( g_variables.m_mv_edge_stop_key, key_bind_t ) );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
+						ImGui::Keybind( "edge stop key", &GET_VARIABLE( g_variables.m_mv_edge_stop_key, key_bind_t ) );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
+			ImGui::Checkbox( "slow walk", &GET_VARIABLE( g_variables.m_mv_slow_walk, bool ) );
+			if ( GET_VARIABLE( g_variables.m_mv_slow_walk, bool ) ) {
+				ImGui::OptionPopup(
+					"slow walk settings",
+					[ & ]( ) {
+						ImGui::Label( "slow walk keybind" );
+						ImGui::Keybind( "slow walk key", &GET_VARIABLE( g_variables.m_mv_slow_walk_key, key_bind_t ) );
+						ImGui::SliderFloat( "speed##mvslowwalk", &GET_VARIABLE( g_variables.m_mv_slow_walk_speed, float ), 1.f, 100.f, "%.0f",
+						                    ImGuiSliderFlags_AlwaysClamp );
+					},
+					ImVec2( 220.f, -1.f ) );
+			}
 
+			ImGui::Checkbox( "distance calculator", &GET_VARIABLE( g_variables.m_dist_calc, bool ) );
+			if ( GET_VARIABLE( g_variables.m_dist_calc, bool ) ) {
+				ImGui::OptionPopup(
+					"distance calculator settings",
+					[ & ]( ) {
+						ImGui::Label( "point key" );
+						ImGui::Keybind( "distance calculator key", &GET_VARIABLE( g_variables.m_dist_calc_key, key_bind_t ) );
+					},
+					ImVec2( 220.f, -1.f ) );
+			}
 
-			menu_widgets::checkbox( "jumpstats", &GET_VARIABLE( g_variables.m_jump_stats, bool ) );
+			ImGui::Checkbox( "practice window", &GET_VARIABLE( g_variables.m_practice_window, bool ) );
+			if ( GET_VARIABLE( g_variables.m_practice_window, bool ) ) {
+				ImGui::OptionPopup(
+					"practice window settings",
+					[ & ]( ) {
+						ImGui::Label( "practice checkpoint key" );
+						ImGui::Keybind( "practice cp key", &GET_VARIABLE( g_variables.m_practice_cp_key, key_bind_t ) );
+						ImGui::Label( "practice teleport key" );
+						ImGui::Keybind( "practice tp key", &GET_VARIABLE( g_variables.m_practice_tp_key, key_bind_t ) );
+						ImGui::Checkbox( "show window", &GET_VARIABLE( g_variables.m_practice_window_show, bool ) );
+						ImGui::Checkbox( "sourcemod commands", &GET_VARIABLE( g_variables.m_practice_sourcemod, bool ) );
+					},
+					ImVec2( 220.f, -1.f ) );
+			}
+
+			ImGui::Checkbox( "jumpstats", &GET_VARIABLE( g_variables.m_jump_stats, bool ) );
 			if ( GET_VARIABLE( g_variables.m_jump_stats, bool ) ) {
 				ImGui::OptionPopup(
 					"jumpstats settings",
 					[ & ]( ) {
-						menu_widgets::checkbox( "show fails##jumpstats", &GET_VARIABLE( g_variables.m_jump_stats_show_fails, bool ) );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
+						ImGui::Checkbox( "show fails##jumpstats", &GET_VARIABLE( g_variables.m_jump_stats_show_fails, bool ) );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
+			ImGui::Checkbox( "hide sourcemod", &GET_VARIABLE( g_variables.m_hide_sourcemod, bool ) );
 		}
 		menu_group_end( );
 
@@ -626,570 +594,530 @@ void n_menu::impl_t::tab_movement( )
 		menu_columns_begin( );
 
 		if ( menu_group_begin( "indicators" ) ) {
-			menu_widgets::checkbox( "velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator, bool ) );
+			ImGui::Checkbox( "velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator, bool ) );
 			if ( GET_VARIABLE( g_variables.m_velocity_indicator, bool ) ) {
 				ImGui::OptionPopup(
 					"velocity indicator settings",
 					[ & ]( ) {
-						menu_widgets::combo( "style##velocity indicator style", &GET_VARIABLE( g_variables.m_velocity_indicator_style, int ),
+						ImGui::Combo( "style##velocity indicator style", &GET_VARIABLE( g_variables.m_velocity_indicator_style, int ),
 						              k_indicator_style_names );
 
 						if ( const int st = GET_VARIABLE( g_variables.m_velocity_indicator_style, int ); st == indicator_style_smooth || st == indicator_style_kamibebra ) {
-							menu_widgets::combo( "comes from##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_smooth_origin, int ),
+							ImGui::Combo( "comes from##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_smooth_origin, int ),
 							              k_smooth_origin_names );
 							/* kamibebra auto = fades in place, no direction */
 							if ( const int o = GET_VARIABLE( g_variables.m_velocity_indicator_smooth_origin, int );
 							     o != smooth_origin_center && ( st == indicator_style_smooth || o != smooth_origin_auto ) ) {
-								menu_widgets::checkbox( "drive by##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_smooth_drive_by, bool ) );
+								ImGui::Checkbox( "drive by##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_smooth_drive_by, bool ) );
 								/* random = pre speed rolls its own angle in +-max each show */
-								menu_widgets::checkbox( "random angle##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_smooth_random_angle, bool ) );
+								ImGui::Checkbox( "random angle##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_smooth_random_angle, bool ) );
 								if ( GET_VARIABLE( g_variables.m_velocity_indicator_smooth_random_angle, bool ) )
-									menu_widgets::slider_float( "max angle##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_smooth_angle, float ), 0.f,
+									ImGui::SliderFloat( "max angle##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_smooth_angle, float ), 0.f,
 									                    90.f, "%.0f deg", ImGuiSliderFlags_AlwaysClamp );
 								else
-									menu_widgets::slider_float( "angle##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_smooth_angle, float ), -90.f,
+									ImGui::SliderFloat( "angle##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_smooth_angle, float ), -90.f,
 									                    90.f, "%.0f deg", ImGuiSliderFlags_AlwaysClamp );
 							}
 						}
 
 						if ( GET_VARIABLE( g_variables.m_velocity_indicator_style, int ) == indicator_style_kamidere )
-							menu_widgets::color( "kami shadow color##velocity indicator", &GET_VARIABLE( g_variables.m_indicator_kami_shadow_color, c_color ),
+							ImGui::ColorEdit4( "kami shadow color##velocity indicator", &GET_VARIABLE( g_variables.m_indicator_kami_shadow_color, c_color ),
 							                   color_picker_alpha_flags );
 
 						if ( GET_VARIABLE( g_variables.m_velocity_indicator_custom_color, bool ) ) {
-							menu_widgets::color( "velocity colors##velocity indicator color 1",
+							ImGui::ColorEdit4( "velocity colors##velocity indicator color 1",
 						                       &GET_VARIABLE( g_variables.m_velocity_indicator_color1, c_color ), color_picker_alpha_flags );
 
 							ImGui::SameLine( );
-							menu_widgets::color( "##velocity indicator color 2", &GET_VARIABLE( g_variables.m_velocity_indicator_color2, c_color ),
+							ImGui::ColorEdit4( "##velocity indicator color 2", &GET_VARIABLE( g_variables.m_velocity_indicator_color2, c_color ),
 						                       color_picker_alpha_flags, 1 );
 						} else {
-							menu_widgets::color( "velocity colors##velocity indicator color 3",
+							ImGui::ColorEdit4( "velocity colors##velocity indicator color 3",
 						                       &GET_VARIABLE( g_variables.m_velocity_indicator_color3, c_color ), color_picker_alpha_flags );
 
 							ImGui::SameLine( );
-							menu_widgets::color( "##velocity indicator color 4", &GET_VARIABLE( g_variables.m_velocity_indicator_color4, c_color ),
+							ImGui::ColorEdit4( "##velocity indicator color 4", &GET_VARIABLE( g_variables.m_velocity_indicator_color4, c_color ),
 						                       color_picker_alpha_flags, 1 );
 
 							ImGui::SameLine( );
-							menu_widgets::color( "##velocity indicator color 5", &GET_VARIABLE( g_variables.m_velocity_indicator_color5, c_color ),
+							ImGui::ColorEdit4( "##velocity indicator color 5", &GET_VARIABLE( g_variables.m_velocity_indicator_color5, c_color ),
 						                       color_picker_alpha_flags, 2 );
 						}
 
-						menu_widgets::checkbox( "show pre speed##velocity indicator",
+						ImGui::Checkbox( "show pre speed##velocity indicator",
 					                     &GET_VARIABLE( g_variables.m_velocity_indicator_show_pre_speed, bool ) );
 						if ( GET_VARIABLE( g_variables.m_velocity_indicator_show_pre_speed, bool ) ) {
-							menu_widgets::combo( "pre speed position##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_pre_layout, int ),
+							ImGui::Combo( "pre speed position##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_pre_layout, int ),
 							              k_pre_layout_names );
-							menu_widgets::slider_float( "pre speed scale##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_pre_scale, float ), 0.25f,
+							ImGui::SliderFloat( "pre speed scale##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_pre_scale, float ), 0.25f,
 							                    2.f, "%.2fx" );
 							if ( GET_VARIABLE( g_variables.m_velocity_indicator_pre_layout, int ) == pre_layout_right )
-								menu_widgets::combo( "pre speed align##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_pre_align, int ),
+								ImGui::Combo( "pre speed align##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_pre_align, int ),
 								              k_pre_align_names );
 						}
 
-						menu_widgets::checkbox( "fade alpha##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_fade_alpha, bool ) );
+						ImGui::Checkbox( "fade alpha##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_fade_alpha, bool ) );
 
-						menu_widgets::checkbox( "custom color##velocity indicator",
+						ImGui::Checkbox( "custom color##velocity indicator",
 					                     &GET_VARIABLE( g_variables.m_velocity_indicator_custom_color, bool ) );
 
-						menu_widgets::checkbox( "shadow##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_shadow, bool ) );
+						ImGui::Checkbox( "shadow##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_shadow, bool ) );
 						if ( GET_VARIABLE( g_variables.m_velocity_indicator_shadow, bool ) ) {
-							menu_widgets::slider_float( "shadow blur##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_shadow_blur, float ), 0.f,
+							ImGui::SliderFloat( "shadow blur##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_shadow_blur, float ), 0.f,
 							                    20.f, "%.1f" );
 							if ( GET_VARIABLE( g_variables.m_velocity_indicator_style, int ) != indicator_style_kamidere )
-								menu_widgets::color( "shadow color##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_shadow_color, c_color ),
+								ImGui::ColorEdit4( "shadow color##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_shadow_color, c_color ),
 								                   color_picker_alpha_flags );
-							menu_widgets::slider_int( "shadow x##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_shadow_x, int ), -10, 10, "%d px" );
-							menu_widgets::slider_int( "shadow y##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_shadow_y, int ), -10, 10, "%d px" );
+							ImGui::SliderInt( "shadow x##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_shadow_x, int ), -10, 10, "%d px" );
+							ImGui::SliderInt( "shadow y##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_shadow_y, int ), -10, 10, "%d px" );
 						}
 
-						menu_widgets::checkbox( "outline##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_outline, bool ) );
+						ImGui::Checkbox( "outline##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_outline, bool ) );
 						if ( GET_VARIABLE( g_variables.m_velocity_indicator_outline, bool ) ) {
-							menu_widgets::color( "outline color##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_outline_color, c_color ),
+							ImGui::ColorEdit4( "outline color##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_outline_color, c_color ),
 							                   color_picker_alpha_flags );
-							menu_widgets::slider_int( "outline thickness##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_outline_px, int ), 1, 5,
+							ImGui::SliderInt( "outline thickness##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_outline_px, int ), 1, 5,
 							                  "%d px" );
 						}
 
-						menu_widgets::slider_float( "scale##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_scale, float ), k_indicator_scale_min, 3.f, "%.2fx" );
+						ImGui::SliderFloat( "scale##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_scale, float ), k_indicator_scale_min, 3.f, "%.2fx" );
 
-						menu_widgets::slider_int( "position##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_padding, int ), 30,
+						ImGui::SliderInt( "position##velocity indicator", &GET_VARIABLE( g_variables.m_velocity_indicator_padding, int ), 30,
 					                      g_ctx.m_height );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-			menu_widgets::checkbox( "stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator, bool ) );
+			ImGui::Checkbox( "stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator, bool ) );
 			if ( GET_VARIABLE( g_variables.m_stamina_indicator, bool ) ) {
 				ImGui::OptionPopup(
 					"stamina indicator settings",
 					[ & ]( ) {
-						menu_widgets::combo( "style##stamina indicator style", &GET_VARIABLE( g_variables.m_stamina_indicator_style, int ),
+						ImGui::Combo( "style##stamina indicator style", &GET_VARIABLE( g_variables.m_stamina_indicator_style, int ),
 						              k_indicator_style_names );
 
 						if ( const int st = GET_VARIABLE( g_variables.m_stamina_indicator_style, int ); st == indicator_style_smooth || st == indicator_style_kamibebra ) {
-							menu_widgets::combo( "comes from##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_smooth_origin, int ),
+							ImGui::Combo( "comes from##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_smooth_origin, int ),
 							              k_smooth_origin_names );
 							if ( const int o = GET_VARIABLE( g_variables.m_stamina_indicator_smooth_origin, int );
 							     o != smooth_origin_center && ( st == indicator_style_smooth || o != smooth_origin_auto ) ) {
-								menu_widgets::checkbox( "drive by##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_smooth_drive_by, bool ) );
-								menu_widgets::slider_float( "angle##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_smooth_angle, float ), -90.f, 90.f,
+								ImGui::Checkbox( "drive by##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_smooth_drive_by, bool ) );
+								ImGui::SliderFloat( "angle##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_smooth_angle, float ), -90.f, 90.f,
 								                    "%.0f deg", ImGuiSliderFlags_AlwaysClamp );
 							}
 						}
 
 						if ( GET_VARIABLE( g_variables.m_stamina_indicator_style, int ) == indicator_style_kamidere )
-							menu_widgets::color( "kami shadow color##stamina indicator", &GET_VARIABLE( g_variables.m_indicator_kami_shadow_color, c_color ),
+							ImGui::ColorEdit4( "kami shadow color##stamina indicator", &GET_VARIABLE( g_variables.m_indicator_kami_shadow_color, c_color ),
 							                   color_picker_alpha_flags );
 
-						menu_widgets::color( "stamina colors##stamina indicator color 1",
+						ImGui::ColorEdit4( "stamina colors##stamina indicator color 1",
 					                       &GET_VARIABLE( g_variables.m_stamina_indicator_color1, c_color ), color_picker_alpha_flags );
 
 						ImGui::SameLine( );
-						menu_widgets::color( "##stamina indicator color 2", &GET_VARIABLE( g_variables.m_stamina_indicator_color2, c_color ),
+						ImGui::ColorEdit4( "##stamina indicator color 2", &GET_VARIABLE( g_variables.m_stamina_indicator_color2, c_color ),
 					                       color_picker_alpha_flags, 1 );
 
-						menu_widgets::checkbox( "show pre speed##stamina indicator",
+						ImGui::Checkbox( "show pre speed##stamina indicator",
 					                     &GET_VARIABLE( g_variables.m_stamina_indicator_show_pre_speed, bool ) );
 						if ( GET_VARIABLE( g_variables.m_stamina_indicator_show_pre_speed, bool ) ) {
-							menu_widgets::combo( "pre speed position##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_pre_layout, int ),
+							ImGui::Combo( "pre speed position##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_pre_layout, int ),
 							              k_pre_layout_names );
-							menu_widgets::slider_float( "pre speed scale##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_pre_scale, float ), 0.25f,
+							ImGui::SliderFloat( "pre speed scale##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_pre_scale, float ), 0.25f,
 							                    2.f, "%.2fx" );
 							if ( GET_VARIABLE( g_variables.m_stamina_indicator_pre_layout, int ) == pre_layout_right )
-								menu_widgets::combo( "pre speed align##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_pre_align, int ),
+								ImGui::Combo( "pre speed align##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_pre_align, int ),
 								              k_pre_align_names );
 						}
 
-						menu_widgets::checkbox( "fade alpha##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_fade_alpha, bool ) );
+						ImGui::Checkbox( "fade alpha##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_fade_alpha, bool ) );
 
-						menu_widgets::checkbox( "shadow##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_shadow, bool ) );
+						ImGui::Checkbox( "shadow##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_shadow, bool ) );
 						if ( GET_VARIABLE( g_variables.m_stamina_indicator_shadow, bool ) ) {
-							menu_widgets::slider_float( "shadow blur##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_shadow_blur, float ), 0.f,
+							ImGui::SliderFloat( "shadow blur##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_shadow_blur, float ), 0.f,
 							                    20.f, "%.1f" );
 							if ( GET_VARIABLE( g_variables.m_stamina_indicator_style, int ) != indicator_style_kamidere )
-								menu_widgets::color( "shadow color##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_shadow_color, c_color ),
+								ImGui::ColorEdit4( "shadow color##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_shadow_color, c_color ),
 								                   color_picker_alpha_flags );
-							menu_widgets::slider_int( "shadow x##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_shadow_x, int ), -10, 10, "%d px" );
-							menu_widgets::slider_int( "shadow y##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_shadow_y, int ), -10, 10, "%d px" );
+							ImGui::SliderInt( "shadow x##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_shadow_x, int ), -10, 10, "%d px" );
+							ImGui::SliderInt( "shadow y##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_shadow_y, int ), -10, 10, "%d px" );
 						}
 
-						menu_widgets::checkbox( "outline##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_outline, bool ) );
+						ImGui::Checkbox( "outline##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_outline, bool ) );
 						if ( GET_VARIABLE( g_variables.m_stamina_indicator_outline, bool ) ) {
-							menu_widgets::color( "outline color##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_outline_color, c_color ),
+							ImGui::ColorEdit4( "outline color##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_outline_color, c_color ),
 							                   color_picker_alpha_flags );
-							menu_widgets::slider_int( "outline thickness##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_outline_px, int ), 1, 5,
+							ImGui::SliderInt( "outline thickness##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_outline_px, int ), 1, 5,
 							                  "%d px" );
 						}
 
-						menu_widgets::slider_float( "scale##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_scale, float ), k_indicator_scale_min, 3.f, "%.2fx" );
+						ImGui::SliderFloat( "scale##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_scale, float ), k_indicator_scale_min, 3.f, "%.2fx" );
 
-						menu_widgets::slider_int( "position##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_padding, int ), 30,
+						ImGui::SliderInt( "position##stamina indicator", &GET_VARIABLE( g_variables.m_stamina_indicator_padding, int ), 30,
 					                      g_ctx.m_height );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-			menu_widgets::checkbox( "velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph, bool ) );
+			ImGui::Checkbox( "velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph, bool ) );
 			if ( GET_VARIABLE( g_variables.m_velocity_graph, bool ) ) {
 				ImGui::OptionPopup(
 					"velocity graph settings",
 					[ & ]( ) {
-						menu_widgets::color( "line color##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_color, c_color ), color_picker_alpha_flags );
-						menu_widgets::slider_float( "thickness##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_thickness, float ), 0.5f, 6.f, "%.1f" );
-						menu_widgets::slider_int( "smoothing##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_smooth, int ), 0, 32,
+						ImGui::ColorEdit4( "line color##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_color, c_color ), color_picker_alpha_flags );
+						ImGui::SliderFloat( "thickness##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_thickness, float ), 0.5f, 6.f, "%.1f" );
+						ImGui::SliderInt( "smoothing##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_smooth, int ), 0, 32,
 						                  GET_VARIABLE( g_variables.m_velocity_graph_smooth, int ) <= 0 ? "off" : "%d ticks" );
 
-						menu_widgets::checkbox( "gain colors##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_gain_colors, bool ) );
+						ImGui::Checkbox( "gain colors##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_gain_colors, bool ) );
 						if ( GET_VARIABLE( g_variables.m_velocity_graph_gain_colors, bool ) ) {
-							menu_widgets::color( "gain / loss##velocity graph gain", &GET_VARIABLE( g_variables.m_velocity_graph_color_gain, c_color ),
+							ImGui::ColorEdit4( "gain / loss##velocity graph gain", &GET_VARIABLE( g_variables.m_velocity_graph_color_gain, c_color ),
 							                   color_picker_alpha_flags );
 							ImGui::SameLine( );
-							menu_widgets::color( "##velocity graph loss", &GET_VARIABLE( g_variables.m_velocity_graph_color_loss, c_color ), color_picker_alpha_flags,
+							ImGui::ColorEdit4( "##velocity graph loss", &GET_VARIABLE( g_variables.m_velocity_graph_color_loss, c_color ), color_picker_alpha_flags,
 							                   1 );
 						}
 
-						menu_widgets::checkbox( "fill##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_fill, bool ) );
+						ImGui::Checkbox( "fill##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_fill, bool ) );
 						if ( GET_VARIABLE( g_variables.m_velocity_graph_fill, bool ) ) {
-							menu_widgets::color( "fill color##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_fill_color, c_color ),
+							ImGui::ColorEdit4( "fill color##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_fill_color, c_color ),
 							                   color_picker_alpha_flags );
-							menu_widgets::checkbox( "height gradient##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_fill_height, bool ) );
+							ImGui::Checkbox( "height gradient##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_fill_height, bool ) );
 						}
 
-						menu_widgets::checkbox( "fade sides##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_fade_sides, bool ) );
+						ImGui::Checkbox( "fade sides##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_fade_sides, bool ) );
 						if ( GET_VARIABLE( g_variables.m_velocity_graph_fade_sides, bool ) )
-							menu_widgets::slider_float( "fade width##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_fade, float ), 0.01f, 0.5f, "%.2f" );
+							ImGui::SliderFloat( "fade width##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_fade, float ), 0.01f, 0.5f, "%.2f" );
 
-						menu_widgets::checkbox( "jump speeds##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_jump_speeds, bool ) );
+						ImGui::Checkbox( "jump speeds##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_jump_speeds, bool ) );
 						if ( GET_VARIABLE( g_variables.m_velocity_graph_jump_speeds, bool ) ) {
-							menu_widgets::color( "text color##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_text_color, c_color ),
+							ImGui::ColorEdit4( "text color##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_text_color, c_color ),
 							                   color_picker_alpha_flags );
-							menu_widgets::checkbox( "text shadow##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_text_shadow, bool ) );
-							menu_widgets::slider_float( "text scale##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_text_scale, float ), k_indicator_scale_min,
+							ImGui::Checkbox( "text shadow##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_text_shadow, bool ) );
+							ImGui::SliderFloat( "text scale##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_text_scale, float ), k_indicator_scale_min,
 							                    3.f, "%.2fx" );
 						}
 
-						menu_widgets::slider_int( "length##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_length, int ), 16, 1024 );
-						menu_widgets::slider_float( "max speed##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_max, float ), 0.f, 1000.f,
+						ImGui::SliderInt( "length##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_length, int ), 16, 1024 );
+						ImGui::SliderFloat( "max speed##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_max, float ), 0.f, 1000.f,
 						                    GET_VARIABLE( g_variables.m_velocity_graph_max, float ) <= 0.f ? "auto" : "%.0f" );
-						menu_widgets::slider_int( "width##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_width, int ), 50, g_ctx.m_width );
-						menu_widgets::slider_int( "height##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_height, int ), 10, 400 );
-						menu_widgets::slider_int( "offset x##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_offset_x, int ), -g_ctx.m_width / 2,
+						ImGui::SliderInt( "width##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_width, int ), 50, g_ctx.m_width );
+						ImGui::SliderInt( "height##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_height, int ), 10, 400 );
+						ImGui::SliderInt( "offset x##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_offset_x, int ), -g_ctx.m_width / 2,
 						                  g_ctx.m_width / 2 );
-						menu_widgets::slider_int( "position##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_position, int ), 0, g_ctx.m_height );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
+						ImGui::SliderInt( "position##velocity graph", &GET_VARIABLE( g_variables.m_velocity_graph_position, int ), 0, g_ctx.m_height );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-			menu_widgets::checkbox( "jump units indicator", &GET_VARIABLE( g_variables.m_units_indicator, bool ) );
+			ImGui::Checkbox( "jump units indicator", &GET_VARIABLE( g_variables.m_units_indicator, bool ) );
 			if ( GET_VARIABLE( g_variables.m_units_indicator, bool ) ) {
 				ImGui::OptionPopup(
 					"jump units settings",
 					[ & ]( ) {
-						menu_widgets::combo( "style##units indicator style", &GET_VARIABLE( g_variables.m_units_indicator_style, int ), k_indicator_style_names );
+						ImGui::Combo( "style##units indicator style", &GET_VARIABLE( g_variables.m_units_indicator_style, int ), k_indicator_style_names );
 
 						if ( const int st = GET_VARIABLE( g_variables.m_units_indicator_style, int ); st == indicator_style_smooth || st == indicator_style_kamibebra ) {
-							menu_widgets::combo( "comes from##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_smooth_origin, int ), k_smooth_origin_names );
+							ImGui::Combo( "comes from##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_smooth_origin, int ), k_smooth_origin_names );
 							if ( const int o = GET_VARIABLE( g_variables.m_units_indicator_smooth_origin, int );
 							     o != smooth_origin_center && ( st == indicator_style_smooth || o != smooth_origin_auto ) ) {
-								menu_widgets::checkbox( "drive by##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_smooth_drive_by, bool ) );
-								menu_widgets::checkbox( "random angle##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_smooth_random_angle, bool ) );
+								ImGui::Checkbox( "drive by##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_smooth_drive_by, bool ) );
+								ImGui::Checkbox( "random angle##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_smooth_random_angle, bool ) );
 								if ( GET_VARIABLE( g_variables.m_units_indicator_smooth_random_angle, bool ) )
-									menu_widgets::slider_float( "max angle##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_smooth_angle, float ), 0.f, 90.f,
+									ImGui::SliderFloat( "max angle##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_smooth_angle, float ), 0.f, 90.f,
 									                    "%.0f deg", ImGuiSliderFlags_AlwaysClamp );
 								else
-									menu_widgets::slider_float( "angle##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_smooth_angle, float ), -90.f, 90.f,
+									ImGui::SliderFloat( "angle##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_smooth_angle, float ), -90.f, 90.f,
 									                    "%.0f deg", ImGuiSliderFlags_AlwaysClamp );
 							}
 						}
 
 						if ( GET_VARIABLE( g_variables.m_units_indicator_style, int ) == indicator_style_kamidere )
-							menu_widgets::color( "kami shadow color##units indicator", &GET_VARIABLE( g_variables.m_indicator_kami_shadow_color, c_color ),
+							ImGui::ColorEdit4( "kami shadow color##units indicator", &GET_VARIABLE( g_variables.m_indicator_kami_shadow_color, c_color ),
 							                   color_picker_alpha_flags );
 
-						menu_widgets::checkbox( "include vertical##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_vertical, bool ) );
-						menu_widgets::color( "color##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_color, c_color ), color_picker_alpha_flags );
-						menu_widgets::checkbox( "shadow##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_shadow, bool ) );
+						ImGui::Checkbox( "include vertical##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_vertical, bool ) );
+						ImGui::ColorEdit4( "color##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_color, c_color ), color_picker_alpha_flags );
+						ImGui::Checkbox( "shadow##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_shadow, bool ) );
 						if ( GET_VARIABLE( g_variables.m_units_indicator_shadow, bool ) ) {
-							menu_widgets::slider_float( "shadow blur##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_shadow_blur, float ), 0.f, 20.f, "%.1f" );
+							ImGui::SliderFloat( "shadow blur##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_shadow_blur, float ), 0.f, 20.f, "%.1f" );
 							if ( GET_VARIABLE( g_variables.m_units_indicator_style, int ) != indicator_style_kamidere )
-								menu_widgets::color( "shadow color##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_shadow_color, c_color ),
+								ImGui::ColorEdit4( "shadow color##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_shadow_color, c_color ),
 								                   color_picker_alpha_flags );
-							menu_widgets::slider_int( "shadow x##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_shadow_x, int ), -10, 10, "%d px" );
-							menu_widgets::slider_int( "shadow y##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_shadow_y, int ), -10, 10, "%d px" );
+							ImGui::SliderInt( "shadow x##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_shadow_x, int ), -10, 10, "%d px" );
+							ImGui::SliderInt( "shadow y##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_shadow_y, int ), -10, 10, "%d px" );
 						}
 
-						menu_widgets::checkbox( "outline##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_outline, bool ) );
+						ImGui::Checkbox( "outline##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_outline, bool ) );
 						if ( GET_VARIABLE( g_variables.m_units_indicator_outline, bool ) ) {
-							menu_widgets::color( "outline color##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_outline_color, c_color ),
+							ImGui::ColorEdit4( "outline color##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_outline_color, c_color ),
 							                   color_picker_alpha_flags );
-							menu_widgets::slider_int( "outline thickness##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_outline_px, int ), 1, 5, "%d px" );
+							ImGui::SliderInt( "outline thickness##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_outline_px, int ), 1, 5, "%d px" );
 						}
-						menu_widgets::slider_float( "stay time##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_stay, float ), 0.5f, 10.f, "%.1f s" );
-						menu_widgets::slider_float( "scale##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_scale, float ), k_indicator_scale_min, 3.f, "%.2fx" );
-						menu_widgets::slider_int( "position##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_padding, int ), 0, g_ctx.m_height );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
+						ImGui::SliderFloat( "stay time##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_stay, float ), 0.5f, 10.f, "%.1f s" );
+						ImGui::SliderFloat( "scale##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_scale, float ), k_indicator_scale_min, 3.f, "%.2fx" );
+						ImGui::SliderInt( "position##units indicator", &GET_VARIABLE( g_variables.m_units_indicator_padding, int ), 0, g_ctx.m_height );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-			menu_widgets::checkbox( "shot stamina indicator", &GET_VARIABLE( g_variables.m_shot_stamina_indicator, bool ) );
+			ImGui::Checkbox( "shot stamina indicator", &GET_VARIABLE( g_variables.m_shot_stamina_indicator, bool ) );
 			if ( GET_VARIABLE( g_variables.m_shot_stamina_indicator, bool ) ) {
 				ImGui::OptionPopup(
 					"shot stamina settings",
 					[ & ]( ) {
-						menu_widgets::combo( "style##shot stamina style", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_style, int ), k_indicator_style_names );
+						ImGui::Combo( "style##shot stamina style", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_style, int ), k_indicator_style_names );
 
 						if ( GET_VARIABLE( g_variables.m_shot_stamina_indicator_style, int ) == indicator_style_smooth ) {
-							menu_widgets::combo( "comes from##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_smooth_origin, int ), k_smooth_origin_names );
+							ImGui::Combo( "comes from##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_smooth_origin, int ), k_smooth_origin_names );
 							if ( GET_VARIABLE( g_variables.m_shot_stamina_indicator_smooth_origin, int ) != smooth_origin_center ) {
-								menu_widgets::checkbox( "drive by##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_smooth_drive_by, bool ) );
-								menu_widgets::slider_float( "angle##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_smooth_angle, float ), -90.f, 90.f, "%.0f deg",
+								ImGui::Checkbox( "drive by##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_smooth_drive_by, bool ) );
+								ImGui::SliderFloat( "angle##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_smooth_angle, float ), -90.f, 90.f, "%.0f deg",
 								                    ImGuiSliderFlags_AlwaysClamp );
 							}
 						}
 
 						if ( GET_VARIABLE( g_variables.m_shot_stamina_indicator_style, int ) == indicator_style_kamidere )
-							menu_widgets::color( "kami shadow color##shot stamina", &GET_VARIABLE( g_variables.m_indicator_kami_shadow_color, c_color ),
+							ImGui::ColorEdit4( "kami shadow color##shot stamina", &GET_VARIABLE( g_variables.m_indicator_kami_shadow_color, c_color ),
 							                   color_picker_alpha_flags );
 
-						menu_widgets::combo( "gradient##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_gradient, int ), k_shot_stamina_gradient_names );
+						ImGui::Combo( "gradient##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_gradient, int ), k_shot_stamina_gradient_names );
 						const bool grad = GET_VARIABLE( g_variables.m_shot_stamina_indicator_gradient, int ) != 0;
-						menu_widgets::color( grad ? "start color##shot stamina" : "color##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_color, c_color ),
+						ImGui::ColorEdit4( grad ? "start color##shot stamina" : "color##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_color, c_color ),
 						                   color_picker_alpha_flags );
 						if ( grad )
-							menu_widgets::color( "end color##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_color2, c_color ), color_picker_alpha_flags );
-						menu_widgets::color( "background##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_bg_color, c_color ), color_picker_alpha_flags );
-						menu_widgets::checkbox( "shadow##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_shadow, bool ) );
+							ImGui::ColorEdit4( "end color##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_color2, c_color ), color_picker_alpha_flags );
+						ImGui::ColorEdit4( "background##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_bg_color, c_color ), color_picker_alpha_flags );
+						ImGui::Checkbox( "shadow##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_shadow, bool ) );
 						if ( GET_VARIABLE( g_variables.m_shot_stamina_indicator_shadow, bool ) ) {
-							menu_widgets::slider_float( "shadow blur##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_shadow_blur, float ), 0.f, 20.f, "%.1f" );
+							ImGui::SliderFloat( "shadow blur##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_shadow_blur, float ), 0.f, 20.f, "%.1f" );
 							if ( GET_VARIABLE( g_variables.m_shot_stamina_indicator_style, int ) != indicator_style_kamidere )
-								menu_widgets::color( "shadow color##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_shadow_color, c_color ),
+								ImGui::ColorEdit4( "shadow color##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_shadow_color, c_color ),
 								                   color_picker_alpha_flags );
-							menu_widgets::slider_int( "shadow x##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_shadow_x, int ), -10, 10, "%d px" );
-							menu_widgets::slider_int( "shadow y##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_shadow_y, int ), -10, 10, "%d px" );
+							ImGui::SliderInt( "shadow x##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_shadow_x, int ), -10, 10, "%d px" );
+							ImGui::SliderInt( "shadow y##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_shadow_y, int ), -10, 10, "%d px" );
 						}
 
-						menu_widgets::checkbox( "outline##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_outline, bool ) );
+						ImGui::Checkbox( "outline##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_outline, bool ) );
 						if ( GET_VARIABLE( g_variables.m_shot_stamina_indicator_outline, bool ) ) {
-							menu_widgets::color( "outline color##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_outline_color, c_color ),
+							ImGui::ColorEdit4( "outline color##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_outline_color, c_color ),
 							                   color_picker_alpha_flags );
-							menu_widgets::slider_int( "outline thickness##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_outline_px, int ), 1, 5, "%d px" );
+							ImGui::SliderInt( "outline thickness##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_outline_px, int ), 1, 5, "%d px" );
 						}
-						menu_widgets::slider_int( "width##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_width, int ), 10, 600, "%d px" );
-						menu_widgets::slider_int( "height##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_height, int ), 1, 40, "%d px" );
-						menu_widgets::slider_int( "rounding##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_rounding, int ), 0, 20,
+						ImGui::SliderInt( "width##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_width, int ), 10, 600, "%d px" );
+						ImGui::SliderInt( "height##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_height, int ), 1, 40, "%d px" );
+						ImGui::SliderInt( "rounding##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_rounding, int ), 0, 20,
 						                  GET_VARIABLE( g_variables.m_shot_stamina_indicator_rounding, int ) == 0 ? "auto" : "%d px" );
-						menu_widgets::slider_int( "position##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_padding, int ), 0, g_ctx.m_height );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
+						ImGui::SliderInt( "position##shot stamina", &GET_VARIABLE( g_variables.m_shot_stamina_indicator_padding, int ), 0, g_ctx.m_height );
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
-			menu_widgets::checkbox( "keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_enable, bool ) );
+			ImGui::Checkbox( "keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_enable, bool ) );
 			if ( GET_VARIABLE( g_variables.m_key_indicators_enable, bool ) ) {
 				const bool label_column = GET_VARIABLE( g_variables.m_key_indicators_custom_labels, bool );
 				ImGui::OptionPopup(
 					"keybind indicator settings",
 					[ & ]( ) {
-						/* Establish both stretch columns and the first row before drawing; the popup has auto-sized content. */
+						/* popup = AlwaysAutoResize -> default table sizing is FixedFit, force stretch */
 						if ( label_column ) {
 							if ( !ImGui::BeginTable( "##keybind indicator columns", 2, ImGuiTableFlags_SizingStretchSame ) )
 								return;
-							ImGui::TableSetupColumn( "settings", ImGuiTableColumnFlags_WidthStretch, 1.15f );
-							ImGui::TableSetupColumn( "labels", ImGuiTableColumnFlags_WidthStretch, 0.85f );
-							ImGui::TableNextRow( );
-							ImGui::TableSetColumnIndex( 0 );
+							ImGui::TableNextColumn( );
 						}
 
-						menu_widgets::combo( "style##keybind indicator style", &GET_VARIABLE( g_variables.m_key_indicators_style, int ),
+						ImGui::Combo( "style##keybind indicator style", &GET_VARIABLE( g_variables.m_key_indicators_style, int ),
 						              k_indicator_style_names );
 
 						if ( const int st = GET_VARIABLE( g_variables.m_key_indicators_style, int ); st == indicator_style_smooth || st == indicator_style_kamibebra ) {
-							menu_widgets::combo( "comes from##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_smooth_origin, int ),
+							ImGui::Combo( "comes from##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_smooth_origin, int ),
 							              k_smooth_origin_names );
 							if ( GET_VARIABLE( g_variables.m_key_indicators_smooth_origin, int ) != smooth_origin_center ) {
-								menu_widgets::checkbox( "drive by##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_smooth_drive_by, bool ) );
+								ImGui::Checkbox( "drive by##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_smooth_drive_by, bool ) );
 								/* random = each tag rolls its own angle in +-max on turn on */
-								menu_widgets::checkbox( "random angle##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_smooth_random_angle, bool ) );
+								ImGui::Checkbox( "random angle##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_smooth_random_angle, bool ) );
 								if ( GET_VARIABLE( g_variables.m_key_indicators_smooth_random_angle, bool ) )
-									menu_widgets::slider_float( "max angle##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_smooth_angle, float ), 0.f,
+									ImGui::SliderFloat( "max angle##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_smooth_angle, float ), 0.f,
 									                    90.f, "%.0f deg", ImGuiSliderFlags_AlwaysClamp );
 								else
-									menu_widgets::slider_float( "angle##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_smooth_angle, float ), -90.f,
+									ImGui::SliderFloat( "angle##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_smooth_angle, float ), -90.f,
 									                    90.f, "%.0f deg", ImGuiSliderFlags_AlwaysClamp );
 							}
 						}
 
 						if ( GET_VARIABLE( g_variables.m_key_indicators_style, int ) == indicator_style_static )
-							menu_widgets::slider_float( "fade in##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_static_fade, float ), 0.f, 1.f,
+							ImGui::SliderFloat( "fade in##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_static_fade, float ), 0.f, 1.f,
 							                    "%.2f s" );
 
 						if ( GET_VARIABLE( g_variables.m_key_indicators_style, int ) == indicator_style_kamidere )
-							menu_widgets::color( "kami shadow color##keybind indicator", &GET_VARIABLE( g_variables.m_indicator_kami_shadow_color, c_color ),
+							ImGui::ColorEdit4( "kami shadow color##keybind indicator", &GET_VARIABLE( g_variables.m_indicator_kami_shadow_color, c_color ),
 							                   color_picker_alpha_flags );
 
 						const bool kamibebra_keys = GET_VARIABLE( g_variables.m_key_indicators_style, int ) == indicator_style_kamibebra;
 						if ( kamibebra_keys )
-							menu_widgets::color( "detect accent##keybind indicator", &GET_VARIABLE( g_variables.m_indicator_kamibebra_accent, c_color ),
+							ImGui::ColorEdit4( "detect accent##keybind indicator", &GET_VARIABLE( g_variables.m_indicator_kamibebra_accent, c_color ),
 							                   color_picker_alpha_flags );
 
-						menu_widgets::color( "keybind colors##keybind color", &GET_VARIABLE( g_variables.m_key_color, c_color ),
+						ImGui::ColorEdit4( "keybind colors##keybind color", &GET_VARIABLE( g_variables.m_key_color, c_color ),
 					                       color_picker_alpha_flags );
 
 						ImGui::SameLine( );
-						menu_widgets::color( "##keybind success color", &GET_VARIABLE( g_variables.m_key_color_success, c_color ),
+						ImGui::ColorEdit4( "##keybind success color", &GET_VARIABLE( g_variables.m_key_color_success, c_color ),
 					                       color_picker_alpha_flags, 1 );
 
-						menu_widgets::color( "in prediction color##keybind predict color", &GET_VARIABLE( g_variables.m_key_color_predict, c_color ),
+						ImGui::ColorEdit4( "in prediction color##keybind predict color", &GET_VARIABLE( g_variables.m_key_color_predict, c_color ),
 						                   color_picker_alpha_flags );
 
-						menu_widgets::checkbox( "horizontal layout", &GET_VARIABLE( g_variables.m_key_indicators_horizontal, bool ) );
+						ImGui::Checkbox( "horizontal layout", &GET_VARIABLE( g_variables.m_key_indicators_horizontal, bool ) );
 
-						menu_widgets::slider_int( "spacing##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_spacing, int ), -10, 40, "%d px" );
+						ImGui::SliderInt( "spacing##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_spacing, int ), -10, 40, "%d px" );
 
-						menu_widgets::checkbox( "shadow##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_shadow, bool ) );
+						ImGui::Checkbox( "shadow##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_shadow, bool ) );
 						if ( GET_VARIABLE( g_variables.m_key_indicators_shadow, bool ) ) {
-							menu_widgets::slider_float( "shadow blur##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_shadow_blur, float ), 0.f, 20.f,
+							ImGui::SliderFloat( "shadow blur##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_shadow_blur, float ), 0.f, 20.f,
 							                    "%.1f" );
 
 							if ( GET_VARIABLE( g_variables.m_key_indicators_style, int ) != indicator_style_kamidere )
-								menu_widgets::color( "shadow color##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_shadow_color, c_color ),
+								ImGui::ColorEdit4( "shadow color##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_shadow_color, c_color ),
 								                   color_picker_alpha_flags );
 
-							menu_widgets::checkbox( "detect on shadow", &GET_VARIABLE( g_variables.m_key_indicators_shadow_detect, bool ) );
-							menu_widgets::slider_int( "shadow x##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_shadow_x, int ), -10, 10, "%d px" );
-							menu_widgets::slider_int( "shadow y##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_shadow_y, int ), -10, 10, "%d px" );
+							ImGui::Checkbox( "detect on shadow", &GET_VARIABLE( g_variables.m_key_indicators_shadow_detect, bool ) );
+							ImGui::SliderInt( "shadow x##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_shadow_x, int ), -10, 10, "%d px" );
+							ImGui::SliderInt( "shadow y##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_shadow_y, int ), -10, 10, "%d px" );
 						}
 
-						menu_widgets::checkbox( "outline##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_outline, bool ) );
+						ImGui::Checkbox( "outline##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_outline, bool ) );
 						if ( GET_VARIABLE( g_variables.m_key_indicators_outline, bool ) ) {
-							menu_widgets::color( "outline color##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_outline_color, c_color ),
+							ImGui::ColorEdit4( "outline color##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_outline_color, c_color ),
 							                   color_picker_alpha_flags );
-							menu_widgets::slider_int( "outline thickness##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_outline_px, int ), 1, 5,
+							ImGui::SliderInt( "outline thickness##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_outline_px, int ), 1, 5,
 							                  "%d px" );
 						}
 
-						menu_widgets::slider_float( "scale##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_scale, float ), k_indicator_scale_min, 3.f, "%.2fx" );
+						ImGui::SliderFloat( "scale##keybind indicators", &GET_VARIABLE( g_variables.m_key_indicators_scale, float ), k_indicator_scale_min, 3.f, "%.2fx" );
 
-						menu_widgets::checkbox( "detection particles", &GET_VARIABLE( g_variables.m_key_indicators_particles, bool ) );
+						ImGui::Checkbox( "detection particles", &GET_VARIABLE( g_variables.m_key_indicators_particles, bool ) );
 						if ( GET_VARIABLE( g_variables.m_key_indicators_particles, bool ) ) {
-							menu_widgets::combo( "shape##key particles", &GET_VARIABLE( g_variables.m_key_indicators_particle_shape, int ), n_particle_shape::k_names );
-							menu_widgets::checkbox( "random colors##key particles", &GET_VARIABLE( g_variables.m_key_indicators_particle_random, bool ) );
+							ImGui::Combo( "shape##key particles", &GET_VARIABLE( g_variables.m_key_indicators_particle_shape, int ), n_particle_shape::k_names );
+							ImGui::Checkbox( "random colors##key particles", &GET_VARIABLE( g_variables.m_key_indicators_particle_random, bool ) );
 							if ( !GET_VARIABLE( g_variables.m_key_indicators_particle_random, bool ) )
-								menu_widgets::color( "particle color##key particles", &GET_VARIABLE( g_variables.m_key_indicators_particle_color, c_color ),
+								ImGui::ColorEdit4( "particle color##key particles", &GET_VARIABLE( g_variables.m_key_indicators_particle_color, c_color ),
 								                   color_picker_alpha_flags );
-							menu_widgets::slider_int( "amount##key particles", &GET_VARIABLE( g_variables.m_key_indicators_particle_amount, int ), 1, 60 );
-							menu_widgets::slider_float( "size##key particles", &GET_VARIABLE( g_variables.m_key_indicators_particle_size, float ), 1.f, 12.f, "%.1f" );
-							menu_widgets::slider_float( "speed##key particles", &GET_VARIABLE( g_variables.m_key_indicators_particle_speed, float ), 10.f, 600.f, "%.0f" );
-							menu_widgets::slider_float( "gravity##key particles", &GET_VARIABLE( g_variables.m_key_indicators_particle_gravity, float ), -300.f, 800.f,
+							ImGui::SliderInt( "amount##key particles", &GET_VARIABLE( g_variables.m_key_indicators_particle_amount, int ), 1, 60 );
+							ImGui::SliderFloat( "size##key particles", &GET_VARIABLE( g_variables.m_key_indicators_particle_size, float ), 1.f, 12.f, "%.1f" );
+							ImGui::SliderFloat( "speed##key particles", &GET_VARIABLE( g_variables.m_key_indicators_particle_speed, float ), 10.f, 600.f, "%.0f" );
+							ImGui::SliderFloat( "gravity##key particles", &GET_VARIABLE( g_variables.m_key_indicators_particle_gravity, float ), -300.f, 800.f,
 							                    "%.0f" );
-							menu_widgets::slider_float( "life##key particles", &GET_VARIABLE( g_variables.m_key_indicators_particle_life, float ), 0.2f, 3.f, "%.1f s" );
-							menu_widgets::slider_float( "cooldown##key particles", &GET_VARIABLE( g_variables.m_key_indicators_particle_cooldown, float ), 0.f, 2.f,
+							ImGui::SliderFloat( "life##key particles", &GET_VARIABLE( g_variables.m_key_indicators_particle_life, float ), 0.2f, 3.f, "%.1f s" );
+							ImGui::SliderFloat( "cooldown##key particles", &GET_VARIABLE( g_variables.m_key_indicators_particle_cooldown, float ), 0.f, 2.f,
 							                    "%.2f s" );
 						}
 
-						menu_widgets::checkbox( "detection glow", &GET_VARIABLE( g_variables.m_key_indicators_glow, bool ) );
+						ImGui::Checkbox( "detection glow", &GET_VARIABLE( g_variables.m_key_indicators_glow, bool ) );
 						if ( GET_VARIABLE( g_variables.m_key_indicators_glow, bool ) ) {
-							menu_widgets::color( "glow color##key glow", &GET_VARIABLE( g_variables.m_key_indicators_glow_color, c_color ), color_picker_alpha_flags );
-							menu_widgets::slider_float( "blur##key glow", &GET_VARIABLE( g_variables.m_key_indicators_glow_blur, float ), 2.f, 30.f, "%.1f" );
-							menu_widgets::slider_int( "strength##key glow", &GET_VARIABLE( g_variables.m_key_indicators_glow_strength, int ), 1, 4 );
-							menu_widgets::slider_float( "life##key glow", &GET_VARIABLE( g_variables.m_key_indicators_glow_life, float ), 0.1f, 3.f, "%.1f s" );
+							ImGui::ColorEdit4( "glow color##key glow", &GET_VARIABLE( g_variables.m_key_indicators_glow_color, c_color ), color_picker_alpha_flags );
+							ImGui::SliderFloat( "blur##key glow", &GET_VARIABLE( g_variables.m_key_indicators_glow_blur, float ), 2.f, 30.f, "%.1f" );
+							ImGui::SliderInt( "strength##key glow", &GET_VARIABLE( g_variables.m_key_indicators_glow_strength, int ), 1, 4 );
+							ImGui::SliderFloat( "life##key glow", &GET_VARIABLE( g_variables.m_key_indicators_glow_life, float ), 0.1f, 3.f, "%.1f s" );
 						}
 
-						menu_widgets::slider_int( "position##sub indicators", &GET_VARIABLE( g_variables.m_key_indicators_position, int ), 30,
+						ImGui::SliderInt( "position##sub indicators", &GET_VARIABLE( g_variables.m_key_indicators_position, int ), 30,
 					                      g_ctx.m_height );
 
 						/* only lamps of live features; config indices stay e_keybind_indicators */
 						static const std::vector< const char* > key_names = { "edgebug", "edge skip", "pixelsurf", "edgejump", "longjump", "minijump", "jumpbug",
-<<<<<<< HEAD
-						                                                      "texturebug", "headsurf", "leg bounce", "head bounce", "air strafe", "fireman" };
-						static const std::vector< int > key_map = { key_eb, key_es, key_ps, key_ej, key_lj, key_mj, key_jb, key_tb, key_hs, key_leg_bounce, key_head_bounce, key_as, key_st, key_fr };
-=======
-						                                                      "texturebug", "headsurf", "bounce", "airstuck", "air strafe", "fireman" };
-						static const std::vector< int > key_map = { key_eb, key_es, key_ps, key_ej, key_lj, key_mj, key_jb, key_tb, key_hs, key_bounce, key_as, key_st, key_fr };
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
+						                                                      "texturebug", "headsurf", "bounce", "auto bounce", "airstuck", "air strafe", "fast ladder", "fireman", "ladder glide" };
+						static const std::vector< int > key_map = { key_eb, key_es, key_ps, key_ej, key_lj, key_mj, key_jb, key_tb, key_hs, key_bounce, key_ab, key_as, key_st, key_fl, key_fr, key_lg };
 						auto& key_items = GET_VARIABLE( g_variables.m_key_indicators, std::vector< bool > );
 						std::vector< bool > key_shown;
 						for ( const int index : key_map )
 							key_shown.push_back( index < static_cast< int >( key_items.size( ) ) && key_items[ index ] );
-						if ( menu_widgets::multiselect( "displayed keybinds", key_shown, key_names, static_cast< int >( key_shown.size( ) ) ) )
+						if ( ImGui::MultiCombo( "displayed keybinds", key_shown, key_names, static_cast< int >( key_shown.size( ) ) ) )
 							for ( std::size_t i = 0; i < key_map.size( ); i++ )
 								if ( key_map[ i ] < static_cast< int >( key_items.size( ) ) )
 									key_items[ key_map[ i ] ] = key_shown[ i ];
 
 						/* per-bind label override; empty = stock label (hint). buffer 16 = 15 chars keeps the
 						   string in MSVC's SSO buffer, so paint_traverse copying mid-edit never hits freed heap */
-						menu_widgets::checkbox( "custom labels", &GET_VARIABLE( g_variables.m_key_indicators_custom_labels, bool ) );
+						ImGui::Checkbox( "custom labels", &GET_VARIABLE( g_variables.m_key_indicators_custom_labels, bool ) );
 						if ( label_column && GET_VARIABLE( g_variables.m_key_indicators_custom_labels, bool ) ) {
-							ImGui::TableSetColumnIndex( 1 );
+							ImGui::TableNextColumn( );
 
 							auto&       labels                    = GET_VARIABLE( g_variables.m_key_indicators_labels, std::vector< std::string > );
 							static char buffers[ label_max ][ 16 ] = { };
-							if ( labels.size( ) < label_max )
-								labels.resize( label_max );
 
-							for ( int i = 0; i < label_max; i++ ) {
+							float name_width = 0.f;
+							for ( int i = 0; i < label_max; i++ )
+								name_width = ImMax( name_width, ImGui::CalcTextSize( k_keybind_labels[ i ][ 0 ] ).x );
+							name_width += 8.f;
+
+							for ( int i = 0; i < label_max && i < static_cast< int >( labels.size( ) ); i++ ) {
 								if ( i != label_eb && i != label_es && i != label_ps && i != label_ej && i != label_lj && i != label_mj && i != label_jb && i != label_tb &&
-<<<<<<< HEAD
-								     i != label_hs && i != label_leg_bounce && i != label_head_bounce && i != label_air && i != label_as && i != label_fr )
-=======
-								     i != label_hs && i != label_bounce && i != label_air && i != label_as && i != label_fr )
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
+								     i != label_hs && i != label_bounce && i != label_ab && i != label_air && i != label_as && i != label_fl && i != label_fr && i != label_lg )
 									continue;
 								ImGui::PushID( i );
-								ImGui::TextUnformatted( k_keybind_labels[ i ][ 0 ] );
-								ImGui::SetNextItemWidth( -FLT_MIN );
+								ImGui::SetCursorPosY( ImGui::GetCursorPosY( ) - 7.f - ( i > 0 ? ImGui::GetStyle( ).ItemSpacing.y : 0.f ) );
+								ImGui::SetCursorPosX( ImGui::GetCursorPosX( ) + name_width );
 								text_buffer_sync( "##label", labels[ i ], buffers[ i ], sizeof( buffers[ i ] ), k_keybind_labels[ i ][ 1 ] );
+								const ImVec2 box = ImGui::GetItemRectMin( );
+								ImGui::GetWindowDrawList( )->AddText( ImVec2( box.x - name_width, box.y + ( 17.f - ImGui::GetFontSize( ) ) * 0.5f ),
+								                                      ImGui::GetColorU32( ImGuiCol_Text ), k_keybind_labels[ i ][ 0 ] );
 								ImGui::PopID( );
 							}
 						}
 
 						if ( label_column )
 							ImGui::EndTable( );
-<<<<<<< HEAD
-					,
-=======
 					},
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 					ImVec2( label_column ? 440.f : 220.f, -1.f ) );
 			}
 
-			menu_widgets::checkbox( "keystroke indicators", &GET_VARIABLE( g_variables.m_key_press_indicator, bool ) );
+			ImGui::Checkbox( "keystroke indicators", &GET_VARIABLE( g_variables.m_key_press_indicator, bool ) );
 			if ( GET_VARIABLE( g_variables.m_key_press_indicator, bool ) ) {
 				ImGui::OptionPopup(
 					"keystroke indicator settings",
 					[ & ]( ) {
-						menu_widgets::combo( "layout##key press", &GET_VARIABLE( g_variables.m_key_press_layout, int ),
+						ImGui::Combo( "layout##key press", &GET_VARIABLE( g_variables.m_key_press_layout, int ),
 						              "clarity (a w d / c s j)\0keyboard (c w j / a s d)\0" );
 
-						menu_widgets::combo( "released##key press", &GET_VARIABLE( g_variables.m_key_press_released, int ), "underscore\0dim letter\0hidden\0" );
+						ImGui::Combo( "released##key press", &GET_VARIABLE( g_variables.m_key_press_released, int ), "underscore\0dim letter\0hidden\0" );
 
-						menu_widgets::color( "key colors##key press color", &GET_VARIABLE( g_variables.m_key_press_color, c_color ), color_picker_alpha_flags );
+						ImGui::ColorEdit4( "key colors##key press color", &GET_VARIABLE( g_variables.m_key_press_color, c_color ), color_picker_alpha_flags );
 
 						ImGui::SameLine( );
-						menu_widgets::color( "##key press released color", &GET_VARIABLE( g_variables.m_key_press_color_released, c_color ),
+						ImGui::ColorEdit4( "##key press released color", &GET_VARIABLE( g_variables.m_key_press_color_released, c_color ),
 						                   color_picker_alpha_flags, 1 );
 
-						menu_widgets::checkbox( "duck / jump##key press", &GET_VARIABLE( g_variables.m_key_press_duck_jump, bool ) );
-						menu_widgets::checkbox( "mouse direction##key press", &GET_VARIABLE( g_variables.m_key_press_mouse, bool ) );
+						ImGui::Checkbox( "duck / jump##key press", &GET_VARIABLE( g_variables.m_key_press_duck_jump, bool ) );
+						ImGui::Checkbox( "mouse direction##key press", &GET_VARIABLE( g_variables.m_key_press_mouse, bool ) );
 
-						menu_widgets::checkbox( "shadow##key press", &GET_VARIABLE( g_variables.m_key_press_shadow, bool ) );
+						ImGui::Checkbox( "shadow##key press", &GET_VARIABLE( g_variables.m_key_press_shadow, bool ) );
 						if ( GET_VARIABLE( g_variables.m_key_press_shadow, bool ) ) {
-							menu_widgets::slider_float( "shadow blur##key press", &GET_VARIABLE( g_variables.m_key_press_shadow_blur, float ), 0.f, 20.f, "%.1f" );
-							menu_widgets::slider_int( "shadow x##key press", &GET_VARIABLE( g_variables.m_key_press_shadow_x, int ), -10, 10, "%d px" );
-							menu_widgets::slider_int( "shadow y##key press", &GET_VARIABLE( g_variables.m_key_press_shadow_y, int ), -10, 10, "%d px" );
+							ImGui::SliderFloat( "shadow blur##key press", &GET_VARIABLE( g_variables.m_key_press_shadow_blur, float ), 0.f, 20.f, "%.1f" );
+							ImGui::SliderInt( "shadow x##key press", &GET_VARIABLE( g_variables.m_key_press_shadow_x, int ), -10, 10, "%d px" );
+							ImGui::SliderInt( "shadow y##key press", &GET_VARIABLE( g_variables.m_key_press_shadow_y, int ), -10, 10, "%d px" );
 						}
 
-						menu_widgets::checkbox( "outline##key press", &GET_VARIABLE( g_variables.m_key_press_outline, bool ) );
+						ImGui::Checkbox( "outline##key press", &GET_VARIABLE( g_variables.m_key_press_outline, bool ) );
 						if ( GET_VARIABLE( g_variables.m_key_press_outline, bool ) ) {
-							menu_widgets::color( "outline color##key press", &GET_VARIABLE( g_variables.m_key_press_outline_color, c_color ), color_picker_alpha_flags );
-							menu_widgets::slider_int( "outline thickness##key press", &GET_VARIABLE( g_variables.m_key_press_outline_px, int ), 1, 5, "%d px" );
+							ImGui::ColorEdit4( "outline color##key press", &GET_VARIABLE( g_variables.m_key_press_outline_color, c_color ), color_picker_alpha_flags );
+							ImGui::SliderInt( "outline thickness##key press", &GET_VARIABLE( g_variables.m_key_press_outline_px, int ), 1, 5, "%d px" );
 						}
 
-						menu_widgets::slider_float( "fade##key press", &GET_VARIABLE( g_variables.m_key_press_fade, float ), 0.f, 0.3f, "%.2f s" );
+						ImGui::SliderFloat( "fade##key press", &GET_VARIABLE( g_variables.m_key_press_fade, float ), 0.f, 0.3f, "%.2f s" );
 
-						menu_widgets::slider_int( "key gap##key press", &GET_VARIABLE( g_variables.m_key_press_gap_x, int ), 0, 60 );
-						menu_widgets::slider_int( "row gap##key press", &GET_VARIABLE( g_variables.m_key_press_gap_y, int ), -10, 60 );
+						ImGui::SliderInt( "key gap##key press", &GET_VARIABLE( g_variables.m_key_press_gap_x, int ), 0, 60 );
+						ImGui::SliderInt( "row gap##key press", &GET_VARIABLE( g_variables.m_key_press_gap_y, int ), -10, 60 );
 
-						menu_widgets::slider_float( "scale##key press", &GET_VARIABLE( g_variables.m_key_press_scale, float ), k_indicator_scale_min, 3.f, "%.2fx" );
+						ImGui::SliderFloat( "scale##key press", &GET_VARIABLE( g_variables.m_key_press_scale, float ), k_indicator_scale_min, 3.f, "%.2fx" );
 
-						menu_widgets::slider_int( "position##key press", &GET_VARIABLE( g_variables.m_key_press_position, int ), 30,
+						ImGui::SliderInt( "position##key press", &GET_VARIABLE( g_variables.m_key_press_position, int ), 30,
 						                  static_cast< int >( g_ctx.m_height ) );
-						menu_widgets::slider_int( "x offset##key press", &GET_VARIABLE( g_variables.m_key_press_offset_x, int ),
+						ImGui::SliderInt( "x offset##key press", &GET_VARIABLE( g_variables.m_key_press_offset_x, int ),
 						                  -static_cast< int >( g_ctx.m_width / 2.f ), static_cast< int >( g_ctx.m_width / 2.f ) );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		}
 		menu_group_end( );
 
@@ -1197,37 +1125,16 @@ void n_menu::impl_t::tab_movement( )
 
 		if ( menu_group_begin( "detections" ) ) {
 			/* chat detections: label list order must match e_detection_types */
-			menu_widgets::checkbox( "detections", &GET_VARIABLE( g_variables.m_detections, bool ) );
+			ImGui::Checkbox( "detections", &GET_VARIABLE( g_variables.m_detections, bool ) );
 			if ( GET_VARIABLE( g_variables.m_detections, bool ) ) {
 				ImGui::OptionPopup(
 					"detection settings",
 					[ & ]( ) {
-						menu_widgets::multiselect( "detections", GET_VARIABLE( g_variables.m_detection_types, std::vector< bool > ),
-<<<<<<< HEAD
-					                       { "edgebug", "texturebug", "pixelsurf", "edgesurf", "headsurf", "risebug", "bounce" ,
-					                       GET_VARIABLE( g_variables.m_detection_types, std::vector< bool > ).size( ) );
-						menu_widgets::checkbox( "stack edgebugs##detstack", &GET_VARIABLE( g_variables.m_detection_stack_eb, bool ) );
-
-		menu_widgets::checkbox( "edgebug visualize", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize, bool ) );
-		if ( GET_VARIABLE( g_variables.m_mv_edge_bug_visualize, bool ) ) {
-			menu_widgets::color( "outline color##ebvizcolor", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_color, c_color ), color_picker_alpha_flags );
-			menu_widgets::slider_float( "visualize thickness##ebvizthick", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_thickness, float ), 0.5f, 10.f, "%.1f" );
-			menu_widgets::combo( "pad shape##ebvizshape", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_shape, int ), "square\0circle\0" );
-			menu_widgets::combo( "pad fill##ebvizfill", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_fill, int ), "outline\0filled\0filled + outline\0" );
-			if ( GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_fill, int ) != 0 ) {
-				menu_widgets::color( "pad color##ebvizpadcolor", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_pad_color, c_color ), color_picker_alpha_flags );
-				menu_widgets::slider_float( "fill opacity##ebvizfilla", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_fill_alpha, float ), 0.05f, 1.f, "%.2f" );
-			}
-			menu_widgets::slider_float( "pad size##ebvizsize", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_size, float ), 4.f, 64.f, "%.0f" );
-			menu_widgets::checkbox( "project onto geometry", &GET_VARIABLE( g_variables.m_mv_edge_bug_visualize_projected, bool ) );
-		}
-
-=======
+						ImGui::MultiCombo( "detections", GET_VARIABLE( g_variables.m_detection_types, std::vector< bool > ),
 					                       { "edgebug", "texturebug", "airstuck", "pixelsurf", "edgesurf", "headsurf", "risebug", "bounce" },
 					                       GET_VARIABLE( g_variables.m_detection_types, std::vector< bool > ).size( ) );
-						menu_widgets::checkbox( "stack edgebugs##detstack", &GET_VARIABLE( g_variables.m_detection_stack_eb, bool ) );
+						ImGui::Checkbox( "stack edgebugs##detstack", &GET_VARIABLE( g_variables.m_detection_stack_eb, bool ) );
 
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 						auto&       label_var = GET_VARIABLE( g_variables.m_detection_label, std::string );
 						static char label_buffer[ 64 ] = { };
 						text_buffer_sync( "chat label##detlabel", label_var, label_buffer, sizeof( label_buffer ) );
@@ -1235,15 +1142,15 @@ void n_menu::impl_t::tab_movement( )
 						static char separator_buffer[ 32 ] = { };
 						text_buffer_sync( "separator##detsep", GET_VARIABLE( g_variables.m_detection_separator, std::string ), separator_buffer,
 						                  sizeof( separator_buffer ), " | " );
-						menu_widgets::color( "separator color##detsepcol", &GET_VARIABLE( g_variables.m_detection_separator_color, c_color ),
+						ImGui::ColorEdit4( "separator color##detsepcol", &GET_VARIABLE( g_variables.m_detection_separator_color, c_color ),
 						                   color_picker_no_alpha_flags );
-						menu_widgets::color( "trick label color##detlabelcol", &GET_VARIABLE( g_variables.m_detection_label_color, c_color ),
+						ImGui::ColorEdit4( "trick label color##detlabelcol", &GET_VARIABLE( g_variables.m_detection_label_color, c_color ),
 						                   color_picker_no_alpha_flags );
 
-						menu_widgets::combo( "prefix##detprefixmode", &GET_VARIABLE( g_variables.m_detection_prefix_mode, int ), "off\0static\0random\0" );
+						ImGui::Combo( "prefix##detprefixmode", &GET_VARIABLE( g_variables.m_detection_prefix_mode, int ), "off\0static\0random\0" );
 						const int prefix_mode = GET_VARIABLE( g_variables.m_detection_prefix_mode, int );
 						if ( prefix_mode != 0 )
-							menu_widgets::color( "prefix color##detprefixcol", &GET_VARIABLE( g_variables.m_detection_prefix_color, c_color ),
+							ImGui::ColorEdit4( "prefix color##detprefixcol", &GET_VARIABLE( g_variables.m_detection_prefix_color, c_color ),
 							                   color_picker_no_alpha_flags );
 						if ( prefix_mode == 1 ) {
 							static char prefix_buffer[ 64 ] = { };
@@ -1251,14 +1158,9 @@ void n_menu::impl_t::tab_movement( )
 							                  sizeof( prefix_buffer ), "nice" );
 						} else if ( prefix_mode == 2 )
 							name_entry_list( "##detprefixes", g_variables.m_detection_prefixes, g_variables.m_detection_prefixes_count, "+ add prefix" );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		}
 		menu_group_end( );
 
@@ -1277,72 +1179,61 @@ void n_menu::impl_t::tab_movement( )
 		menu_columns_begin( );
 
 		if ( menu_group_begin( "recorder" ) ) {
-			menu_widgets::checkbox( "movement recorder", &GET_VARIABLE( g_variables.m_movement_rec, bool ) );
-			menu_widgets::checkbox( "show route lines", &GET_VARIABLE( g_variables.m_movement_rec_show_line, bool ) );
-			menu_widgets::checkbox( "route lines near start", &GET_VARIABLE( g_variables.m_movement_rec_preview_line, bool ) );
-			menu_widgets::checkbox( "show recorder timer", &GET_VARIABLE( g_variables.m_movement_rec_render, bool ) );
+			ImGui::Checkbox( "movement recorder", &GET_VARIABLE( g_variables.m_movement_rec, bool ) );
+			ImGui::Checkbox( "show route lines", &GET_VARIABLE( g_variables.m_movement_rec_show_line, bool ) );
+			ImGui::Checkbox( "route lines near start", &GET_VARIABLE( g_variables.m_movement_rec_preview_line, bool ) );
+			ImGui::Checkbox( "show recorder timer", &GET_VARIABLE( g_variables.m_movement_rec_render, bool ) );
 			if ( GET_VARIABLE( g_variables.m_movement_rec_render, bool ) ) {
 				ImGui::OptionPopup(
 					"recorder timer settings",
 					[ & ]( ) {
-						menu_widgets::combo( "position##recorder timer", &GET_VARIABLE( g_variables.m_movement_rec_position, int ),
+						ImGui::Combo( "position##recorder timer", &GET_VARIABLE( g_variables.m_movement_rec_position, int ),
 						              "top left\0bottom left\0bottom right\0" );
-<<<<<<< HEAD
-					}, ImVec2( 220.f, -1.f )
-			)
-=======
 					},
 					ImVec2( 220.f, -1.f ) );
 			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
-			menu_widgets::checkbox( "clipper", &GET_VARIABLE( g_variables.m_movement_rec_clipper, bool ) );
+			ImGui::Checkbox( "clipper", &GET_VARIABLE( g_variables.m_movement_rec_clipper, bool ) );
 			if ( GET_VARIABLE( g_variables.m_movement_rec_clipper, bool ) ) {
-				menu_widgets::checkbox( "show clipper box", &GET_VARIABLE( g_variables.m_movement_rec_clipper_box, bool ) );
-				menu_widgets::slider_float( "clip stop delay##recorder", &GET_VARIABLE( g_variables.m_movement_rec_clip_stop_delay, float ), 0.f, 2.f,
+				ImGui::Checkbox( "show clipper box", &GET_VARIABLE( g_variables.m_movement_rec_clipper_box, bool ) );
+				ImGui::SliderFloat( "clip stop delay##recorder", &GET_VARIABLE( g_variables.m_movement_rec_clip_stop_delay, float ), 0.f, 2.f,
 				                    GET_VARIABLE( g_variables.m_movement_rec_clip_stop_delay, float ) > 0.005f ? "%.2f s" : "instant" );
-				menu_widgets::slider_float( "max clip length##recorder", &GET_VARIABLE( g_variables.m_movement_rec_clip_max, float ), 5.f, 300.f, "%.0f s" );
+				ImGui::SliderFloat( "max clip length##recorder", &GET_VARIABLE( g_variables.m_movement_rec_clip_max, float ), 5.f, 300.f, "%.0f s" );
 			}
-			menu_widgets::checkbox( "follow playback viewangles", &GET_VARIABLE( g_variables.m_movement_rec_lockva, bool ) );
-			if ( ImGui::IsItemHovered( ) )
-				ImGui::SetTooltip( "Off = silent playback; the camera is left alone." );
-			menu_widgets::combo( "playback yaw", &GET_VARIABLE( g_variables.m_movement_rec_yaw, int ), "original\0left\0right\0backwards\0spinning\0" );
-			if ( GET_VARIABLE( g_variables.m_movement_rec_yaw, int ) != 0 && GET_VARIABLE( g_variables.m_movement_rec_lockva, bool ) ) {
-				auto& yaw_bind = GET_VARIABLE( g_variables.m_movement_rec_keyfakeview, key_bind_t );
-				yaw_bind.m_key_style = 1;
-				menu_widgets::keybind( "playback yaw hold key##recorder", &yaw_bind, false );
-				yaw_bind.m_key_style = 1;
-				menu_widgets::slider_float( "yaw turn speed##recorder", &GET_VARIABLE( g_variables.m_movement_rec_yaw_turn_speed, float ), 30.f, 1440.f,
-				                    "%.0f deg/s" );
-			} else if ( GET_VARIABLE( g_variables.m_movement_rec_yaw, int ) != 0 ) {
-				ImGui::TextDisabled( "Silent mode: camera yaw is unchanged." );
+			ImGui::Checkbox( "original playback viewangles", &GET_VARIABLE( g_variables.m_movement_rec_lockva, bool ) );
+			ImGui::Combo( "playback yaw", &GET_VARIABLE( g_variables.m_movement_rec_yaw, int ), "original\0left\0right\0backwards\0spinning\0" );
+			if ( GET_VARIABLE( g_variables.m_movement_rec_yaw, int ) != 0 ) {
+				ImGui::Label( "fake viewangle" );
+				ImGui::Keybind( "recorder fake view key", &GET_VARIABLE( g_variables.m_movement_rec_keyfakeview, key_bind_t ) );
+				ImGui::SliderFloat( "fake view blend##recorder", &GET_VARIABLE( g_variables.m_movement_rec_fake_blend, float ), 0.f, 1.f,
+				                    GET_VARIABLE( g_variables.m_movement_rec_fake_blend, float ) > 0.01f ? "%.2f s" : "off" );
 			}
-			if ( GET_VARIABLE( g_variables.m_movement_rec_yaw, int ) == 4 && GET_VARIABLE( g_variables.m_movement_rec_lockva, bool ) )
-				menu_widgets::slider_float( "spin speed##recorder", &GET_VARIABLE( g_variables.m_movement_rec_spin_speed, float ), -1800.f, 1800.f, "%.0f deg/s" );
-			menu_widgets::slider_float( "smooth start##recorder", &GET_VARIABLE( g_variables.m_movement_rec_smooth_start, float ), 0.f, 3.f,
+			if ( GET_VARIABLE( g_variables.m_movement_rec_yaw, int ) == 4 )
+				ImGui::SliderFloat( "spin speed##recorder", &GET_VARIABLE( g_variables.m_movement_rec_spin_speed, float ), -1800.f, 1800.f, "%.0f deg/s" );
+			ImGui::SliderFloat( "smooth start##recorder", &GET_VARIABLE( g_variables.m_movement_rec_smooth_start, float ), 0.f, 3.f,
 			                    GET_VARIABLE( g_variables.m_movement_rec_smooth_start, float ) > 0.01f ? "%.2f s" : "off" );
-			menu_widgets::slider_float( "smooth end##recorder", &GET_VARIABLE( g_variables.m_movement_rec_smooth_end, float ), 0.f, 3.f,
+			ImGui::SliderFloat( "smooth end##recorder", &GET_VARIABLE( g_variables.m_movement_rec_smooth_end, float ), 0.f, 3.f,
 			                    GET_VARIABLE( g_variables.m_movement_rec_smooth_end, float ) > 0.01f ? "%.2f s" : "off" );
-			menu_widgets::checkbox( "lock while aiming to position", &GET_VARIABLE( g_variables.m_movement_rec_lockgoingtostart, bool ) );
-			menu_widgets::checkbox( "stop playback on movement", &GET_VARIABLE( g_variables.m_movement_rec_stop_on_move, bool ) );
-			menu_widgets::checkbox( "record after interrupt", &GET_VARIABLE( g_variables.m_movement_rec_take_over_rec, bool ) );
-			menu_widgets::checkbox( "force same weapons", &GET_VARIABLE( g_variables.m_movement_rec_force_weapon, bool ) );
+			ImGui::Checkbox( "lock while aiming to position", &GET_VARIABLE( g_variables.m_movement_rec_lockgoingtostart, bool ) );
+			ImGui::Checkbox( "stop playback on movement", &GET_VARIABLE( g_variables.m_movement_rec_stop_on_move, bool ) );
+			ImGui::Checkbox( "record after interrupt", &GET_VARIABLE( g_variables.m_movement_rec_take_over_rec, bool ) );
+			ImGui::Checkbox( "force same weapons", &GET_VARIABLE( g_variables.m_movement_rec_force_weapon, bool ) );
 
 			/* press actions: a style ( always on / toggle ) would fire them on every menu close */
 			ImGui::Label( "start recording" );
-			menu_widgets::keybind( "recorder start rec key", &GET_VARIABLE( g_variables.m_movement_rec_keystartrecord, key_bind_t ), false );
+			ImGui::Keybind( "recorder start rec key", &GET_VARIABLE( g_variables.m_movement_rec_keystartrecord, key_bind_t ), false );
 			ImGui::Label( "stop recording" );
-			menu_widgets::keybind( "recorder stop rec key", &GET_VARIABLE( g_variables.m_movement_rec_keystoprecord, key_bind_t ), false );
+			ImGui::Keybind( "recorder stop rec key", &GET_VARIABLE( g_variables.m_movement_rec_keystoprecord, key_bind_t ), false );
 			ImGui::Label( "save route" );
-			menu_widgets::keybind( "recorder save key", &GET_VARIABLE( g_variables.m_movement_rec_keysaveroute, key_bind_t ), false );
+			ImGui::Keybind( "recorder save key", &GET_VARIABLE( g_variables.m_movement_rec_keysaveroute, key_bind_t ), false );
 			ImGui::Label( "start playback" );
-			menu_widgets::keybind( "recorder start play key", &GET_VARIABLE( g_variables.m_movement_rec_keystartplay, key_bind_t ), false );
+			ImGui::Keybind( "recorder start play key", &GET_VARIABLE( g_variables.m_movement_rec_keystartplay, key_bind_t ), false );
 			ImGui::Label( "stop playback" );
-			menu_widgets::keybind( "recorder stop play key", &GET_VARIABLE( g_variables.m_movement_rec_keystopplay, key_bind_t ), false );
+			ImGui::Keybind( "recorder stop play key", &GET_VARIABLE( g_variables.m_movement_rec_keystopplay, key_bind_t ), false );
 			ImGui::Label( "clear route" );
-			menu_widgets::keybind( "recorder clear key", &GET_VARIABLE( g_variables.m_movement_rec_keyclearrecord, key_bind_t ), false );
+			ImGui::Keybind( "recorder clear key", &GET_VARIABLE( g_variables.m_movement_rec_keyclearrecord, key_bind_t ), false );
 			if ( GET_VARIABLE( g_variables.m_movement_rec_clipper, bool ) ) {
 				ImGui::Label( "save clip" );
-				menu_widgets::keybind( "recorder clip key", &GET_VARIABLE( g_variables.m_movement_rec_keyclip, key_bind_t ), false );
+				ImGui::Keybind( "recorder clip key", &GET_VARIABLE( g_variables.m_movement_rec_keyclip, key_bind_t ), false );
 			}
 		}
 		menu_group_end( );
@@ -1351,15 +1242,9 @@ void n_menu::impl_t::tab_movement( )
 			using namespace n_movement_recorder;
 
 			static constexpr std::pair< const char*, e_action > k_actions[ ] = {
-<<<<<<< HEAD
-				{ "start recording", action_start_rec }, { "stop recording", action_stop_rec }, { "save route", action_save ,
-				{ "start playback", action_start_play }, { "stop playback", action_stop_play }, { "clear route", action_clear ,
-				{ "save clip", action_clip ,
-=======
 				{ "start recording", action_start_rec }, { "stop recording", action_stop_rec }, { "save route", action_save },
 				{ "start playback", action_start_play }, { "stop playback", action_stop_play }, { "clear route", action_clear },
 				{ "save clip", action_clip },
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			};
 
 			ImGui::BeginDisabled( !GET_VARIABLE( g_variables.m_movement_rec, bool ) );

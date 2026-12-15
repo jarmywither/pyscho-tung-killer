@@ -691,16 +691,6 @@ void n_esp::draw_player( const esp_player_t& player, const std::function< bool( 
 	}
 
 
-<<<<<<< HEAD
-=======
-	// Line of sight
-	if ( GET_VARIABLE( g_variables.m_players_line_of_sight, bool ) && player.has_los && w2s ) {
-		Vector2D a{ }, b{ };
-		if ( w2s( player.los_start, a ) && w2s( player.los_end, b ) )
-			push_line( out, ImVec2( a.x, a.y ), ImVec2( b.x, b.y ), GET_VARIABLE( g_variables.m_players_line_of_sight_color, c_color ).get_u32( alpha ), 1.5f );
-	}
-
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 }
 
 void n_esp::render_commands( ImDrawList* list, const std::vector< esp_draw_cmd_t >& cmds )

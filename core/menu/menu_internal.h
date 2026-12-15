@@ -1,14 +1,12 @@
 #pragma once
 #include "menu.h"
 #include "menu_deps.h"
-#include "menu_widgets.h"
 
 #include <shellapi.h> /* ShellExecuteA: sound_file_combo "open folder" */
 
 #include <algorithm>
 #include <array>
 #include <cstdio>
-#include <cfloat>
 #include <cstring>
 #include <filesystem>
 #include <format>
@@ -39,21 +37,7 @@ void image_path_input( const char* label, const char* hint, std::string& value, 
 
 inline void text_buffer_sync( const char* widget_id, std::string& var, char* buffer, const std::size_t buffer_size, const char* hint = nullptr )
 {
-	if ( g_gui_demo_style && ImGui::SearchItem( widget_id ) ) return;
-	bool changed=false;
-	if ( g_gui_demo_style ) {
-		const char* label_end=widget_id?widget_id:"";
-		while ( *label_end && !( label_end[0]=='#' && label_end[1]=='#' ) ) ++label_end;
-		if ( label_end != ( widget_id ? widget_id : "" ) ) ImGui::TextUnformatted( widget_id, label_end );
-		ImGui::PushID( widget_id ? widget_id : "##menu-textbox" );
-		ImGui::PushStyleVar( ImGuiStyleVar_FramePadding, ImVec2( 8.f, 4.f ) );
-		ImGui::SetNextItemWidth( -FLT_MIN );
-		changed = hint ? ImGui::InputTextWithHint( "##menu-input", hint, buffer, buffer_size )
-		               : ImGui::InputText( "##menu-input", buffer, buffer_size );
-		ImGui::PopStyleVar( );
-		ImGui::PopID( );
-	} else
-		changed = hint ? ImGui::InputTextWithHint( widget_id, hint, buffer, buffer_size ) : ImGui::InputText( widget_id, buffer, buffer_size );
+	const bool changed = hint ? ImGui::InputTextWithHint( widget_id, hint, buffer, buffer_size ) : ImGui::InputText( widget_id, buffer, buffer_size );
 	if ( changed )
 		var = buffer;
 	else if ( !ImGui::IsItemActive( ) && var != buffer ) {
@@ -66,7 +50,7 @@ inline void text_buffer_sync( const char* widget_id, std::string& var, char* buf
 	}
 }
 
-/* custom sound pick: lists *.wav in C:\rep-cs2\sounds ( play_trick_sound looks there first ), rescanned while open */
+/* custom sound pick: lists *.wav in C:\rep-cs2\sounds (same directory used by trick_sound.cpp), rescanned while open */
 inline void sound_file_combo( const char* widget_id, std::string& var )
 {
 	if ( !ImGui::BeginCombo( widget_id, var.empty( ) ? "drop .wav in C:\\rep-cs2\\sounds" : var.c_str( ) ) )
@@ -78,10 +62,10 @@ inline void sound_file_combo( const char* widget_id, std::string& var )
 	for ( const auto& e : std::filesystem::directory_iterator( dir, ec ) ) {
 		if ( !e.is_regular_file( ec ) || _wcsicmp( e.path( ).extension( ).c_str( ), L".wav" ) )
 			continue;
-		any                  = true;
+		any                    = true;
 		/* utf-8: .string( ) throws / mangles non-ansi names */
-		const std::u8string u8 = e.path( ).filename( ).u8string( );
-		const std::string name = std::string( u8.begin( ), u8.end( ) );
+		const std::u8string u8   = e.path( ).filename( ).u8string( );
+		const std::string name   = std::string( u8.begin( ), u8.end( ) );
 		if ( ImGui::Selectable( name.c_str( ), var == name ) )
 			var = name;
 	}
@@ -105,20 +89,6 @@ inline void safe_checkbox( const char* label, bool* v )
 	if ( safe && ImGui::IsItemHovered( ImGuiHoveredFlags_AllowWhenDisabled ) )
 		ImGui::SetTooltip( "safe mode enabled" );
 }
-
-struct menu_style_t {
-	const char* m_name;
-	ImU32 m_window, m_band, m_child, m_frame, m_outline, m_window_outline, m_popup, m_text, m_text_dim;
-	float m_window_rounding, m_frame_rounding, m_popup_rounding;
-	int m_font, m_font_bold;
-	bool m_gamesense; /* skeet chrome: layered border, gradient bar, icon tab strip */
-	bool m_primordial; /* primordial chrome: black 180 outer line, solid accent line, scrollbar colours */
-	bool m_clarity;    /* clarity scrollbar: grab 31, no track */
-	bool m_aventum;    /* aventum chrome: 1 px accent -> 22 gradient ring + 33 @ .5 outline outside the window */
-};
-
-extern const menu_style_t k_menu_styles[ ];
-extern const int k_menu_style_count;
 
 /* page = two scrolling columns of groups; group = header child sized to last frame's content */
 void menu_columns_begin( );

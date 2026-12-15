@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstring>
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -83,6 +84,20 @@ namespace
 		return text;
 	}
 
+	std::string csgo_dir( )
+	{
+		char path[ MAX_PATH ]{ };
+		if ( !GetModuleFileNameA( GetModuleHandleA( "client.dll" ), path, MAX_PATH ) )
+			return { };
+		std::string dir = path;
+		for ( int i = 0; i < 3; i++ ) {
+			const auto slash = dir.find_last_of( "\\/" );
+			if ( slash == std::string::npos )
+				return { };
+			dir.erase( slash );
+		}
+		return dir;
+	}
 }
 
 void* n_skins_econ::create_interface( const char* module, const char* name )
@@ -343,4 +358,66 @@ void n_skins::impl_t::init_parser( )
 	snprintf( line, sizeof( line ), "skins | item schema: %d skins, %d glove kits, %d sticker kits", static_cast< int >( this->m_parser_skins.size( ) ),
 	          static_cast< int >( this->m_parser_gloves.size( ) ), static_cast< int >( this->m_parser_stickers.size( ) ) );
 	g_console.print( line );
+}
+
+// loose files under game\csgo only ( vpk contents are the built-in agents ). csgo "models/player" .mdl = cs2 agents / characters .vmdl
+std::vector< std::string > n_utilities::impl_t::game_files( const char* sub_dir, const char* ext )
+{
+	std::vector< std::string > out{ };
+	const std::string root = csgo_dir( );
+	if ( root.empty( ) || !sub_dir || !ext )
+		return out;
+
+	std::vector< std::string > dirs{ sub_dir };
+	std::string want = ext;
+	if ( !_stricmp( sub_dir, "models/player" ) && !_stricmp( ext, ".mdl" ) ) {
+		dirs = { "agents/models", "characters/models" };
+		want = ".vmdl";
+	}
+
+	std::error_code ec{ };
+	for ( const auto& dir : dirs ) {
+		const std::filesystem::path base = root + "\\" + dir;
+		if ( !std::filesystem::exists( base, ec ) )
+			continue;
+
+		for ( auto it = std::filesystem::recursive_directory_iterator( base, ec ); !ec && it != std::filesystem::recursive_directory_iterator( );
+		      it.increment( ec ) ) {
+			if ( !it->is_regular_file( ec ) )
+				continue;
+
+			const auto u8 = it->path( ).lexically_relative( root ).generic_u8string( );
+			std::string rel( reinterpret_cast< const char* >( u8.data( ) ), u8.size( ) );
+			const std::string low = lower( rel );
+
+			if ( low.size( ) > want.size( ) + 2 && low.compare( low.size( ) - want.size( ) - 2, std::string::npos, lower( want ) + "_c" ) == 0 )
+				rel.resize( rel.size( ) - 2 );
+			else if ( !( low.size( ) > want.size( ) && low.compare( low.size( ) - want.size( ), std::string::npos, lower( want ) ) == 0 ) )
+				continue;
+
+			out.push_back( rel );
+		}
+	}
+
+	std::sort( out.begin( ), out.end( ) );
+	out.erase( std::unique( out.begin( ), out.end( ) ), out.end( ) );
+	return out;
+}
+
+// cs2 has no mdl body flag to read: filter arms / gloves / part models by name
+bool n_utilities::impl_t::is_player_mdl( const std::string& rel )
+{
+	static constexpr const char* k_parts[] = { "nohitbox", "no_hitbox", "hitbox", "cloth", "swim", "prefab", "arm",  "glove", "_lod", "gib",
+		                                       "phys",     "ragdoll",   "attach", "_part", "helmet", "hat",  "mask", "prop",  "normal", "sleeve" };
+
+	const auto slash       = rel.find_last_of( "\\/" );
+	const std::string stem = lower( rel.substr( slash == std::string::npos ? 0 : slash + 1 ) );
+	if ( stem.empty( ) || std::isdigit( static_cast< unsigned char >( stem[ 0 ] ) ) )
+		return false;
+
+	for ( const char* part : k_parts )
+		if ( stem.find( part ) != std::string::npos )
+			return false;
+
+	return true;
 }

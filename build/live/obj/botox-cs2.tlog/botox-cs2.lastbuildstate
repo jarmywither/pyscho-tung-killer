@@ -1,2 +1,2 @@
-PlatformToolSet=v143:VCToolArchitecture=Native64Bit:VCToolsVersion=14.44.35207:TargetPlatformVersion=10.0.26100.0:VcpkgTriplet=x64-windows-static-md:
-live|x64|C:\Users\yt_ZX\Downloads\rep-cs2-full-source\rep-cs2\|
+PlatformToolSet=v143:VCToolArchitecture=Native64Bit:VCToolsVersion=14.44.35207:TargetPlatformVersion=10.0.26100.0:VcpkgTriplet=x64-windows:
+live|x64|C:\Users\yt_ZX\Downloads\repcs2\rep-cs2\|

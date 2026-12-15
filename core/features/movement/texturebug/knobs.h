@@ -12,5 +12,8 @@ namespace TextureBugVars
 // Internal search budget shared by rise/head/texturebug planning; the standalone feature was removed.
 namespace AirStuckVars
 {
-	inline constexpr float SearchMs = 7.9f;
+	inline bool Enabled = false;          // "airstuck"
+	inline Keybind Key;                   // "airstuck key"
+	inline bool Silent = true;            // "silent"
+	inline constexpr float SearchMs = 7.9f;  // "search allowance", 0.5 .. 50 ms
 }

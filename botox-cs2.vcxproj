@@ -14,7 +14,7 @@
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{77bffd37-2344-48cc-9c8a-fd6a73e59e82}</ProjectGuid>
-    <RootNamespace>repcs2</RootNamespace>
+    <RootNamespace>botoxcs2</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -45,24 +45,18 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='admin|x64'">
-    <TargetName>rep-cs2_dbg</TargetName>
+    <TargetName>botox-cs2_dbg</TargetName>
     <OutDir>$(ProjectDir)build\admin\</OutDir>
     <IntDir>$(ProjectDir)build\admin\obj\</IntDir>
     <IncludePath>$(ProjectDir)ext\freetype\include;$(IncludePath)</IncludePath>
-    <LibraryPath>$(ProjectDir)ext\freetype;$(LibraryPath)</LibraryPath>
+    <LibraryPath>$(ProjectDir)ext\freetype;$(ProjectDir)ext\webview2\lib\x64;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='live|x64'">
-    <TargetName>rep-cs2</TargetName>
+    <TargetName>botox-cs2</TargetName>
     <OutDir>$(ProjectDir)build\live\</OutDir>
     <IntDir>$(ProjectDir)build\live\obj\</IntDir>
     <IncludePath>$(ProjectDir)ext\freetype\include;$(IncludePath)</IncludePath>
-    <LibraryPath>$(ProjectDir)ext\freetype;$(LibraryPath)</LibraryPath>
-  </PropertyGroup>
-  <PropertyGroup Label="Vcpkg" Condition="'$(Configuration)|$(Platform)'=='admin|x64'">
-    <VcpkgTriplet>x64-windows-static-md</VcpkgTriplet>
-  </PropertyGroup>
-  <PropertyGroup Label="Vcpkg" Condition="'$(Configuration)|$(Platform)'=='live|x64'">
-    <VcpkgTriplet>x64-windows-static-md</VcpkgTriplet>
+    <LibraryPath>$(ProjectDir)ext\freetype;$(ProjectDir)ext\webview2\lib\x64;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='admin|x64'">
     <ClCompile>
@@ -119,6 +113,7 @@
     <ClCompile Include="core\features\esp\esp_grenades.cpp" />
     <ClCompile Include="core\features\esp\esp_render.cpp" />
     <ClCompile Include="core\features\esp\inner_glow.cpp" />
+    <ClCompile Include="core\features\esp\preview_model.cpp" />
     <ClCompile Include="core\features\esp\vp_grenade.cpp" />
     <ClCompile Include="core\features\esp\vp_items.cpp" />
     <ClCompile Include="core\features\extras\chat.cpp" />
@@ -147,9 +142,12 @@
     <ClCompile Include="core\features\materials\sheen.cpp" />
     <ClCompile Include="core\features\materials\sheen_draw.cpp" />
     <ClCompile Include="core\features\materials\textures.cpp" />
+    <ClCompile Include="core\features\misc\discord_rpc.cpp" />
     <ClCompile Include="core\features\misc\misc.cpp" />
     <ClCompile Include="core\features\misc\names.cpp" />
     <ClCompile Include="core\features\misc\server_browser.cpp" />
+    <ClCompile Include="core\features\misc\team_damage.cpp" />
+    <ClCompile Include="core\features\misc\team_damage_popup.cpp" />
     <ClCompile Include="core\features\movement\air_stuck\air_stuck.cpp" />
     <ClCompile Include="core\features\movement\air_stuck\air_stuck_rise.cpp" />
     <ClCompile Include="core\features\movement\edgebug\edgebug.cpp" />
@@ -159,6 +157,7 @@
     <ClCompile Include="core\features\movement\ground\edge_jump.cpp" />
     <ClCompile Include="core\features\movement\ground\edge_stop.cpp" />
     <ClCompile Include="core\features\movement\ground\quick_stop.cpp" />
+    <ClCompile Include="core\features\movement\ground\slow_walk.cpp" />
     <ClCompile Include="core\features\movement\head_surf\head_engine.cpp" />
     <ClCompile Include="core\features\movement\head_surf\head_lips.cpp" />
     <ClCompile Include="core\features\movement\head_surf\head_surf.cpp" />
@@ -169,8 +168,10 @@
     <ClCompile Include="core\features\movement\jump\jump_bug.cpp" />
     <ClCompile Include="core\features\movement\jump\jump_common.cpp" />
     <ClCompile Include="core\features\movement\jump\long_mini_jump.cpp" />
+    <ClCompile Include="core\features\movement\ladder\fast_ladder.cpp" />
     <ClCompile Include="core\features\movement\ladder\instant_descent.cpp" />
     <ClCompile Include="core\features\movement\ladder\ladder_edge_jump.cpp" />
+    <ClCompile Include="core\features\movement\ladder\ladder_glide.cpp" />
     <ClCompile Include="core\features\movement\ladder\ladder_regrab.cpp" />
     <ClCompile Include="core\features\movement\leg_surf\accel.cpp" />
     <ClCompile Include="core\features\movement\leg_surf\acquire.cpp" />
@@ -203,12 +204,14 @@
     <ClCompile Include="core\features\movement\shared\physics_mesh.cpp" />
     <ClCompile Include="core\features\movement\shared\subtick_steps.cpp" />
     <ClCompile Include="core\features\movement\shared\trial.cpp" />
-    <ClCompile Include="core\features\movement\shared\weapon_speed.cpp" />
     <ClCompile Include="core\features\movement\shared\trick_common.cpp" />
     <ClCompile Include="core\features\movement\shared\trick_plan.cpp" />
     <ClCompile Include="core\features\movement\shared\trick_sound.cpp" />
+    <ClCompile Include="core\features\movement\shared\weapon_speed.cpp" />
     <ClCompile Include="core\features\movement\strafe\advanced_strafe.cpp" />
     <ClCompile Include="core\features\movement\strafe\auto_strafe.cpp" />
+    <ClCompile Include="core\features\movement\strafe\legit_strafe.cpp" />
+    <ClCompile Include="core\features\movement\strafe\null_strafes.cpp" />
     <ClCompile Include="core\features\movement\strafe\snap_tap.cpp" />
     <ClCompile Include="core\features\movement\strafe\strafe_common.cpp" />
     <ClCompile Include="core\features\movement\texturebug\texturebug.cpp" />
@@ -219,16 +222,22 @@
     <ClCompile Include="core\features\oldhuds\gta.cpp" />
     <ClCompile Include="core\features\oldhuds\oldhuds.cpp" />
     <ClCompile Include="core\features\oldhuds\urt.cpp" />
+    <ClCompile Include="core\features\practice\dist_calc.cpp" />
+    <ClCompile Include="core\features\practice\points_hud.cpp" />
     <ClCompile Include="core\features\practice\practice.cpp" />
     <ClCompile Include="core\features\practice\recorder.cpp" />
     <ClCompile Include="core\features\prediction\air_probe.cpp" />
     <ClCompile Include="core\features\prediction\prediction.cpp" />
     <ClCompile Include="core\features\prediction\run_command_trial.cpp" />
     <ClCompile Include="core\features\scaleform\sf.cpp" />
+    <ClCompile Include="core\features\screen\ambient_occlusion.cpp" />
     <ClCompile Include="core\features\screen\bloom.cpp" />
     <ClCompile Include="core\features\screen\color_correction.cpp" />
     <ClCompile Include="core\features\screen\draw_hook.cpp" />
     <ClCompile Include="core\features\screen\fx.cpp" />
+    <ClCompile Include="core\features\screen\hud_point.cpp" />
+    <ClCompile Include="core\features\screen\motion_blur.cpp" />
+    <ClCompile Include="core\features\screen\scene_depth.cpp" />
     <ClCompile Include="core\features\screen\screen.cpp" />
     <ClCompile Include="core\features\screen\screen_blur.cpp" />
     <ClCompile Include="core\features\skins\skins.cpp" />
@@ -295,6 +304,7 @@
     <ClCompile Include="core\menu\menu_vp_surface.cpp" />
     <ClCompile Include="core\menu\menu_vp_weather.cpp" />
     <ClCompile Include="core\menu\menu_vp_world.cpp" />
+    <ClCompile Include="core\menu\minesweeper.cpp" />
     <ClCompile Include="core\renderer\drawing.cpp" />
     <ClCompile Include="core\renderer\render.cpp" />
     <ClCompile Include="core\renderer\renderer.cpp" />
@@ -397,10 +407,17 @@
     <ClInclude Include="core\features\esp\esp_weapons.h" />
     <ClInclude Include="core\features\esp\inner_glow.h" />
     <ClInclude Include="core\features\esp\inner_glow_vtex.h" />
+    <ClInclude Include="core\features\esp\preview_anim_data.h" />
+    <ClInclude Include="core\features\esp\preview_model.h" />
+    <ClInclude Include="core\features\esp\preview_model_data.h" />
+    <ClInclude Include="core\features\esp\preview_pose.h" />
+    <ClInclude Include="core\features\esp\preview_projection.h" />
     <ClInclude Include="core\features\esp\vp_grenade.h" />
     <ClInclude Include="core\features\esp\vp_items.h" />
     <ClInclude Include="core\features\extras\extras.h" />
+    <ClInclude Include="core\features\extras\chat_send_core.h" />
     <ClInclude Include="core\features\extras\media.h" />
+    <ClInclude Include="core\features\extras\media_audio_bands.h" />
     <ClInclude Include="core\features\extras\media_file.h" />
     <ClInclude Include="core\features\extras\media_kopuz.h" />
     <ClInclude Include="core\features\extras\net.h" />
@@ -413,7 +430,6 @@
     <ClInclude Include="core\features\hud\airflow_data.h" />
     <ClInclude Include="core\features\hud\hud.h" />
     <ClInclude Include="core\features\hud\kamibebra_gif_data.h" />
-    <ClInclude Include="core\features\hud\rep_logo_mask.h" />
     <ClInclude Include="core\features\hud\mc_xp_orb.h" />
     <ClInclude Include="core\features\hud\spectator_shim.h" />
     <ClInclude Include="core\features\hud\vgui_font.h" />
@@ -430,6 +446,7 @@
     <ClInclude Include="core\features\movement\air_stuck\air_log.h" />
     <ClInclude Include="core\features\movement\air_stuck\air_stuck.h" />
     <ClInclude Include="core\features\movement\edgebug\eb_logic.h" />
+    <ClInclude Include="core\features\movement\edgebug\eb_scout.h" />
     <ClInclude Include="core\features\movement\fireman\command.h" />
     <ClInclude Include="core\features\movement\fireman\diagnostics.h" />
     <ClInclude Include="core\features\movement\fireman\geometry.h" />
@@ -460,6 +477,7 @@
     <ClInclude Include="core\features\movement\shared\physics\native.h" />
     <ClInclude Include="core\features\movement\shared\physics\physics.h" />
     <ClInclude Include="core\features\movement\shared\physics_mesh.h" />
+    <ClInclude Include="core\features\movement\shared\step_yaw.h" />
     <ClInclude Include="core\features\movement\shared\trick_common.h" />
     <ClInclude Include="core\features\movement\shared\trick_plan.h" />
     <ClInclude Include="core\features\movement\strafe\advanced_strafe.h" />
@@ -488,6 +506,7 @@
     <ClInclude Include="core\features\practice\approach_plan.h" />
     <ClInclude Include="core\features\practice\practice.h" />
     <ClInclude Include="core\features\prediction\air_probe.h" />
+    <ClInclude Include="core\features\prediction\exact_start.h" />
     <ClInclude Include="core\features\prediction\net_queue.h" />
     <ClInclude Include="core\features\prediction\prediction.h" />
     <ClInclude Include="core\features\prediction\run_command_trial.h" />
@@ -495,6 +514,7 @@
     <ClInclude Include="core\features\scaleform\sf_scripts.h" />
     <ClInclude Include="core\features\screen\draw_hook.h" />
     <ClInclude Include="core\features\screen\fx.h" />
+    <ClInclude Include="core\features\screen\motion_blur_math.h" />
     <ClInclude Include="core\features\skins\agent_models.inc" />
     <ClInclude Include="core\features\skins\kit_colors.inc" />
     <ClInclude Include="core\features\skins\kit_owners.inc" />
@@ -555,8 +575,10 @@
     <ClInclude Include="core\menu\menu_esp_preview.h" />
     <ClInclude Include="core\menu\menu_esp_state.h" />
     <ClInclude Include="core\menu\menu_internal.h" />
+    <ClInclude Include="core\menu\minesweeper.h" />
     <ClInclude Include="core\menu\names_pure.h" />
     <ClInclude Include="core\menu\particle_shapes.h" />
+    <ClInclude Include="core\menu\screen_image_pure.h" />
     <ClInclude Include="core\menu\websurf_math.h" />
     <ClInclude Include="core\renderer\drawing.h" />
     <ClInclude Include="core\renderer\render.h" />
@@ -584,6 +606,8 @@
     <ClInclude Include="ext\fonts\sf_pro_display_semibold.h" />
     <ClInclude Include="ext\fonts\sf_ui_display_semibold.h" />
     <ClInclude Include="ext\fonts\spectator_fonts.h" />
+    <ClInclude Include="ext\fonts\fontello_font.h" />
+    <ClInclude Include="ext\fonts\fontello_sidebar_icon.h" />
     <ClInclude Include="ext\fonts\sunflower_medium.h" />
     <ClInclude Include="ext\freetype\include\dlg\dlg.h" />
     <ClInclude Include="ext\freetype\include\dlg\output.h" />

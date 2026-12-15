@@ -4,6 +4,8 @@
 #include "../../ext/fonts/mc_font_ttf.h"
 #include "../../ext/fonts/primordial_roboto.h"
 #include "../../ext/fonts/spectator_fonts.h"
+#include "../../ext/fonts/fontello_font.h"
+#include "../../ext/fonts/fontello_sidebar_icon.h"
 #include "../../ext/imgui/helpers/fonts.h"
 #include "../../ext/imgui/imgui.h"
 #include "../../ext/imgui/imgui_freetype.h"
@@ -525,6 +527,20 @@ static bool build_fonts( font_set_t& set, const font_request_t& request )
 		atlas->AddFontFromMemoryCompressedTTF( verdana_bold_compressed_data, verdana_bold_compressed_size, 11.f, &verdana_font_config );
 	merge_extended_glyphs( atlas,11.f, verdana_font_config.FontBuilderFlags, e_glyph_tier::glyph_tier_full );
 
+	/* Cloude's basim33 family is embedded as immutable TTF data. Preserve Latin glyph coverage and merge the same
+	   extended-system glyph tiers used by the other UI fonts, so user-provided names remain readable. */
+	ImFontConfig cloude_font_config = { };
+	cloude_font_config.FontDataOwnedByAtlas = false;
+	fonts[ e_font_names::font_name_cloude_regular_16 ] = atlas->AddFontFromMemoryTTF(
+		const_cast< unsigned char* >( cloude_regular_ttf ), static_cast< int >( sizeof( cloude_regular_ttf ) ), 16.f, &cloude_font_config );
+	merge_extended_glyphs( atlas, 16.f, cloude_font_config.FontBuilderFlags, e_glyph_tier::glyph_tier_full );
+
+	cloude_font_config = { };
+	cloude_font_config.FontDataOwnedByAtlas = false;
+	fonts[ e_font_names::font_name_cloude_bold_16 ] = atlas->AddFontFromMemoryTTF(
+		const_cast< unsigned char* >( cloude_bold_ttf ), static_cast< int >( sizeof( cloude_bold_ttf ) ), 16.f, &cloude_font_config );
+	merge_extended_glyphs( atlas, 16.f, cloude_font_config.FontBuilderFlags, e_glyph_tier::glyph_tier_full );
+
 	fonts[ e_font_names::font_name_indicator_29 ] =
 		atlas->AddFontFromMemoryCompressedTTF( verdana_bold_compressed_data, verdana_bold_compressed_size, 29.f );
 	merge_extended_glyphs( atlas,29.f, 0, e_glyph_tier::glyph_tier_basic );
@@ -576,6 +592,28 @@ static bool build_fonts( font_set_t& set, const font_request_t& request )
 	                    ImGuiFreeTypeBuilderFlags::ImGuiFreeTypeBuilderFlags_Bitmap | ImGuiFreeTypeBuilderFlags::ImGuiFreeTypeBuilderFlags_LightHinting );
 	fonts[ e_font_names::font_name_kamibebra_22 ] =
 		add_donor_font( rubik_regular, sizeof( rubik_regular ), 22.f, ImGuiFreeTypeBuilderFlags::ImGuiFreeTypeBuilderFlags_Bitmap, false );
+
+	/* Rido's sidebar glyphs are supplied as tiny, dedicated TTFs in the source archive. */
+	ImFontConfig kamibebra_icon_config = { };
+	kamibebra_icon_config.FontDataOwnedByAtlas = false;
+	kamibebra_icon_config.PixelSnapH = true;
+	kamibebra_icon_config.OversampleH = 5;
+	kamibebra_icon_config.OversampleV = 1;
+	kamibebra_icon_config.FontBuilderFlags = ImGuiFreeTypeBuilderFlags::ImGuiFreeTypeBuilderFlags_Bitmap;
+	fonts[ e_font_names::font_name_kamibebra_icon_14 ] = atlas->AddFontFromMemoryTTF(
+		const_cast< unsigned char* >( fontello_compressed_data ), static_cast< int >( sizeof( fontello_compressed_data ) ), 14.f,
+		&kamibebra_icon_config, atlas->GetGlyphRangesDefault( ) );
+
+	static const ImWchar kamibebra_sidebar_glyphs[ ] = { 0xE52F, 0xE52F, 0xF093, 0xF093, 0xF0C0, 0xF0C0, 0xF1DE, 0xF1DE, 0 };
+	kamibebra_icon_config = { };
+	kamibebra_icon_config.FontDataOwnedByAtlas = false;
+	kamibebra_icon_config.PixelSnapH = true;
+	kamibebra_icon_config.OversampleH = 5;
+	kamibebra_icon_config.OversampleV = 1;
+	kamibebra_icon_config.FontBuilderFlags = ImGuiFreeTypeBuilderFlags::ImGuiFreeTypeBuilderFlags_Bitmap;
+	fonts[ e_font_names::font_name_kamibebra_sidebar_icon_14 ] = atlas->AddFontFromMemoryTTF(
+		const_cast< unsigned char* >( fontello_sidebar_icon_compressed_data ), static_cast< int >( sizeof( fontello_sidebar_icon_compressed_data ) ), 14.f,
+		&kamibebra_icon_config, kamibebra_sidebar_glyphs );
 
 	fonts[ e_font_names::font_name_cumhacck_35 ] =
 		atlas->AddFontFromMemoryCompressedTTF( verdana_bold_compressed_data, verdana_bold_compressed_size, 35.f, &tahoma_font_config );

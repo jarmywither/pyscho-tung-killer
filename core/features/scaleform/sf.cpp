@@ -12,11 +12,11 @@
 
 /* scaleform hud = USELESSSRCCODE\scaleform-hud-cs2-main + csgo moi v2 art / hint / spectator weapon ( tools/sf_moi_art.py ). its js
    ( js/*.js, packed + off-tracked by tools/sf_pack.py ) restyles the stock cs2 hud in the CSGOHud context; art loads through its
-   file://{hud}/ ParseImageURL hook from C:\rep-cs2\scaleform, filled from botox-assets */
+   file://{hud}/ ParseImageURL hook from C:\botox-cs2\scaleform, filled from botox-assets */
 namespace
 {
 	constexpr const char* k_scheme  = "file://{hud}/";
-	constexpr const char* k_art_dir = "C:\\rep-cs2\\scaleform";
+	constexpr const char* k_art_dir = "C:\\botox-cs2\\scaleform";
 	constexpr const char* k_art_url = "https://raw.githubusercontent.com/gumballpanties-sudo/botox-assets/main/scaleform/hud/";
 	constexpr const char* k_parse_image_url_sig = "40 53 57 41 56 48 81 EC 40 04 00 00"; // tools/sf_pack.py --check keeps it unique
 	constexpr std::uint64_t k_load_delay = 1500; // donor loadDelay: hud panel must stay the same this long
@@ -44,7 +44,7 @@ namespace
 	std::atomic< int > g_art{ art_idle };
 	std::atomic< int > g_art_missing{ 0 }, g_art_failed{ 0 };
 
-	/* worker: only art not on disk yet ( delete C:\rep-cs2\scaleform to pull a botox-assets update ) */
+	/* worker: only art not on disk yet ( delete C:\botox-cs2\scaleform to pull a botox-assets update ) */
 	void fetch_art( )
 	{
 		for ( const char* name : sf_scripts::k_art_files ) {
@@ -138,7 +138,7 @@ void f_sfmoi::on_paint( )
 
 	int expected = art_idle;
 	if ( g_art.compare_exchange_strong( expected, art_fetching ) ) {
-		CreateDirectoryA( "C:\\rep-cs2", nullptr );
+		CreateDirectoryA( "C:\\botox-cs2", nullptr );
 		CreateDirectoryA( k_art_dir, nullptr );
 		std::thread( fetch_art ).detach( );
 	}

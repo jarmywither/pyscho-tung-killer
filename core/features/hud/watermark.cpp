@@ -5,6 +5,7 @@ void n_misc::impl_t::on_end_scene( )
 {
 	this->draw_watermark( );
 	this->draw_watermark_gif( );
+	this->draw_screen_images( );
 
 	if ( !g_ctx.m_local || !g_interfaces.m_engine_client->is_in_game( ) || g_ctx.m_local->get_observer_mode( ) == 1 )
 		return;

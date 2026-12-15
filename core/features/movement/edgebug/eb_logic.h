@@ -40,14 +40,9 @@ namespace EdgeBugLogic
 	{
 		if ( !std::isfinite( vz0 ) || !std::isfinite( vz ) || !std::isfinite( g ) || !std::isfinite( speed0 ) || !std::isfinite( speed ) || g <= 0.f )
 			return false;
-<<<<<<< HEAD
 		const float vertical_tolerance = enhanced ? std::clamp( g * 0.45f, 1.f, 4.f ) : std::max( 1.f, -vz0 * 0.25f );
 		const float speed_retention  = enhanced ? 0.40f : 0.50f;
 		return vz < 1.f - g && vz > -g - vertical_tolerance && speed > 1.f && speed >= speed0 * speed_retention;
-=======
-		const float vertical_tolerance = enhanced ? std::clamp( g * 0.35f, 1.f, 3.f ) : std::max( 1.f, -vz0 * 0.25f );
-		return vz < 1.f - g && vz > -g - vertical_tolerance && speed > 1.f && speed >= speed0 * 0.5f;
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	}
 	// a run may rise before it falls ( search while rising ); up again after it fell = bounced, over
 	inline bool run_over( bool grounded, float vz, bool& fell )
@@ -117,20 +112,13 @@ namespace EdgeBugLogic
 		{ 0.40f, 0.f, 0.f, 2.2f },  { 0.30f, 0.f, 0.f, 2.0f },  { 1.50f, 0.f, 0.f, 4.5f },
 		{ 2.00f, 0.f, 0.f, 5.5f },  { 0.25f, 0.f, 0.f, 1.8f },  { 2.50f, 0.f, 0.f, 6.0f },
 		{ 0.20f, 0.f, 0.f, 1.5f },  { 3.00f, 0.f, 0.f, 7.0f },  { 4.00f, 0.f, 0.f, 9.0f },
-<<<<<<< HEAD
 		{ 5.00f, 0.f, 0.f, 10.5f }, { 0.15f, 0.f, 0.f, 1.2f }, { 6.00f, 0.f, 0.f, 11.0f },
-=======
-		{ 5.00f, 0.f, 0.f, 10.5f },
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	};
 	inline constexpr AbsBand k_enhanced_abs[] = {
 		{ 20.f, 10.f }, { 4.f, 2.5f },  { 35.f, 13.f },  { 55.f, 18.f }, { 75.f, 23.f },
 		{ 3.f, 2.0f },  { 90.f, 28.f }, { 100.f, 32.f }, { 2.5f, 1.5f }, { 110.f, 35.f },
 		{ 120.f, 38.f },{ 2.0f, 1.2f }, { 1.0f, 0.8f },  { 130.f, 22.f },{ 140.f, 24.f },
-<<<<<<< HEAD
 		{ 0.5f, 0.8f }, { 150.f, 26.f }, { 160.f, 28.f },
-=======
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	};
 	inline constexpr GravBand k_edge_grav[] = { { 0.f, 0.f, 12.f, 4.5f }, { 0.f, 0.f, 18.f, 6.5f } };
 	inline constexpr AbsBand k_edge_abs[] = {
@@ -140,18 +128,12 @@ namespace EdgeBugLogic
 	inline constexpr ChgBand k_enhanced_chg[] = {
 		{ 15.f, 20.f, 11.f }, { 25.f, 35.f, 15.f }, { 40.f, 50.f, 20.f }, { 10.f, 15.f, 8.f },
 		{ 35.f, 45.f, 18.f }, { 50.f, 60.f, 23.f }, { 60.f, 70.f, 25.f }, { 80.f, 85.f, 30.f },
-<<<<<<< HEAD
 		{ 20.f, 30.f, 12.f }, { 90.f, 95.f, 32.f }, { 100.f, 105.f, 34.f },
-=======
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	};
 	inline constexpr RatioBand k_enhanced_ratio[] = {
 		{ 0.30f, 15.f }, { 0.20f, 10.f }, { 0.15f, 8.f }, { 0.25f, 12.f },
 		{ 0.18f, 9.f },  { 0.12f, 7.f },  { 0.08f, 5.f }, { 0.05f, 3.f },
-<<<<<<< HEAD
 		{ 0.22f, 10.f }, { 0.10f, 6.f }, { 0.03f, 2.f },
-=======
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	};
 	inline constexpr AbsBand k_enhanced_rise[] = { { 30.f, 18.f }, { 45.f, 28.f } };
 
@@ -161,11 +143,7 @@ namespace EdgeBugLogic
 	{
 		float vz0 = 0.f, vz = 0.f, g = 6.25f;
 		bool was_falling = false, on_ground = false;
-<<<<<<< HEAD
 		int mode = 0; // 0 normal 1 enhanced 2 ebanat 3 hybrid
-=======
-		int mode = 0; // 0 normal 1 enhanced 2 ebanat
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	};
 
 	template < class NearEdge, class SteepRing, class OnSlant >
@@ -187,7 +165,6 @@ namespace EdgeBugLogic
 				return true;
 			return vz0 < -g * 0.7f && std::round( vz ) == -std::round( g );
 		}
-<<<<<<< HEAD
 		if ( c.mode == 3 ) {
 			// Hybrid: run normal + enhanced + ebanat checks, return true if any hits
 			bool normal_hit = false, enhanced_hit = false, ebanat_hit = false;
@@ -216,8 +193,6 @@ namespace EdgeBugLogic
 			if ( vz0 < -g + 0.25f && vz0 < vz && vz < -g + 0.25f && !steep_ring( ) ) ebanat_hit = true;
 			return normal_hit || enhanced_hit || ebanat_hit;
 		}
-=======
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		const float change = std::fabs( vz - vz0 );
 		const float ratio  = vz0 != 0.f ? std::fabs( vz / vz0 ) : 0.f;
 		const bool bands   = [ & ] {
@@ -388,4 +363,98 @@ namespace EdgeBugLogic
 		out.max_sims = std::clamp( std::max( static_cast< int >( ipt * 1000000.0 * out.share / 8.0 ), run_ticks * ( mode >= 1 ? 6 : 4 ) ), 16, 2048 );
 		return out;
 	}
+
+	// ---- lip exit ( fam 8 late / 9 hook ): an eb = hull hits the lip's top mid-tick then slides off the edge before the
+	// ground check, so the window is ( rest of tick ) x speed OUT across the edge. Lip refine pushes only the first ticks:
+	// small out speed from inside, and from outside it crosses moving IN ( lands, never an eb ).
+	// late ( base lands ): coast, push out the last `amt` ticks before contact tick n. hook ( base misses ): push in the
+	// first `amt` ticks, out after. Tick i: + out duty, - in duty, 0 keys untouched ----
+	inline float exit_push( int kind, float amt, float n, int i )
+	{
+		const float t = static_cast< float >( i );
+		if ( kind == 1 )
+			return std::clamp( t + 1.f - ( n - amt ), 0.f, 1.f );
+		return t < std::ceil( amt ) ? -std::min( 1.f, amt - t ) : 1.f;
+	}
+	// out side ( + = right of the path ) from the lip target's lateral offset: on the platform = toward the lip, in the air
+	// beside it = away. 0 = no target, try both
+inline float exit_out_side( float target_off, bool inside )
+{
+	if ( std::fabs( target_off ) < 1.f )
+		return 0.f;
+	return ( target_off > 0.f ) == inside ? 1.f : -1.f;
+}
+
+// ---- run memo: one search's finished runs. Same root + same keys every tick = same sim, so a run whose keys follow a
+// finished one to its end is that run again ----
+template < class Key, class State >
+struct RunMemo
+{
+	struct Run
+	{
+		std::size_t first = 0;
+		int len = 0, contact = -1;
+		float contact_z = 0.f;
+	};
+	std::vector< Run > runs;
+	std::vector< Key > keys;
+	std::vector< int > pending;
+	std::vector< State > states;
+	std::vector< int > alive;
+	std::size_t open = 0;
+
+	void clear( )
+	{
+		runs.clear( );
+		open = 0;
+		start( );
+	}
+	// recording: start, key( ) at the top of tick i, state( ) after it, finish
+	void start( )
+	{
+		keys.resize( open );
+		pending.resize( open );
+		states.resize( open );
+	}
+	void key( const Key& k, int pend )
+	{
+		keys.push_back( k );
+		pending.push_back( pend );
+	}
+	void state( const State& s ) { states.push_back( s ); }
+	// natural = the run ended on its own ( budget / fault cut runs have no outcome to reuse )
+	void finish( bool natural, int contact, float contact_z )
+	{
+		const int len = static_cast< int >( states.size( ) - open );
+		if ( !natural || len <= 0 || keys.size( ) != states.size( ) ) {
+			start( );
+			return;
+		}
+		runs.push_back( { open, len, contact, contact_z } );
+		open = states.size( );
+	}
+
+	// replay: per tick i, ended( i ) first ( a live run stopped before tick i: this one does too ), then before( i ) /
+	// pending_at( i ) to build tick i's keys from, follow( ) keeps the runs with those keys ( false = a new run )
+	void replay( )
+	{
+		alive.clear( );
+		for ( int r = 0; r < static_cast< int >( runs.size( ) ); r++ )
+			alive.push_back( r );
+	}
+	const Run* ended( int i ) const
+	{
+		for ( const int r : alive )
+			if ( runs[ r ].len == i )
+				return &runs[ r ];
+		return nullptr;
+	}
+	const State& before( int i ) const { return states[ runs[ alive[ 0 ] ].first + i - 1 ]; }
+	int pending_at( int i ) const { return pending[ runs[ alive[ 0 ] ].first + i ]; }
+	bool follow( int i, const Key& k )
+	{
+		std::erase_if( alive, [ & ]( const int r ) { return !( keys[ runs[ r ].first + i ] == k ); } );
+		return !alive.empty( );
+	}
+};
 }

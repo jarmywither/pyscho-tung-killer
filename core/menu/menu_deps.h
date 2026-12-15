@@ -14,6 +14,7 @@
 
 #include "../../ext/imgui/imgui.h"
 #include "../../ext/imgui/imgui_internal.h"
+#include "screen_image_pure.h"
 #include "../config/console.h"
 #include "../config/variables.h"
 #include "../renderer/render.h"
@@ -60,6 +61,8 @@ namespace n_utilities
 	struct impl_t {
 		int create_thread( unsigned long __stdcall function( void* ), void* parameter );
 		std::string truncate_utf8( const std::string& text, size_t max_bytes );
+		std::vector< std::string > game_files( const char* sub_dir, const char* ext );
+		bool is_player_mdl( const std::string& rel );
 	};
 }
 inline n_utilities::impl_t g_utilities{ };
@@ -96,6 +99,11 @@ namespace n_misc
 
 	std::vector< std::string > split_cvars( const std::string& value, char separator );
 	void exec_cvars( );
+
+	std::vector< n_screen_image::image_t >& screen_images( const std::string& text );
+	void screen_images_commit( std::string& text );
+	bool screen_image_info( const std::string& path, int& width, int& height, int& frames );
+	void screen_image_reload( const std::string& path );
 
 
 	struct world_texture_preset_t {

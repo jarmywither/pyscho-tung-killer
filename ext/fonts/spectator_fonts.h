@@ -20,3 +20,5 @@
 #include "pt_root_ui_bold.h"
 #include "dna_clarity_icon.h"
 #include "montserrat_medium_italic.h"
+#include "cloude_regular.h"
+#include "cloude_bold.h"

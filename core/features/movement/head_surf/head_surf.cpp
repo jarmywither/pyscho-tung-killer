@@ -753,11 +753,7 @@ namespace
         if(!result.Ok||result.Landed)return false;
         const auto& normal=previousNormal?*previousNormal:(search.pPlane?search.pPlane->Normal:State.PlaneNormal);
         if(!head_policy::safe(search.Velocity.x,search.Velocity.y,result.Velocity.x,result.Velocity.y,normal.x,normal.y,minimum))return false;
-<<<<<<< HEAD
-        if(!Variables::Misc::HeadSurfReverse&&
-=======
         if(!Variables::Misc::HeadSurfReverseBrake&&
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
            !head_policy::travel(search.Velocity.x,search.Velocity.y,result.Velocity.x,result.Velocity.y,normal.x,normal.y)){
             return false;
         }
@@ -1010,11 +1006,7 @@ namespace
 		if (!result.Ok || result.Landed || !(-lip.SinkLimit <= result.Velocity.z) || !(result.Velocity.z - lip.FreeVelocityZ >= 1.f))
 			return false;
 
-<<<<<<< HEAD
-        if(!Variables::Misc::HeadSurfReverse&&
-=======
         if(!Variables::Misc::HeadSurfReverseBrake&&
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
            !head_policy::travel(search.Velocity.x,search.Velocity.y,result.Velocity.x,result.Velocity.y,lip.NormalX,lip.NormalY)){
             ++lip.Braked;return false;
         }
@@ -1067,11 +1059,7 @@ namespace
         const auto result=RunTrial(search,plan,0.f);
         if(!result.Ok)return "unproductive lip approach declined: trial";
         const bool travel=!result.Landed&&
-<<<<<<< HEAD
-            (Variables::Misc::HeadSurfReverse||head_policy::travel(search.Velocity.x,search.Velocity.y,
-=======
             (Variables::Misc::HeadSurfReverseBrake||head_policy::travel(search.Velocity.x,search.Velocity.y,
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
                 result.Velocity.x,result.Velocity.y,lip.NormalX,lip.NormalY));
         if(!travel)return result.Landed?"unproductive lip approach declined: lands":"unproductive lip approach declined: travel";
         const bool support=LipFaceContinues(search,lip,result);
@@ -2123,11 +2111,7 @@ namespace
 		in.Trace = TraceRail;
 		in.NextAt = EvaluateRailNext;
 		in.KeepSpeed = 0.6;
-<<<<<<< HEAD
-        in.PreserveProgress=true;in.AllowEndBrake=Variables::Misc::HeadSurfReverse;
-=======
         in.PreserveProgress=true;in.AllowEndBrake=Variables::Misc::HeadSurfReverseBrake;
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		in.HoldCeil = head_policy::HOLD_CEIL;
 		in.Head = true;
 
@@ -3362,11 +3346,7 @@ namespace MovementInternal
 		CCSPlayerController* pController = Globals::LocalPlayerController;
 		const uintptr_t pawn = reinterpret_cast<uintptr_t>(pPawn);
 		const uintptr_t services = pPawn ? Read<uintptr_t>(pawn, Field("C_BasePlayerPawn", "m_pMovementServices"), 0) : 0;
-<<<<<<< HEAD
-		const bool advanced = Variables::Misc::HeadSurf && Variables::Misc::HeadSurfKey.IsActive() && pCommand &&
-=======
 		const bool advanced = Variables::Misc::HeadSurfAdvanced && Variables::Misc::HeadSurf && Variables::Misc::HeadSurfKey.IsActive() && pCommand &&
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			pCommand->CSGOUserCmd.BaseUserCmd && pController && services && pPawn->IsEntityAlive() && !EdgeBugActive && !EdgeSkipActive && !PixelSurfActive && !RiseBugActive && !TextureBugActive;
 		if (!advanced)
 		{
@@ -3393,11 +3373,7 @@ namespace MovementInternal
 		SeamCommand = -1;
 		const unsigned actor = static_cast<unsigned>(pawn ^ (pawn >> 32));
 		const unsigned sequence = pCommand->CommandNumber;
-<<<<<<< HEAD
-		Advanced.budget.begin(actor, sequence, 9.0);  // advanced head surf always enabled, fixed 9ms budget
-=======
 		Advanced.budget.begin(actor, sequence, std::clamp(static_cast<double>(Variables::Misc::HeadSurfAdvancedMs), 1.0, 50.0));
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 		// head first unless the seam rides: the seam burns its whole allowance, so seam-first (odd) cmds left the head ~1 ms
 		// (log 21:28: 24 head misses "time budget cut", class A runs lost the hold cmd after the catch)
@@ -3445,11 +3421,7 @@ namespace MovementInternal
 			const double began = AirModel::Clock();
 			tb::stage_edgesurf();
 			original.Restore(pCommand);
-<<<<<<< HEAD
-			const auto found = tb::solve_edgesurf(pCommand, pPawn, reinterpret_cast<void*>(services), pController, actor, sequence, allowance, Variables::Misc::HeadSurfReverse);
-=======
 			const auto found = tb::solve_edgesurf(pCommand, pPawn, reinterpret_cast<void*>(services), pController, actor, sequence, allowance, Variables::Misc::HeadSurfReverseBrake);
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			original.Restore(pCommand);
 			seamHit = found.hit;
 			seam = { found.owns && !found.fault, found.holding && found.quality >= 2 ? 3 : found.quality >= 2 ? 2 : 1,
@@ -3579,19 +3551,11 @@ namespace MovementInternal
 		if (!Variables::Misc::HeadSurf)
 			return;
 
-<<<<<<< HEAD
-		if (true)  // show surfs always draws lines
-			HeadLips::Draw();
-
-		// the simple picture is the lines alone
-		if (!Variables::Misc::HeadSurfShowSurfs || GetTickCount64() >= State.DrawUntil)
-=======
 		if (Variables::Misc::HeadSurfLines)
 			HeadLips::Draw();
 
 		// the simple picture is the lines alone
 		if (!Variables::Misc::HeadSurfVisualise || Variables::Misc::HeadSurfSimple || GetTickCount64() >= State.DrawUntil)
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			return;
 
 		const Colors color = State.ShownHit ? Colors(255, 210, 60, 255) : Colors(91, 214, 128, 255);
@@ -3680,15 +3644,10 @@ void reset_air_stuck_head(){wallbug_controller.reset();wallbug_normal={};wallbug
 void scan_air_stuck_lips(CUserCmd* cmd)
 {
     if(!cmd)return;
-<<<<<<< HEAD
-    const bool lines=true;  // show surfs always draws lines
-    ScanLips(cmd);
-=======
     const bool lines=Variables::Misc::HeadSurfLines;
     if(!Variables::Misc::HeadSurf)Variables::Misc::HeadSurfLines=false;
     ScanLips(cmd);
     Variables::Misc::HeadSurfLines=lines;
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 }
 bool write_air_stuck_head(CUserCmd* cmd)
 {

@@ -67,6 +67,7 @@ void MoveVars::Sync( )
 	RiseBugSimple    = On( g_variables.m_mv_rise_bug_simple );
 	RiseBugDistance  = Int( g_variables.m_mv_rise_bug_distance, 100, 2000 );
 	RiseBugMinLength = Int( g_variables.m_mv_rise_bug_min_length, 0, 500 );
+	RiseBugShowSurfs = On( g_variables.m_mv_rise_bug_show_surfs );
 
 	HeadSurf = On( g_variables.m_mv_head_surf );
 	Bind( HeadSurfKey, g_variables.m_mv_head_surf_key );
@@ -78,6 +79,14 @@ void MoveVars::Sync( )
 	HeadSurfAdvanced     = On( g_variables.m_mv_head_surf_advanced );
 	HeadSurfAdvancedMs   = Flt( g_variables.m_mv_head_surf_advanced_ms, 1.f, 50.f );
 	HeadSurfDuckPose     = On( g_variables.m_mv_head_surf_duck_pose );
+	HeadSurfReverse      = On( g_variables.m_mv_head_surf_reverse );
+
+	HeadSurfShowSurfs    = On( g_variables.m_mv_head_surf_show_surfs );
+
+	LegBounce            = On( g_variables.m_mv_leg_bounce );
+	Bind( LegBounceKey, g_variables.m_mv_leg_bounce_key );
+	HeadBounce           = On( g_variables.m_mv_head_bounce );
+	Bind( HeadBounceKey, g_variables.m_mv_head_bounce_key );
 
 	FiremanVars::Enabled     = On( g_variables.m_mv_fireman );
 	FiremanVars::SidesOnly   = On( g_variables.m_mv_fireman_sides_only );

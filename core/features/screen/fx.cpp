@@ -401,14 +401,22 @@ namespace
 	}
 }
 
-bool n_fx::begin_frame( frame_t& frame )
+bool n_fx::begin_frame( frame_t& frame, ID3D11DeviceContext* context, ID3D11RenderTargetView* rtv )
 {
 	if ( !acquire( ) )
 		return false;
 
-	g_context->OMGetRenderTargets( 1, &frame.m_rtv, nullptr );
-	if ( !frame.m_rtv )
-		return false;
+	if ( context )
+		g_context = context;
+
+	if ( rtv ) {
+		frame.m_rtv = rtv;
+		frame.m_rtv->AddRef( );
+	} else {
+		g_context->OMGetRenderTargets( 1, &frame.m_rtv, nullptr );
+		if ( !frame.m_rtv )
+			return false;
+	}
 
 	return fill_frame( frame, g_context );
 }

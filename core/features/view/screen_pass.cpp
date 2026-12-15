@@ -138,3 +138,13 @@ void n_view::screen_release( )
 	g_low.release( );
 	g_spoof_copy.release( );
 }
+
+bool view_flip_wanted( )
+{
+	return false;
+}
+
+bool view_flip_hud_point( n_fx::frame_t& frame )
+{
+	return false;
+}

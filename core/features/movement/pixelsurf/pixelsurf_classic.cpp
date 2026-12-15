@@ -1,7 +1,6 @@
 #include "../shared/air_model.h"
 #include "../leg_surf/knobs.h"
 #include "../leg_surf/leg_surf_internal.h"
-#include "../../../config/variables.h"
 #include "../../prediction/prediction.h"
 
 #include <algorithm>
@@ -21,45 +20,14 @@ namespace
 {
 	constexpr float SKIN = 0.03125f;
 	constexpr int TRIAL_TICKS = 32;
-	constexpr int BASE_SIM_TICKS = 320;
-	constexpr int ADVANCED_SIM_TICKS = 512;
-	constexpr int BASE_OWN_TRACES = 160;
-	constexpr int BASE_FAR_TRACES = 112;
-	constexpr int ADVANCED_OWN_TRACES = 256;
-	constexpr int ADVANCED_FAR_TRACES = 192;
-	constexpr int TRACE_BUDGET = 900 - 24; // preserve 24 traces for other movement assists
-	bool s_advanced_search = false;
-
-	bool AdvancedSearchEnabled()
-	{
-		return s_advanced_search;
-	}
-
-	double LegacySearchBudgetMs()
-	{
-		// CSGO's original PS acquisition used a 0.3-tick search budget. This
-		// CS2 movement module has no interval-per-tick interface, so retain the
-		// 64-tick baseline rather than reach through the unrelated HUD shim.
-		return 1000.0 * (0.3 / 64.0);
-	}
-
-	double SearchBudgetMs()
-	{
-		const double base = LegacySearchBudgetMs();
-		return AdvancedSearchEnabled() ? (std::min)(base * 1.25, 5.5) : base;
-	}
-
-	double HoldBudgetMs()
-	{
-		const double base = LegacySearchBudgetMs();
-		return AdvancedSearchEnabled() ? (std::min)(base * 1.5, 7.0) : base * 1.5;
-	}
-
-	double NativeRoomMs() { return AdvancedSearchEnabled() ? 2.5 : 1.5; }
-	double SeamBudgetMs() { return AdvancedSearchEnabled() ? 3.0 : 2.0; }
-	int MaxSimTicks() { return AdvancedSearchEnabled() ? ADVANCED_SIM_TICKS : BASE_SIM_TICKS; }
-	int OwnTraceBudget() { return AdvancedSearchEnabled() ? ADVANCED_OWN_TRACES : BASE_OWN_TRACES; }
-	int FarTraceBudget() { return AdvancedSearchEnabled() ? ADVANCED_FAR_TRACES : BASE_FAR_TRACES; }
+	constexpr int MAX_SIM_TICKS = 320;
+	constexpr double BUDGET_MS = 3.0;
+	constexpr double HOLD_BUDGET_MS = 5.0;
+	constexpr double NATIVE_ROOM_MS = 1.5;      // of the hold budget kept for the wall search after the native fallback (4 trials)
+	constexpr double SEAM_MS = 2.0;             // past the hold budget: the wide native set at a joint of a flush wall
+	constexpr int OWN_TRACES = 160;             // of a command, the far ring of directions has 112 more
+	constexpr int FAR_TRACES = 112;
+	constexpr int TRACE_BUDGET = 900 - 24;      // traces a command (the last 24 are not for the assists)
 
 	// what a way along the wall came to
 	enum Kind : uint8_t
@@ -130,9 +98,20 @@ namespace
 	ULONGLONG CutLog = 0;
 	ULONGLONG KeptLog = 0;
 	ULONGLONG CrossLog = 0;
+	ULONGLONG KickLog = 0;
 	const char* SteerWhy = "";          // why the last command was not steered
 	float LiveOff[5] = {};              // last SameLive: live - model x y z vz, landed live
 	int NativeTried = 0;                // native fallback trials of this command
+	char NativeDiag[640] = {};          // diag 12-11: each native trial's end this command
+	int NativeDiagLen = 0;
+	char WayDiag[900] = {};             // diag 12-11: FindWay trials this command
+	int WayDiagLen = 0;
+	void NoteWayTrial(const char* tag, float s, uint8_t what, int slips, int firstSlip, int lastTick)
+	{
+		static const char* WHAT[4] = { "none", "HOLD", "fall", "land" };
+		if (WayDiagLen < static_cast<int>(sizeof(WayDiag)) - 60)
+			WayDiagLen += std::snprintf(WayDiag + WayDiagLen, sizeof(WayDiag) - WayDiagLen, " %s%+.3f:%s %d/%d-%d", tag, s, WHAT[what & 3], slips, firstSlip, lastTick);
+	}
 	bool OnRidge = false;               // the last measured top tilts across the side
 
 	// a plan: forward / left in the frame of a yaw
@@ -188,7 +167,7 @@ namespace
 
 		// the traces
 		int Used = 0;
-		int Limit = OwnTraceBudget();
+		int Limit = OWN_TRACES;
 		bool OutOfTraces = false;
 
 		// the ledge
@@ -281,7 +260,7 @@ namespace
 
 	bool InBudget(Search& search)
 	{
-		if (search.SimTicks < MaxSimTicks() && ElapsedMs(search) < (State.Held > 0 ? HoldBudgetMs() : SearchBudgetMs()))
+		if (search.SimTicks < MAX_SIM_TICKS && ElapsedMs(search) < (State.Held > 0 ? HOLD_BUDGET_MS : BUDGET_MS))
 			return true;
 		search.OutOfBudget = true;
 		return false;
@@ -454,12 +433,12 @@ namespace
 			return;
 
 		// a narrow one: right at the hull
-		search.Limit += FarTraceBudget();
+		search.Limit += FAR_TRACES;
 		const float halfX = (std::max)(std::fabs(search.Mins.x), std::fabs(search.Maxs.x));
 		const float halfY = (std::max)(std::fabs(search.Mins.y), std::fabs(search.Maxs.y));
 		for (int i = 0; i < 16; ++i)
 		{
-			if (TracesLeft < FarTraceBudget() || search.Limit - 2 < search.Used)
+			if (TracesLeft < FAR_TRACES || search.Limit - 2 < search.Used)
 				break;
 
 			const float angle = static_cast<float>(i) * 360.f * 0.0625f * 0.017453292f;
@@ -573,6 +552,21 @@ namespace
 		SyncButtons(search.Command);
 	}
 
+	// one tick thrown off the side while still "on the edge" (live 12-11 nuke hull kerbs: real holds vz -5.6..-6.9; this tick
+	// +0.067 out, vz -7.1..-8.0, free fall next; or +0.02 out and 0.11..0.13 down, z holds within 1/64): the death tick, never a hold
+	constexpr float KICK_OUT = 0.045f;
+	constexpr float KICK_DROP = 0.05f;
+	constexpr float KICK_VZ = -7.f;
+	bool Kicked(const Search& search, const Vector3D& after, const Vector3D& velocity, bool landed)
+	{
+		// level tops only (lab: ramp 84 -> 83 with ramps in)
+		if (landed || search.GradX != 0.f || search.GradY != 0.f || SlopeVz(search.GradX, search.GradY, velocity) >= KICK_VZ)
+			return false;
+		const float before = search.GapOf(search.Origin, search.NormalX, search.NormalY, search.Point);
+		return search.GapOf(after, search.NormalX, search.NormalY, search.Point) - before > KICK_OUT ||
+			(search.Velocity.z > KICK_VZ && after.z < search.Origin.z - KICK_DROP);
+	}
+
 	Trial RunTrial(Search& search, const Way& way, int ticks)
 	{
 		Trial out;
@@ -595,6 +589,11 @@ namespace
 					return true;
 
 				out.LastTick = tick;
+				if (tick == 1 && Kicked(search, after.Origin, after.Velocity, after.Landed))
+				{
+					out.What = Falls;
+					return true;
+				}
 				const float dz = after.Origin.z - search.LedgeZ;
 				if (after.Landed)
 				{
@@ -665,6 +664,7 @@ namespace
 		Trial out = RunTrial(search, WayFor(search, s), ticks);
 		out.S = s;
 		search.Trials.push_back(out);
+		NoteWayTrial("", s, out.What, out.Slips, out.FirstSlip, out.LastTick);
 
 		bool better = !search.HaveBest;
 		if (!better)
@@ -853,6 +853,7 @@ namespace
 			kept.Forward = State.PlanForward;
 			kept.Left = State.PlanLeft;
 			const Trial trial = RunTrial(search, kept, TRIAL_TICKS);
+			NoteWayTrial("kept", State.S, trial.What, trial.Slips, trial.FirstSlip, trial.LastTick);
 			if (trial.What == Holds || (trial.What == Nothing && search.OutOfBudget))
 			{
 				State.Hold = true;
@@ -902,11 +903,7 @@ namespace
 
 		if (scan)
 		{
-			/* The normal mode keeps the original eight-point coarse sweep. Advanced
-			   halves the spacing so narrow hold windows between adjacent air-control
-			   directions are found before the later binary refinement. */
-			const float step = AdvancedSearchEnabled() ? 0.125f : 0.25f;
-			for (float s = -1.f + step * 0.5f; s < 1.f; s += step)
+			for (float s : { -0.875f, -0.625f, -0.375f, -0.125f, 0.125f, 0.375f, 0.625f, 0.875f })
 			{
 				if (!InBudget(search))
 					break;
@@ -1447,6 +1444,14 @@ namespace
 				};
 			same = onEdge(expected.Velocity) && onEdge(after.Velocity) && std::fabs(across) < 0.004f && std::fabs(after.Origin.z - expected.Origin.z) < 0.02f;
 		}
+		if (same && Kicked(search, after.Origin, after.Velocity, after.Landed))
+		{
+			same = false;
+			if (Every(KickLog, 250))
+				MESSAGE_INFO("[ps] pick refused: the game's movement throws it off the side (gap %+.4f in one tick, vz %.2f), ride cmd %d",
+					search.GapOf(after.Origin, search.NormalX, search.NormalY, search.Point) - search.GapOf(search.Origin, search.NormalX, search.NormalY, search.Point),
+					after.Velocity.z, State.Held);
+		}
 		if (cut > 0.f && after.Ok && Every(CutLog, 1000))
 			MESSAGE_INFO("[ps] cut %d/64 turn %.1f %s: live - model d %.4f %.4f %.4f, vz %.2f, landed %d/%d", static_cast<int>(cut * 64.f + 0.5f), plan.CutTurn,
 				same ? "matches" : "OFF", after.Origin.x - expected.Origin.x, after.Origin.y - expected.Origin.y, after.Origin.z - expected.Origin.z,
@@ -1470,11 +1475,15 @@ namespace
 				return true;
 			}, true);
 		search.Save.Restore(search.Command);
+		if (after.Ok && NativeDiagLen < static_cast<int>(sizeof(NativeDiag)) - 120)
+			NativeDiagLen += std::snprintf(NativeDiag + NativeDiagLen, sizeof(NativeDiag) - NativeDiagLen, " [yaw %+.1f f %.0f l %.0f: land %d gap %.4f vz %.2f slope vz %.2f h %.3f top %.3f]",
+				WrapYaw(plan.Yaw - State.ViewYaw), plan.Forward, plan.Left, after.Landed ? 1 : 0, GapTo(search, edge, after.Origin), after.Velocity.z,
+				SlopeVz(search.GradX, search.GradY, after.Velocity), after.Origin.z - TopAt(edge, after.Origin), TopAt(edge, after.Origin));
 		if (!after.Ok || after.Landed)
 			return false;
 		const float vz = SlopeVz(search.GradX, search.GradY, after.Velocity);
 		const float height = after.Origin.z - TopAt(edge, after.Origin);
-		if (!(vz > ON_EDGE_SPEED && vz <= 2.f && height > -0.2f && height < 0.2f))
+		if (!(vz > ON_EDGE_SPEED && vz <= 2.f && height > -0.2f && height < 0.2f) || Kicked(search, after.Origin, after.Velocity, after.Landed))
 			return false;
 		room = GapTo(search, edge, after.Origin);
 		return true;
@@ -1565,7 +1574,7 @@ namespace
 	{
 		for (int i = 0; i < picks.Count; ++i)
 		{
-			if (i > 0 && ElapsedMs(search) > (State.Held > 0 ? HoldBudgetMs() : SearchBudgetMs()))
+			if (i > 0 && ElapsedMs(search) > (State.Held > 0 ? HOLD_BUDGET_MS : BUDGET_MS))
 				break;
 			if (SameLive(search, picks.Items[i].First, picks.Items[i].After))
 				return i;
@@ -1890,7 +1899,7 @@ namespace
 					float most = -FLT_MAX;
 					for (int i = 0; i < triedCount; ++i)
 					{
-						if (ElapsedMs(search) > HoldBudgetMs() - NativeRoomMs())
+						if (ElapsedMs(search) > HOLD_BUDGET_MS - NATIVE_ROOM_MS)
 							break;
 						float room = 0.f;
 						++NativeTried;
@@ -1909,7 +1918,7 @@ namespace
 						int len = 0;
 						for (float off : { 0.f, 8.f, -8.f, 20.f, -20.f, 45.f, -45.f, 90.f, -90.f, 135.f, -135.f, 180.f })
 						{
-							if (ElapsedMs(search) > HoldBudgetMs() + SeamBudgetMs() || triedCount >= 16)
+							if (ElapsedMs(search) > HOLD_BUDGET_MS + SEAM_MS || triedCount >= 16)
 								break;
 							MovePlan plan;
 							plan.Yaw = WrapYaw(search.WallYaw - search.Side * off);
@@ -2315,14 +2324,13 @@ namespace MovementInternal
 
 	void PixelSurfClassic(CUserCmd* pCommand, const PreState& pre)
 	{
-<<<<<<< HEAD
-		s_advanced_search = true;  // advanced search always on (toggle removed)
-=======
-		s_advanced_search = GET_VARIABLE(g_variables.m_mv_pixel_surf_advanced, bool);
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		State.WriteAgain = false;
 		std::fill(LiveOff, LiveOff + 5, NAN);
 		NativeTried = 0;
+		NativeDiag[0] = 0;
+		NativeDiagLen = 0;
+		WayDiag[0] = 0;
+		WayDiagLen = 0;
 		OnRidge = false;
 
 		Search search;
@@ -2472,6 +2480,8 @@ namespace MovementInternal
 			starts[command & 63] = { command, search.Origin, search.Velocity };
 			if (State.Held > 0)
 				lastRide = command;
+			if (lastRide && command - lastRide <= 3)
+				Prediction::WatchTick(command, State.Held);
 			uint32_t serverCommand = 0, words[12] = {};
 			if (lastRide && command - lastRide <= 3 && Prediction::ServerPlayerOf(pPawn, serverCommand, words))
 			{
@@ -2515,6 +2525,9 @@ namespace MovementInternal
 			static ULONGLONG risingSteerLog = 0;
 			if (rising && Every(risingSteerLog, 100))
 				MESSAGE_INFO("[ps] rising, steered: gap %.4f, %.2f over it, vz %.0f", search.Gap, search.Origin.z - search.LedgeZ, search.Velocity.z);
+			if (State.Held > 0)
+				MESSAGE_INFO("[ps] steered diag ride cmd %d: gap %.4f, way yaw %+.1f f %.0f l %.0f cut %.3f turn %.1f, live - model d %.4f %.4f %.4f vz %.2f landed %.0f, natives %d backs %d seconds %d", State.Held,
+					search.Gap, WrapYaw(way.Yaw - State.ViewYaw), way.Forward, way.Left, way.Cut, way.Turn, LiveOff[0], LiveOff[1], LiveOff[2], LiveOff[3], LiveOff[4], State.Natives, State.Backs, State.Seconds);
 			State.Hold = false;
 			State.Bracket = false;
 			State.S = 0.f;
@@ -2541,6 +2554,9 @@ namespace MovementInternal
 					search.Origin.x, search.Origin.y, search.NormalX, search.NormalY);
 			}
 			way = FindWay(search, same);
+			if (State.Held > 0)
+				MESSAGE_INFO("[ps] native diag ride cmd %d: grad %.4f %.4f, wall search yaw %+.1f f %.0f l %.0f cut %.3f s %+.3f hold %d | wall search trials (s:what slips/first-last):%s | native ends (yaw off view):%s", State.Held, search.GradX, search.GradY,
+					WrapYaw(way.Yaw - State.ViewYaw), way.Forward, way.Left, way.Cut, State.S, State.Hold ? 1 : 0, WayDiagLen > 0 ? WayDiag : " none", NativeDiagLen > 0 ? NativeDiag : " none");
 		}
 
 		State.PlanYaw = way.Yaw;
@@ -2563,11 +2579,30 @@ namespace MovementInternal
 
 		search.Save.Restore(pCommand);
 		Put(search, way, State.StartForward, State.StartLeft);
+		// diag 12-11: the cmd as put, trialed here (ps context) vs `trial vs real` (end of pass 1)
+		if (State.Held > 0)
+		{
+			char ends[320];
+			int len = 0;
+			for (int v = 0; v < 3; ++v)
+			{
+				TrialResult after;
+				RunCommandTrial::Run(search.Controller, search.Pawn, pCommand, search.Before, 1, [&](int) -> bool
+					{
+						after.Ok = ReadAfter(search.Pawn, search.Services, after);
+						return true;
+					}, v < 2);
+				len += std::snprintf(ends + len, sizeof(ends) - len, after.Ok ? " | %s %.4f %.4f %.4f vz %.2f land %d" : " | %s none", v < 2 ? "game" : "run-cmd",
+					after.Origin.x, after.Origin.y, after.Origin.z, after.Velocity.z, after.Landed ? 1 : 0);
+			}
+			MESSAGE_INFO("[ps] ps-context trial cmd %u (ride cmd %d, %zu unpredicted before): start %.4f %.4f %.4f vz %.2f%s", pCommand->CommandNumber, State.Held, search.Before.size(),
+				search.Origin.x, search.Origin.y, search.Origin.z, search.Velocity.z, ends);
+		}
 		PixelRecodeActive = true;
 		PixelSurfActive = true;
 
 		const double took = ElapsedMs(search);
-		if ((took > (std::max)(SearchBudgetMs(), HoldBudgetMs()) + 1.0 || search.OutOfBudget) && Every(SlowLog, 1000))
+		if ((took > 4.0 || search.OutOfBudget) && Every(SlowLog, 1000))
 			MESSAGE_INFO("[ps] slow command: %.2f ms, %d ticks simulated, %d traces%s", took, search.SimTicks, search.Used, search.OutOfBudget ? ", budget reached" : "");
 
 		if (State.Slips < 3)

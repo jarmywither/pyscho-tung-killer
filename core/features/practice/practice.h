@@ -1,6 +1,6 @@
 #pragma once
 #ifndef NOMINMAX
-#	define NOMINMAX
+#define NOMINMAX
 #endif
 #include "../../menu/menu_deps.h"
 #include "../features.h"
@@ -16,9 +16,19 @@
 #include <string>
 #include <vector>
 
+/* botox csgo e_points_trick order: points_on_trick( trick ) from the movement detectors ( shared, see report ) */
+enum class e_points_trick : int {
+	edge_bug, fireman, jump_bug, head_ceiling,
+	pixel_surf, texture_bug, air_stuck, wall_climb, edge_surf,
+	pixel_surf_ride, texture_bug_ride, air_stuck_ride, wall_climb_ride, edge_surf_ride
+};
+inline int g_trick_fired[ static_cast< int >( e_points_trick::pixel_surf_ride ) ]{ };
+
 namespace n_practice
 {
-	/* A performed EB / TB / air-stuck / PS this tick: the jump in progress is not a jump stat. */
+	/* public: movement module calls these ( any game thread hook ) */
+	void points_on_trick( e_points_trick trick );
+	/* a performed eb / tb / air stuck / wall climb / ps this tick: the jump in progress is no jumpstat */
 	void jump_stats_void( );
 
 	/* ---- shared helpers ( practice.cpp ) ---- */
@@ -82,6 +92,15 @@ namespace n_practice
 	void rec_level( const char* map );
 	void rec_reset( );
 
+
+	/* ---- dist_calc.cpp ---- */
+	void dist_create_move( CUserCmd* cmd );
+	void dist_paint( );
+	void dist_render( ImDrawList* list );
+	void dist_level( );
+
+	/* ---- points_hud.cpp ---- */
+	void points_render( );
 
 	/* ---- practice.cpp ---- */
 	void notify_render( ImDrawList* list );

@@ -805,3 +805,14 @@ void f_materials::on_level_shutdown( )
 	g_loaded.clear( );
 	g_precached.clear( );
 }
+
+
+void n_materials::chams_preview_layers( bool occluded, chams_layer_t* out, int& count )
+{
+	count = 0;
+}
+
+std::string n_materials::chams_preview_material( int style, bool occluded, bool opaque )
+{
+	return std::string( );
+}

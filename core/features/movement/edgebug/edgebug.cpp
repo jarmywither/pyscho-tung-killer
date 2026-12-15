@@ -28,7 +28,7 @@ namespace
 	namespace shared = movement::shared;
 	using Clock      = std::chrono::steady_clock;
 
-	constexpr int k_max_ticks           = 256;   // 4 s @64: fixed prediction ceiling; Edge Bug always runs the advanced search
+	constexpr int k_max_ticks           = 128;   // 2 s @64: predict time slider top
 	constexpr int k_plan_max            = 8;
 	constexpr std::uint64_t k_owned     = 0x61e; // jump duck forward back left right
 	constexpr std::uint32_t k_on_ground = 1, k_ducking = 2;
@@ -372,23 +372,13 @@ namespace
 		if ( speed < 1.f )
 			return false;
 		const Vector3D dir( s.velocity.x / speed, s.velocity.y / speed, 0.f );
-		const Vector3D side( -dir.y, dir.x, 0.f );
-		// Sample the predicted landing lane up to 64 units ahead, with narrow lateral probes.
-		// The old 2-3 one-tick probes only saw a lip once the player was already almost on it.
-		constexpr float distances[] = { 16.f, 32.f, 48.f, 64.f };
-		constexpr float lanes[] = { -12.f, 0.f, 12.f };
-		const float max_ahead = std::clamp( speed * 0.25f, 20.f, 64.f );
-		for ( const float distance : distances ) {
-			if ( distance > max_ahead )
-				continue;
-			for ( const float lane : lanes ) {
-				const float forward = distance;
-				const float x = s.origin.x + dir.x * forward + side.x * lane;
-				const float y = s.origin.y + dir.y * forward + side.y * lane;
-				CGameTrace tr{ };
-				if ( ray( "eb near edge", Vector3D( x, y, s.origin.z + 2.f ), Vector3D( x, y, s.origin.z - 64.f ), tr ) && tr.Fraction > 0.8f )
-					return true;
-			}
+		const int steps = speed < 120.f ? 2 : 3;
+		for ( int step = 1; step <= steps; step++ ) {
+			const float d = speed * k_ipt * static_cast< float >( step );
+			const Vector3D p( s.origin.x + dir.x * d, s.origin.y + dir.y * d, 0.f );
+			CGameTrace tr{ };
+			if ( ray( "eb near edge", Vector3D( p.x, p.y, s.origin.z + 2.f ), Vector3D( p.x, p.y, s.origin.z - 64.f ), tr ) && tr.Fraction > 0.8f )
+				return true;
 		}
 		return false;
 	}
@@ -419,16 +409,8 @@ namespace
 	struct Settings
 	{
 		int mode = 0;
-<<<<<<< HEAD
-		bool to_edge = true, dont_unduck = false, cur_stance = false;
-		bool duck_timing = true, full_window = true, lip_refine = true, path_bend = true, shapes = true;
-		bool type_duck = true, type_stand = true;
-		int refine_steps = 7;
-		float predict_time = 0.35f, max_angle = 180.f, effort = 1.f;
-		bool rising = false;
-=======
 		bool to_edge = true, steer = true, keep_stance = false, dont_unduck = false, cur_stance = false;
-		bool duck_timing = true, full_window = true, lip_refine = true, path_bend = true, shapes = true;
+		bool duck_timing = true, full_window = true, lip_refine = true, lip_exit = true, path_bend = true, shapes = true;
 		bool type_duck = true, type_stand = true;
 		int paths = 3, refine_steps = 7;
 		float predict_time = 0.35f, max_angle = 180.f, effort = 1.f;
@@ -436,17 +418,12 @@ namespace
 		bool lock = false;
 		int lock_type = 1;
 		float lock_strength = 100.f;
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	};
 
 	Settings read_settings( )
 	{
 		Settings s;
-<<<<<<< HEAD
-		s.mode          = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_detection_mode, int ), 0, 3 );
-=======
 		s.mode          = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_detection_mode, int ), 0, 2 );
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		s.to_edge       = GET_VARIABLE( g_variables.m_mv_edge_bug_autostrafe_to_edge, bool );
 		s.max_angle     = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_autostrafe_max_angle, float ), 0.f, 180.f );
 		const auto& types = GET_VARIABLE( g_variables.m_mv_edge_bug_types, std::vector< bool > );
@@ -454,17 +431,6 @@ namespace
 		s.type_stand    = types.size( ) > 1 && types[ 1 ];
 		s.cur_stance    = GET_VARIABLE( g_variables.m_mv_edge_bug_cur_stance, bool );
 		s.dont_unduck   = GET_VARIABLE( g_variables.m_mv_edge_bug_dont_unduck, bool );
-<<<<<<< HEAD
-		s.effort        = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_search_effort, float ), 0.25f, 3.f );
-		s.rising        = true;           // search while rising: always enabled
-		s.duck_timing   = true;           // duck timing: always enabled
-		s.full_window   = true;           // full window: always enabled
-		s.lip_refine    = GET_VARIABLE( g_variables.m_mv_edge_bug_lip_refine, bool );
-		s.refine_steps  = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_refine_steps, int ), 1, 64 );  // up to 64 ticks
-		s.path_bend     = true;           // path bend: always enabled
-		s.shapes        = true;           // ebanat shapes: always enabled
-		s.predict_time  = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_predict_time, float ), 0.02f, 4.f );
-=======
 		s.steer         = GET_VARIABLE( g_variables.m_mv_edge_bug_mouse_steer, bool );
 		s.paths         = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_paths, int ), 1, k_plan_max );
 		s.keep_stance   = GET_VARIABLE( g_variables.m_mv_edge_bug_steer_keep_stance, bool );
@@ -473,24 +439,20 @@ namespace
 		s.duck_timing   = GET_VARIABLE( g_variables.m_mv_edge_bug_duck_timing, bool );
 		s.full_window   = GET_VARIABLE( g_variables.m_mv_edge_bug_full_window, bool );
 		s.lip_refine    = GET_VARIABLE( g_variables.m_mv_edge_bug_lip_refine, bool );
+		s.lip_exit      = GET_VARIABLE( g_variables.m_mv_edge_bug_lip_exit, bool );
 		s.refine_steps  = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_refine_steps, int ), 1, 12 );
 		s.path_bend     = GET_VARIABLE( g_variables.m_mv_edge_bug_path_bend, bool );
 		s.shapes        = GET_VARIABLE( g_variables.m_mv_edge_bug_ebanat_shapes, bool );
-		s.predict_time  = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_predict_time, float ), 0.02f, 4.f );
+		s.predict_time  = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_predict_time, float ), 0.02f, 2.f );
 		s.lock          = GET_VARIABLE( g_variables.m_mv_edge_bug_mouse_lock, bool );
 		s.lock_type     = GET_VARIABLE( g_variables.m_mv_edge_bug_mouse_lock_type, int );
 		s.lock_strength = std::clamp( GET_VARIABLE( g_variables.m_mv_edge_bug_mouse_lock_strength, float ), 0.f, 100.f );
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		return s;
 	}
 
 	// ---- edgebug state ----
 
-<<<<<<< HEAD
-	struct EdgebugPlan
-=======
 	struct Plan
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 	{
 		std::array< SimCmd, k_max_ticks + 1 > cmds{ };
 		int ticks = 0, variant = 0, fam = 0;
@@ -506,11 +468,7 @@ namespace
 		bool ducked = false;
 		std::array< SimCmd, k_max_ticks + 1 > predicted{ };
 		std::array< SimCmd, k_max_ticks + 1 > run_cmds{ };
-<<<<<<< HEAD
-		std::array< EdgebugPlan, k_plan_max > plans{ };
-=======
 		std::array< Plan, k_plan_max > plans{ };
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		int plan_count = 0;
 		Vector3D follow_end;
 		float follow_vz = 0.f;
@@ -518,9 +476,6 @@ namespace
 		int last_contact_tick = -1;
 		float strafe_side = 1.f, strafe_last_yaw = 0.f;
 		Vector3D edge_target;
-		std::array<Vector3D, 8> edge_targets{ };
-		std::array<int, 8> edge_target_ticks{ };
-		int edge_target_count = 0;
 		bool edge_target_valid = false;
 		float course_yaw = 0.f;
 		bool course_valid = false;
@@ -543,6 +498,22 @@ namespace
 		int n_vz = 0, n_air = 0, n_run = 0, n_hit = 0;
 		ULONGLONG next_report = 0;
 	} eb;
+
+	// what a tick's tape is made of ( make_tape ): equal keys from an equal state = equal sim
+	struct RunKey
+	{
+		int fwd = 0, left = 0;
+		bool duck = false;
+		std::uint32_t duty = 0, yaw = 0;
+		bool operator==( const RunKey& ) const = default;
+	};
+
+	RunKey key_of( const SimCmd& c )
+	{
+		return { c.fwd, c.left, c.duck, std::bit_cast< std::uint32_t >( c.duty ), std::bit_cast< std::uint32_t >( c.move_yaw ) };
+	}
+
+	RunMemo< RunKey, State > memo{};
 
 	// ---- edge skip state ----
 
@@ -574,12 +545,9 @@ namespace
 		s.max_angle     = std::clamp( GET_VARIABLE( knob( g_variables.m_mv_edge_bug_autostrafe_max_angle, g_variables.m_mv_edge_skip_max_angle ), float ), 0.f, 180.f );
 		// eb knob: the eb has no search amount ( dropped 12-03 ) = 2
 		s.depth         = s.use_eb ? 2 : std::clamp( GET_VARIABLE( g_variables.m_mv_edge_skip_search_amount, int ), 1, 4 );
-<<<<<<< HEAD
-=======
 		s.lock          = GET_VARIABLE( knob( g_variables.m_mv_edge_bug_mouse_lock, g_variables.m_mv_edge_skip_mouse_lock ), bool );
 		s.lock_type     = GET_VARIABLE( knob( g_variables.m_mv_edge_bug_mouse_lock_type, g_variables.m_mv_edge_skip_mouse_lock_type ), int );
 		s.lock_strength = std::clamp( GET_VARIABLE( knob( g_variables.m_mv_edge_bug_mouse_lock_strength, g_variables.m_mv_edge_skip_mouse_lock_strength ), float ), 0.f, 100.f );
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		s.sound         = GET_VARIABLE( knob( g_variables.m_mv_edge_bug_sound, g_variables.m_mv_edge_skip_sound ), int );
 		return s;
 	}
@@ -682,9 +650,6 @@ namespace
 			eb.last_yaw = raw;
 		}
 		const float hand = std::remainder( raw - eb.last_yaw, 360.f );
-<<<<<<< HEAD
-		float out = raw;
-=======
 		// an edge skip flying its plan locks with its own knobs
 		const EsSettings es_set = read_es_settings( );
 		const bool es_lock      = es.active && es_set.lock;
@@ -721,7 +686,6 @@ namespace
 				Interfaces::pCSGOInput->SetViewAngles( angles );
 			}
 		}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		const Turn turn{ hand, std::remainder( out - eb.last_yaw, 360.f ) };
 		eb.last_yaw = out;
 		return turn;
@@ -758,20 +722,12 @@ namespace
 		const float gravity  = pre.Gravity * pre.GravityScale;
 		const float grav_tick = gravity * 0.5f * k_ipt;
 		const int mode       = set.mode;
-<<<<<<< HEAD
-		const bool steer     = false;  // mouse steer removed
-=======
 		const bool steer     = set.steer;
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		const bool to_edge   = set.to_edge, autostrafe = to_edge;
 		// view delta the search carries forward: steer = the hand turn ( raw mouse, clamped ), else the view's own turn
 		const float delta = steer && turn.hand != 0.f ? std::clamp( turn.hand, -30.f, 30.f ) : turn.view;
 
-<<<<<<< HEAD
-		int search_count = mode >= 1 ? 4 : 6;
-=======
 		int search_count = mode == 1 ? 4 : 6;
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		if ( to_edge && search_count < 8 )
 			search_count = 8;
 		if ( !autostrafe && search_count > 4 )
@@ -830,18 +786,12 @@ namespace
 			const int reach_tick  = first_reach_tick( hull, root.origin, root.velocity, max_ticks, &reach_solid );
 			if ( reach_tick < 0 ) {
 				eb.last_contact_tick = -1;
-				if ( !to_edge ) {
-					eb.n_air++;
-					break;
-				}
+				eb.n_air++;
+				break;
 			}
 			eb.steer_since_plan = 0.f;
 			eb.plan_count       = 0;
-<<<<<<< HEAD
-			const int want_paths = 1;  // mouse steer removed, single path
-=======
 			const int want_paths = steer ? set.paths : 1;
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			bool verified        = false;
 			const auto enough    = [ & ] { return verified || eb.plan_count >= want_paths; };
 
@@ -851,131 +801,60 @@ namespace
 			} else
 				eb.course_valid = false;
 
-			// Build a ranked set of candidate lips rather than committing to the
-			// single closest lane boundary. Sampling multiple points in time and
-			// testing each target through the real movement simulator lets the
-			// search recover when the nearest geometric edge is not actually catchable.
+			// lip target: 9 lanes across the path near first contact, the boundary nearest the path
 			eb.edge_target_valid = false;
-			eb.edge_target_count = 0;
 			if ( to_edge ) [ & ] {
 				const float speed = TrickCore::Length2D( root.velocity );
 				if ( speed < 30.f )
 					return;
+				const int probe_tick = std::clamp( reach_tick >= 0 ? reach_tick + 1 : max_ticks / 3, 1, std::max( 1, max_ticks ) );
+				const float t        = static_cast< float >( probe_tick ) * k_ipt;
+				const Vector3D p( root.origin.x + root.velocity.x * t, root.origin.y + root.velocity.y * t,
+				                  root.origin.z + root.velocity.z * t - 0.5f * gravity * t * t );
 				const Vector3D right( root.velocity.y / speed, -root.velocity.x / speed, 0.f );
-				constexpr int k_lanes = 17;
-				constexpr float k_lane = 12.f, k_step_up = 18.f;
-				float scores[ 8 ]{ };
-				const int center_tick = std::clamp( reach_tick >= 0 ? reach_tick + 1 : max_ticks / 3, 1, std::max( 1, max_ticks ) );
-				const int tick_samples[] = { std::max( 1, center_tick - 6 ), center_tick,
-				                              std::min( max_ticks, center_tick + 3 ),
-				                              reach_tick < 0 ? std::max( 1, ( max_ticks * 2 ) / 3 ) : std::max( 1, center_tick - 3 ) };
-				Vector3D player_mins, player_maxs;
-				TrickCore::PlayerHull( reinterpret_cast<std::uintptr_t>(host.pawn), host.services, player_mins, player_maxs );
-				const bool player_hull_valid = TrickCore::Finite(player_mins) && TrickCore::Finite(player_maxs);
-				const auto geometry_started = Clock::now();
-				int geometry_traces = 0;
-				const auto geometry_available = [&] {
-					return geometry_traces < 176 && std::chrono::duration<double,std::micro>(Clock::now()-geometry_started).count() < 550.0;
-				};
-				const auto add_edge_target = [ & ]( const Vector3D& target, const float score, const int target_tick ) {
-					for ( int i = 0; i < eb.edge_target_count; ++i ) {
-						const Vector3D d( target.x - eb.edge_targets[ i ].x, target.y - eb.edge_targets[ i ].y, 0.f );
-						if ( TrickCore::Length2D( d ) < 10.f ) {
-							if ( score < scores[ i ] ) { eb.edge_targets[ i ] = target; eb.edge_target_ticks[ i ] = target_tick; scores[ i ] = score; }
-							return;
-						}
+				constexpr int k_lanes  = 9;
+				constexpr float k_lane = 16.f, k_step_up = 18.f;
+				float lane_z[ k_lanes ];
+				bool lane_solid[ k_lanes ];
+				for ( int i = 0; i < k_lanes; i++ ) {
+					const float off = static_cast< float >( i - k_lanes / 2 ) * k_lane;
+					const Vector3D c( p.x + right.x * off, p.y + right.y * off, p.z );
+					CGameTrace tr{ };
+					const bool hit = ray( "eb lanes", Vector3D( c.x, c.y, c.z + 16.f ), Vector3D( c.x, c.y, c.z - 128.f ), tr ) && tr.Fraction < 1.f;
+					lane_solid[ i ] = hit;
+					lane_z[ i ]     = hit ? tr.End.z : -99999.f;
+				}
+				float best_off = 0.f, best_dist = 99999.f;
+				const float n       = static_cast< float >( probe_tick + 1 );
+				const float max_lat = 30.f * k_ipt * n * ( n + 1.f ) * 0.5f + 16.f;
+				for ( int i = 0; i < k_lanes - 1; i++ ) {
+					const bool a = lane_solid[ i ], b = lane_solid[ i + 1 ];
+					if ( a == b && ( !a || std::fabs( lane_z[ i ] - lane_z[ i + 1 ] ) < k_step_up ) )
+						continue;
+					const float mid      = static_cast< float >( i - k_lanes / 2 ) * k_lane + k_lane * 0.5f;
+					const float air_sign = a == b ? ( lane_z[ i ] < lane_z[ i + 1 ] ? -1.f : 1.f ) : ( a ? 1.f : -1.f );
+					const float off      = mid + air_sign * 8.f;
+					if ( std::fabs( off ) > max_lat )
+						continue;
+					if ( set.max_angle < 180.f && eb.course_valid ) {
+						const Vector3D q( p.x + right.x * off, p.y + right.y * off, 0.f );
+						const float bearing = std::remainder( std::atan2( q.y - root.origin.y, q.x - root.origin.x ) * k_rad2deg - eb.course_yaw, 360.f );
+						if ( std::fabs( bearing ) > set.max_angle )
+							continue;
 					}
-					if ( eb.edge_target_count < static_cast<int>(eb.edge_targets.size()) ) {
-						const int i = eb.edge_target_count++;
-						eb.edge_targets[ i ] = target; eb.edge_target_ticks[ i ] = target_tick; scores[ i ] = score; return;
-					}
-					int worst = 0;
-					for ( int i = 1; i < eb.edge_target_count; ++i ) if ( scores[ i ] > scores[ worst ] ) worst = i;
-					if ( score < scores[ worst ] ) { eb.edge_targets[ worst ] = target; eb.edge_target_ticks[ worst ] = target_tick; scores[ worst ] = score; }
-				};
-				for ( int sample_index = 0; sample_index < 4; ++sample_index ) {
-					const int probe_tick = tick_samples[ sample_index ];
-					bool duplicate_tick = false;
-					for ( int previous = 0; previous < sample_index; ++previous )
-						if ( tick_samples[ previous ] == probe_tick ) { duplicate_tick = true; break; }
-					if ( duplicate_tick ) continue;
-					const float t = static_cast<float>(probe_tick) * k_ipt;
-					const Vector3D p( root.origin.x + root.velocity.x * t, root.origin.y + root.velocity.y * t,
-					                  root.origin.z + root.velocity.z * t - 0.5f * gravity * t * t );
-					float lane_z[ k_lanes ]; bool lane_solid[ k_lanes ];
-					for ( int i = 0; i < k_lanes; ++i ) {
-						const float off = static_cast<float>(i-k_lanes/2)*k_lane;
-						const Vector3D c(p.x+right.x*off,p.y+right.y*off,p.z);
-						++geometry_traces;
-						CGameTrace tr{};
-						const bool hit=ray("eb lanes",Vector3D(c.x,c.y,c.z+16.f),Vector3D(c.x,c.y,c.z-128.f),tr)&&tr.Fraction<1.f;
-						lane_solid[i]=hit; lane_z[i]=hit?tr.End.z:-99999.f;
-					}
-					const float n=static_cast<float>(probe_tick+1);
-					const float max_lat=30.f*k_ipt*n*(n+1.f)*0.5f+16.f;
-					for ( int i=0; i<k_lanes-1; ++i ) {
-						const bool a=lane_solid[i], b=lane_solid[i+1];
-						if(a==b&&(!a||std::fabs(lane_z[i]-lane_z[i+1])<k_step_up))continue;
-						const float mid=static_cast<float>(i-k_lanes/2)*k_lane+k_lane*.5f;
-						const float air_sign=a==b?(lane_z[i]<lane_z[i+1]?-1.f:1.f):(a?1.f:-1.f);
-						const float off=mid+air_sign*(k_lane*.5f);
-						if(std::fabs(off)>max_lat)continue;
-						const Vector3D target(p.x+right.x*off,p.y+right.y*off,p.z);
-						if(set.max_angle<180.f&&eb.course_valid){
-							const float bearing=std::remainder(std::atan2(target.y-root.origin.y,target.x-root.origin.x)*k_rad2deg-eb.course_yaw,360.f);
-							if(std::fabs(bearing)>set.max_angle)continue;
-						}
-						add_edge_target(target,std::fabs(off)+probe_tick*.15f,probe_tick);
-					}
-					// Complement lane transitions with actual finite-face probes: find a
-					// walkable top, sweep the player hull outward to its vertical face,
-					// then validate that the resulting target is occupiable. This catches
-					// narrow tops and corners that point-floor lanes can skip entirely.
-					if ( player_hull_valid && geometry_available() ) {
-						const float reach=std::clamp(max_lat+32.f,48.f,128.f);
-						for ( int direction=0; direction<8 && geometry_available(); ++direction ) {
-							const float angle=static_cast<float>(direction)*0.7853981633974483f;
-						const Vector3D dir(std::cos(angle),std::sin(angle),0.f);
-						const Vector3D sample(p.x+dir.x*24.f,p.y+dir.y*24.f,p.z);
-						CGameTrace top{};
-						++geometry_traces;
-						if(!ray("eb edge top",Vector3D(sample.x,sample.y,sample.z+32.f),Vector3D(sample.x,sample.y,sample.z-160.f),top)||
-						   top.Fraction>=1.f||top.Normal.z<0.7f)continue;
-						const float target_z=top.End.z-player_mins.z+0.5f;
-						const Vector3D start(top.End.x,top.End.y,target_z);
-						const Vector3D finish(start.x+dir.x*reach,start.y+dir.y*reach,start.z);
-						CGameTrace wall{};
-						++geometry_traces;
-						if(!trace("eb edge face",start,finish,player_mins,player_maxs,wall)||
-						   TrickCore::StartSolid(wall)||wall.Fraction>=1.f||std::fabs(wall.Normal.z)>0.05f)continue;
-						const Vector3D candidate(wall.End.x,wall.End.y,target_z);
-						const float lateral=std::fabs((candidate.x-p.x)*right.x+(candidate.y-p.y)*right.y);
-						if(lateral>max_lat+24.f)continue;
-						if(set.max_angle<180.f&&eb.course_valid){
-							const float bearing=std::remainder(std::atan2(candidate.y-root.origin.y,candidate.x-root.origin.x)*k_rad2deg-eb.course_yaw,360.f);
-							if(std::fabs(bearing)>set.max_angle)continue;
-						}
-						CGameTrace clear{};
-						++geometry_traces;
-						if(!trace("eb edge clear",candidate,candidate,player_mins,player_maxs,clear)||TrickCore::StartSolid(clear))continue;
-						add_edge_target(candidate,lateral+probe_tick*.15f,probe_tick);
+					if ( const float d = std::fabs( off ); d < best_dist ) {
+						best_dist = d;
+						best_off  = off;
 					}
 				}
-			}
-			for(int i=0;i<eb.edge_target_count;++i)for(int j=i+1;j<eb.edge_target_count;++j)
-					if(scores[j]<scores[i]){std::swap(scores[i],scores[j]);std::swap(eb.edge_targets[i],eb.edge_targets[j]);std::swap(eb.edge_target_ticks[i],eb.edge_target_ticks[j]);}
-				eb.edge_target_valid=eb.edge_target_count>0;
-				if(eb.edge_target_valid)eb.edge_target=eb.edge_targets[0];
+				if ( best_dist > 90.f )
+					return;
+				eb.edge_target       = Vector3D( p.x + right.x * best_off, p.y + right.y * best_off, p.z );
+				eb.edge_target_valid = true;
 			}( );
-			if ( reach_tick < 0 && !eb.edge_target_valid ) {
-				eb.n_air++;
-				break;
-			}
 			eb.n_run++;
 
-			int target_horizon = 0;
-			for ( int i = 0; i < eb.edge_target_count; ++i ) target_horizon = std::max( target_horizon, eb.edge_target_ticks[ i ] );
-			const int run_ticks = std::min( max_ticks, reach_tick >= 0 ? reach_tick + 1 + 10 : std::max( 10, target_horizon + 10 ) );
+			const int run_ticks       = std::min( max_ticks, reach_tick + 1 + 10 );
 			int total_predictions     = 0;
 			const bool near_geometry  = every_tick || reach_tick <= 12;
 			const BudgetAsk ask       = budget_ask( mode, near_geometry, set.effort, run_ticks );
@@ -1001,17 +880,14 @@ namespace
 				allow_duck  = user_duck;
 				allow_stand = !allow_duck;
 			}
-<<<<<<< HEAD
-			const bool lock_stance = false;  // mouse steer removed
-=======
 			const bool lock_stance = replan && steer && set.keep_stance && ( eb.last_bug_duck == 1 ? allow_duck : allow_stand );
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			const bool held_duck   = lock_stance && eb.predicted[ eb.replay_hits ].duck;
 			if ( lock_stance ) {
 				allow_duck  = eb.last_bug_duck == 1;
 				allow_stand = !allow_duck;
 			}
-			int stance_rej = 0, fake_rej = 0, contact_tick = -1;
+			int stance_rej = 0, fake_rej = 0, contact_tick = -1, dup_runs = 0, dup_ticks = 0;
+			memo.clear( );
 			float contact_z = 0.f;
 			int fam_now     = 0;
 			const int probe_every = 2;
@@ -1019,6 +895,9 @@ namespace
 			constexpr float k_eb_turn = 4.f;
 			const float eb_cap        = std::clamp( set.max_angle, 15.f, 180.f );
 			const bool user_move_dead = user_fwd == 0 && user_left == 0 && std::fabs( delta ) < 0.01f;
+			// lip exit shape the next runs carry ( 0 = none ): kind 1 late / 2 hook, amt, contact tick, out side ( + right )
+			int exit_kind    = 0;
+			float exit_amt   = 0.f, exit_n = 0.f, exit_side = 1.f;
 
 			// trial publishes mark the cmd as rebuilt: put the mark back with the input ( FixTickStart must still run on a no-find cmd )
 			const std::uint32_t rebuilt = MovementInternal::MoveRebuiltCommand;
@@ -1033,23 +912,32 @@ namespace
 			auto run_variant = [ & ]( const int v, const int duck_at, const int undo_at = -1, const float bend = 0.f ) {
 				const double run_started = budget.used_us( );
 				run_cut                  = false;
-				eb.strafe_side     = 1.f;
-				eb.strafe_last_yaw = orig_view;
-				Vector3D search_vel_backup = root.velocity;
+				Vector3D search_vel_backup;
 				SimCmd c;
-				c.view = c.move_yaw = orig_view;
-				c.fwd  = user_fwd;
-				c.left = user_left;
-				c.duck = user_duck;
 				float current = orig_view;
-				contact_tick  = -1;
 				int pending   = -1;
 				Vector3D pending_pos;
 				float pending_vz  = 0.f;
 				float pending_before_vz = 0.f;
 				bool pending_duck = false;
 				bool fell         = false;
-				State cur         = root;
+				State cur;
+				const auto reset = [ & ] {
+					eb.strafe_side     = 1.f;
+					eb.strafe_last_yaw = orig_view;
+					search_vel_backup  = root.velocity;
+					c                  = SimCmd{ };
+					c.view = c.move_yaw = orig_view;
+					c.fwd              = user_fwd;
+					c.left             = user_left;
+					c.duck             = user_duck;
+					current            = orig_view;
+					contact_tick       = -1;
+					pending            = -1;
+					fell               = false;
+					cur                = root;
+				};
+				reset( );
 
 				const auto latch = [ & ]( const int tick_index, const Vector3D& end_pos, const float end_vz, const bool duck ) {
 					if ( lock_stance && eb.run_cmds[ 0 ].duck != held_duck )
@@ -1059,11 +947,7 @@ namespace
 							return;
 					if ( eb.plan_count >= k_plan_max )
 						return;
-<<<<<<< HEAD
-					EdgebugPlan& pl = eb.plans[ eb.plan_count++ ];
-=======
 					Plan& pl = eb.plans[ eb.plan_count++ ];
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 					std::copy_n( eb.run_cmds.begin( ), tick_index + 1, pl.cmds.begin( ) );
 					pl.ticks   = tick_index;
 					pl.variant = v;
@@ -1138,18 +1022,8 @@ namespace
 					commit( std::remainder( orig_view + off, 360.f ) );
 				};
 
-				// loop top of tick i ( state before it = cur ): false = the run ends before tick i
-				const auto top = [ & ]( const int i ) -> bool {
-					if ( !( i < run_ticks || ( pending >= 0 && i < max_ticks ) ) || i >= k_max_ticks )
-						return false;
-					if ( const bool grounded = ( cur.flags & k_on_ground ) != 0; run_over( grounded, cur.velocity.z, fell ) ) {
-						if ( grounded ) {
-							contact_tick = i;
-							contact_z    = cur.origin.z;
-						}
-						pending = -1;
-						return false;
-					}
+				// tick i's keys from cur ( state before it ) + this run's strafe / turn carry
+				const auto input = [ & ]( const int i ) {
 					if ( v < 0 ) {
 						// verify: the held plan's own cmds, its last one kept for the confirm tick
 						const int at = eb.replay_hits + i;
@@ -1213,6 +1087,15 @@ namespace
 							commit( std::atan2( cur.velocity.y, cur.velocity.x ) * k_rad2deg + ( bend > 0.f ? -90.f : 90.f ) );
 						}
 					}
+					if ( exit_kind ) {
+						const float push = exit_push( exit_kind, exit_amt, exit_n, i );
+						if ( push != 0.f && TrickCore::Length2D( cur.velocity ) > 1.f ) {
+							c.fwd  = 1;
+							c.left = 0;
+							c.duty = std::fabs( push );
+							commit( std::atan2( cur.velocity.y, cur.velocity.x ) * k_rad2deg + ( ( push > 0.f ) == ( exit_side > 0.f ) ? -90.f : 90.f ) );
+						}
+					}
 					if ( duck_at >= 0 )
 						c.duck = i >= duck_at;
 					if ( undo_at >= 0 && i >= undo_at )
@@ -1223,6 +1106,22 @@ namespace
 						c.duck = eb.run_cmds[ pending ].duck || user_duck;
 					c.origin         = cur.origin;
 					eb.run_cmds[ i ] = c;
+				};
+
+				// loop top of tick i ( state before it = cur ): false = the run ends before tick i
+				const auto top = [ & ]( const int i ) -> bool {
+					if ( !( i < run_ticks || ( pending >= 0 && i < max_ticks ) ) || i >= k_max_ticks )
+						return false;
+					if ( const bool grounded = ( cur.flags & k_on_ground ) != 0; run_over( grounded, cur.velocity.z, fell ) ) {
+						if ( grounded ) {
+							contact_tick = i;
+							contact_z    = cur.origin.z;
+						}
+						pending = -1;
+						return false;
+					}
+					input( i );
+					memo.key( key_of( c ), pending );
 					if ( total_predictions >= MAX_PREDICTIONS || budget.expired( ) ) {
 						run_cut = true;
 						return false;
@@ -1257,11 +1156,7 @@ namespace
 					ctx.on_ground   = ( s.flags & k_on_ground ) != 0;
 					ctx.mode        = mode;
 					bool bug_tick = edgebug_check( ctx, [ & ] { return near_edge( s ); }, [ & ] { return steep_ring( s ); }, [ & ] { return on_slant( s ); } );
-<<<<<<< HEAD
-					if ( bug_tick && !physical_bug( ctx.vz0, ctx.vz, grav_tick, TrickCore::Length2D( search_vel_backup ), TrickCore::Length2D( s.velocity ), mode >= 1 ) ) {
-=======
-					if ( bug_tick && !physical_bug( ctx.vz0, ctx.vz, grav_tick, TrickCore::Length2D( search_vel_backup ), TrickCore::Length2D( s.velocity ), mode == 1 ) ) {
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
+					if ( bug_tick && !physical_bug( ctx.vz0, ctx.vz, grav_tick, TrickCore::Length2D( search_vel_backup ), TrickCore::Length2D( s.velocity ) ) ) {
 						bug_tick = false;
 						fake_rej++;
 					}
@@ -1286,8 +1181,30 @@ namespace
 					return false;
 				};
 
+				// keys that follow a finished run of this search to its end = that run again: its outcome, no trial
+				if ( v >= 0 && !memo.runs.empty( ) ) {
+					memo.replay( );
+					for ( int i = 0;; i++ ) {
+						if ( const auto* r = memo.ended( i ) ) {
+							contact_tick = r->contact;
+							contact_z    = r->contact_z;
+							dup_runs++;
+							dup_ticks += r->len;
+							return;
+						}
+						if ( i )
+							cur = memo.before( i );
+						pending = memo.pending_at( i );
+						input( i );
+						if ( !memo.follow( i, key_of( c ) ) )
+							break;
+					}
+					reset( );
+				}
+
+				memo.start( );
+				bool faulted = false;
 				if ( top( 0 ) ) {
-					bool faulted = false;
 					RunCommandTrial::Run( host.controller, host.pawn, cmd, host.before, k_max_ticks, [ & ]( int tick ) -> bool {
 						State s;
 						if ( !read_state( s ) ) {
@@ -1295,11 +1212,13 @@ namespace
 							pending = -1;
 							return true;
 						}
+						memo.state( s );
 						return after( tick - 1, s ) || !top( tick );
 					} );
 					if ( faulted )
 						MESSAGE_INFO( "[eb] trial state unreadable" );
 				}
+				memo.finish( !run_cut && !faulted, contact_tick, contact_z );
 				worst_run_us = std::max( worst_run_us, budget.used_us( ) - run_started );
 			};
 
@@ -1362,29 +1281,15 @@ namespace
 					base_cut  = true;
 					break;
 				}
-				int best_contact_tick = -1;
-				float best_contact_z = 0.f;
-				const int edge_count = ( ( v == 6 || v == 7 ) && eb.edge_target_valid ) ? eb.edge_target_count : 1;
-				const int edge_tries = edge_count > 1 ? ( std::min )( edge_count, 2 ) : edge_count;
-				const int edge_start = edge_count > 1 ? static_cast<int>((static_cast<std::uint32_t>(cmd->CommandNumber) + static_cast<std::uint32_t>(v)) % static_cast<std::uint32_t>(edge_count)) : 0;
-				for ( int attempt = 0; attempt < edge_tries && !enough( ); ++attempt ) {
-					if ( out_of_budget( ) ) { base_used = idx; base_cut = true; break; }
-					const int edge = ( edge_start + attempt ) % edge_count;
-					if ( v == 6 || v == 7 ) eb.edge_target = eb.edge_targets[ edge ];
-					run_variant( v, -1 );
-					base_runs++;
-					if ( contact_tick > best_contact_tick ) { best_contact_tick = contact_tick; best_contact_z = contact_z; }
-					if ( run_cut && eb.plan_count == 0 ) { base_used = idx; base_cut = true; break; }
-				}
-				if ( base_cut ) break;
-				eb.edge_target = eb.edge_targets[ 0 ];
+				run_variant( v, -1 );
 				base_last = idx;
-				base_ran[ v ] = true;
-				base_contact[ v ] = best_contact_tick;
-				base_contact_z[ v ] = best_contact_z;
-				best_contact = std::max( best_contact, best_contact_tick );
-				sweep_center[ v ] = best_contact_tick > 0 ? best_contact_tick : reach_tick + 1;
-				sweep_approx[ v ] = best_contact_tick <= 0;
+				base_runs++;
+				base_ran[ v ]       = true;
+				base_contact[ v ]   = contact_tick;
+				base_contact_z[ v ] = contact_z;
+				best_contact        = std::max( best_contact, contact_tick );
+				sweep_center[ v ]   = contact_tick > 0 ? contact_tick : reach_tick + 1;
+				sweep_approx[ v ]   = contact_tick <= 0;
 			}
 			// a run the budget ended mid-way gave no verdict: next cmd starts on it
 			if ( run_cut && base_last >= 0 && eb.plan_count == 0 ) {
@@ -1395,59 +1300,123 @@ namespace
 			// PASS 0b: LIP REFINE: zero move pushed square to the path for b ticks, grid +-2 +-6 +-12, then bisect between a b that
 			// lands on the lip and one that misses it
 			int refine_runs = 0;
-			if ( set.lip_refine && autostrafe && near_geometry && eb.plan_count == 0 ) {
-				constexpr float k_grid[] = { 2.f, -2.f, 6.f, -6.f, 12.f, -12.f };
-				fam_now                  = 5;
-				for ( int v = 0; v < 2 && eb.plan_count == 0 && !out_of_budget( ); v++ ) {
-					if ( !base_ran[ v ] || ( v == 0 && !allow_stand ) )
-						continue;
-					float val[ 7 ], cz[ 7 ];
-					int con[ 7 ], n = 0;
-					val[ n ] = 0.f;
-					con[ n ] = base_contact[ v ];
-					cz[ n++ ] = base_contact_z[ v ];
-					for ( const float g : k_grid ) {
-						if ( eb.plan_count || out_of_budget( ) || std::fabs( g ) >= static_cast< float >( run_ticks ) )
-							break;
-						run_variant( v, -1, -1, g );
-						refine_runs++;
-						val[ n ] = g;
-						con[ n ] = contact_tick;
-						cz[ n++ ] = contact_z;
-					}
-					int idx[ 7 ], order[ 6 ], no = 0;
-					for ( int j = 0; j < n; j++ )
-						idx[ j ] = j;
-					std::sort( idx, idx + n, [ & ]( const int a, const int b ) { return val[ a ] < val[ b ]; } );
-					for ( int j = 0; j + 1 < n; j++ )
-						order[ no++ ] = j;
-					std::sort( order, order + no, [ & ]( const int a, const int b ) {
-						return std::fabs( val[ idx[ a ] ] + val[ idx[ a + 1 ] ] ) < std::fabs( val[ idx[ b ] ] + val[ idx[ b + 1 ] ] );
-					} );
-					int near_land = -1;
-					for ( int j = 0; j < n; j++ )
-						if ( con[ j ] >= 0 && ( near_land < 0 || std::fabs( val[ j ] ) < std::fabs( val[ near_land ] ) ) )
-							near_land = j;
-					const float lip   = near_land >= 0 ? cz[ near_land ] : 0.f;
-					const auto on_lip = [ & ]( const int j ) { return con[ j ] >= 0 && std::fabs( cz[ j ] - lip ) < 1.f; };
-					for ( int q = 0; q < no && near_land >= 0 && eb.plan_count == 0 && !out_of_budget( ); q++ ) {
-						const int ja = idx[ order[ q ] ], jb = idx[ order[ q ] + 1 ];
-						const bool la = on_lip( ja ), lb = on_lip( jb );
-						if ( la == lb )
+			const auto refine_pass = [ & ] {
+				if ( set.lip_refine && autostrafe && near_geometry && eb.plan_count == 0 ) {
+					constexpr float k_grid[] = { 2.f, -2.f, 6.f, -6.f, 12.f, -12.f };
+					fam_now                  = 5;
+					for ( int v = 0; v < 2 && eb.plan_count == 0 && !out_of_budget( ); v++ ) {
+						if ( !base_ran[ v ] || ( v == 0 && !allow_stand ) )
 							continue;
-						float land = la ? val[ ja ] : val[ jb ], miss = la ? val[ jb ] : val[ ja ];
-						for ( int st = 0; st < set.refine_steps && eb.plan_count == 0 && !out_of_budget( ); st++ ) {
-							const float mid = 0.5f * ( land + miss );
-							run_variant( v, -1, -1, mid );
+						float val[ 7 ], cz[ 7 ];
+						int con[ 7 ], n = 0;
+						val[ n ] = 0.f;
+						con[ n ] = base_contact[ v ];
+						cz[ n++ ] = base_contact_z[ v ];
+						for ( const float g : k_grid ) {
+							if ( eb.plan_count || out_of_budget( ) || std::fabs( g ) >= static_cast< float >( run_ticks ) )
+								break;
+							run_variant( v, -1, -1, g );
 							refine_runs++;
-							if ( contact_tick >= 0 && std::fabs( contact_z - lip ) < 1.f )
-								land = mid;
-							else
-								miss = mid;
+							val[ n ] = g;
+							con[ n ] = contact_tick;
+							cz[ n++ ] = contact_z;
+						}
+						int idx[ 7 ], order[ 6 ], no = 0;
+						for ( int j = 0; j < n; j++ )
+							idx[ j ] = j;
+						std::sort( idx, idx + n, [ & ]( const int a, const int b ) { return val[ a ] < val[ b ]; } );
+						for ( int j = 0; j + 1 < n; j++ )
+							order[ no++ ] = j;
+						std::sort( order, order + no, [ & ]( const int a, const int b ) {
+							return std::fabs( val[ idx[ a ] ] + val[ idx[ a + 1 ] ] ) < std::fabs( val[ idx[ b ] ] + val[ idx[ b + 1 ] ] );
+						} );
+						int near_land = -1;
+						for ( int j = 0; j < n; j++ )
+							if ( con[ j ] >= 0 && ( near_land < 0 || std::fabs( val[ j ] ) < std::fabs( val[ near_land ] ) ) )
+								near_land = j;
+						const float lip   = near_land >= 0 ? cz[ near_land ] : 0.f;
+						const auto on_lip = [ & ]( const int j ) { return con[ j ] >= 0 && std::fabs( cz[ j ] - lip ) < 1.f; };
+						for ( int q = 0; q < no && near_land >= 0 && eb.plan_count == 0 && !out_of_budget( ); q++ ) {
+							const int ja = idx[ order[ q ] ], jb = idx[ order[ q ] + 1 ];
+							const bool la = on_lip( ja ), lb = on_lip( jb );
+							if ( la == lb )
+								continue;
+							float land = la ? val[ ja ] : val[ jb ], miss = la ? val[ jb ] : val[ ja ];
+							for ( int st = 0; st < set.refine_steps && eb.plan_count == 0 && !out_of_budget( ); st++ ) {
+								const float mid = 0.5f * ( land + miss );
+								run_variant( v, -1, -1, mid );
+								refine_runs++;
+								if ( contact_tick >= 0 && std::fabs( contact_z - lip ) < 1.f )
+									land = mid;
+								else
+									miss = mid;
+							}
 						}
 					}
 				}
-			}
+			};
+
+			// PASS 0c: LIP EXIT ( exit_push ): base lands = late push out ( fam 8 ), base misses = hook in then out ( fam 9 ). Grid on
+			// the amount until a run lands / misses unlike the first, then bisect the two. Amount 0 = off the lip for both ( late 0
+			// = base on it, hook 0 = out from tick 0 )
+			int exit_runs = 0;
+			const auto exit_pass = [ & ] {
+				if ( !set.lip_exit || !autostrafe || !near_geometry || eb.plan_count )
+					return;
+				float target_off = 0.f;
+				if ( const float sp = TrickCore::Length2D( root.velocity ); eb.edge_target_valid && sp > 1.f )
+					target_off = ( ( eb.edge_target.x - root.origin.x ) * root.velocity.y - ( eb.edge_target.y - root.origin.y ) * root.velocity.x ) / sp;
+				constexpr float k_late[] = { 2.f, 4.f, 7.f, 11.f };
+				constexpr float k_hook[] = { 0.15f, 0.25f, 0.35f, 0.45f };
+				for ( int v = 0; v < 2 && !eb.plan_count && !out_of_budget( ); v++ ) {
+					if ( !base_ran[ v ] || ( v == 0 && !allow_stand ) )
+						continue;
+					const bool inside = base_contact[ v ] >= 0;
+					const float n     = static_cast< float >( inside ? base_contact[ v ] : reach_tick + 1 );
+					const float known = exit_out_side( target_off, inside );
+					for ( int sd = 0; sd < ( known != 0.f ? 1 : 2 ) && n >= 2.f && !eb.plan_count && !out_of_budget( ); sd++ ) {
+						exit_kind     = inside ? 1 : 2;
+						exit_side     = known != 0.f ? known : ( sd ? -1.f : 1.f );
+						exit_n        = n;
+						fam_now       = inside ? 8 : 9;
+						bool have_lip = inside;
+						float lip     = inside ? base_contact_z[ v ] : 0.f;
+						const auto on_lip = [ & ] { return contact_tick >= 0 && have_lip && std::fabs( contact_z - lip ) < 1.f; };
+						float lo = 0.f, hi = -1.f;
+						for ( int g = 0; g < 4 && !eb.plan_count && !out_of_budget( ); g++ ) {
+							const float amt = inside ? k_late[ g ] : std::max( 0.5f, k_hook[ g ] * n );
+							if ( amt > n )
+								break;
+							exit_amt = amt;
+							run_variant( v, -1 );
+							exit_runs++;
+							if ( !have_lip && contact_tick >= 0 ) { // base fell past everything: the first landing is the lip
+								have_lip = true;
+								lip      = contact_z;
+							}
+							if ( on_lip( ) != inside ) {
+								hi = amt;
+								break;
+							}
+							lo = amt;
+						}
+						for ( int st = 0; hi > 0.f && st < set.refine_steps && !eb.plan_count && !out_of_budget( ); st++ ) {
+							exit_amt = 0.5f * ( lo + hi );
+							run_variant( v, -1 );
+							exit_runs++;
+							( on_lip( ) == inside ? lo : hi ) = exit_amt;
+						}
+					}
+				}
+				exit_kind = 0;
+			};
+			// which of 0b / 0c spends the budget first flips every cmd ( exit is new, unscored: the log's fam 5 vs 8 / 9 finds say who wins )
+			const bool exit_first = set.lip_exit && ( cmd->CommandNumber & 1 ) != 0;
+			if ( exit_first )
+				exit_pass( );
+			refine_pass( );
+			if ( !exit_first )
+				exit_pass( );
 
 			int sweep_first[ 8 ]{ }, sweep_last[ 8 ]{ };
 			int wide_runs = 0, bend_runs = 0, eb_runs = 0;
@@ -1563,11 +1532,7 @@ namespace
 			int sel       = -1;
 			float sel_err = 0.f;
 			for ( int p = 0; p < eb.plan_count; p++ ) {
-<<<<<<< HEAD
-				const EdgebugPlan& pl  = eb.plans[ p ];
-=======
 				const Plan& pl  = eb.plans[ p ];
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 				const float err = aim_err( pl.cmds[ 0 ].origin.x, pl.cmds[ 0 ].origin.y, pl.end_pos.x, pl.end_pos.y, aim_at( pl.ticks ) );
 				if ( sel < 0 || err < sel_err - 0.5f ) {
 					sel     = p;
@@ -1584,11 +1549,7 @@ namespace
 					sel = -1;
 			}
 			if ( sel >= 0 ) {
-<<<<<<< HEAD
-				const EdgebugPlan& pl = eb.plans[ sel ];
-=======
 				const Plan& pl = eb.plans[ sel ];
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 				std::copy_n( pl.cmds.begin( ), pl.ticks + 1, eb.predicted.begin( ) );
 				eb.found            = true;
 				eb.prediction_ticks = pl.ticks;
@@ -1628,16 +1589,18 @@ namespace
 			}
 			// ver = held plan re-run natively ( 1 still an eb, re-aligned ), skip / jobs = carried / new later-pass jobs
 			// win = slider window, run = trimmed window, reach = first hull contact, edge = lip found, sims = spent / ceiling,
-			// us = spent / share, fam = picked plan's family ( 0 base 1 press 2 release 3 bend 4 ebanat 5 refine 6 / 7 wide )
+			// us = spent / share, fam = picked plan's family ( 0 base 1 press 2 release 3 bend 4 ebanat 5 refine 6 / 7 wide
+			// 8 / 9 lip exit late / hook ), lx = lip exit runs, xf = lip exit ran before refine this cmd
 			eb.search_end = Clock::now( );
-			// cu = cmd came back to back with the last search ( base 0.3 tick cap, not the effort one )
+			// cu = cmd came back to back with the last search ( base 0.3 tick cap, not the effort one ), dup = runs / ticks a finished run
+			// answered ( no trial )
 			MESSAGE_INFO( "[eb] ver=%d skip=%d jobs=%d mode=%d win=%d run=%d reach=%d edge=%d vars=%d base=%d sw=%d rel=%d sims=%d/%d cut=%d us=%.0f/%.0f con=%d vz=%.2f found=%d "
-			              "var=%d at=%d pth=%d/%d bd=%d bnd=%.2f ebv=%d rf=%d wd=%d fam=%d st=%d srej=%d bst=%d rs=%d frej=%d rot=%d cu=%d esh=%d",
+			              "var=%d at=%d pth=%d/%d bd=%d bnd=%.2f ebv=%d rf=%d wd=%d fam=%d st=%d srej=%d bst=%d rs=%d frej=%d rot=%d cu=%d esh=%d dup=%d/%d lx=%d xf=%d",
 			              verify ? ( verified ? 1 : 0 ) : -1, skip_jobs, jobs_run, mode, max_ticks, run_ticks, reach_tick, eb.edge_target_valid ? 1 : 0, search_count, base_runs, sweep_runs, release_runs,
 			              total_predictions, MAX_PREDICTIONS, tail_cut_ticks, budget.used_us( ), budget.limit_us, best_contact, root.velocity.z,
 			              eb.found ? 1 : 0, eb.last_variant, eb.found ? eb.prediction_ticks : -1, eb.plan_count, want_paths, bend_runs, eb.last_bend, eb_runs,
 			              refine_runs, wide_runs, eb.last_fam, ( allow_duck ? 1 : 0 ) | ( allow_stand ? 2 : 0 ), stance_rej,
-			              eb.found ? eb.last_bug_duck : -1, reach_solid ? 1 : 0, fake_rej, base_rot, catch_up ? 1 : 0, es_wants_clock ? 1 : 0 );
+			              eb.found ? eb.last_bug_duck : -1, reach_solid ? 1 : 0, fake_rej, base_rot, catch_up ? 1 : 0, es_wants_clock ? 1 : 0, dup_runs, dup_ticks, exit_runs, exit_first ? 1 : 0 );
 		} while ( false );
 
 		// the held ( checked above ) or new plan's cmd for this tick
@@ -2100,27 +2063,6 @@ namespace
 	}
 }
 
-namespace n_edgebug
-{
-	bool follow_yaw( float& target_yaw )
-	{
-		/* Match CSGO's delta-strafe target: follow the selected prediction's next two
-		   positions, not the lip-search point. The lip point can lie sideways from the
-		   movement path and makes the camera steer away from the actual planned strafe. */
-		if ( !eb.found || eb.prediction_ticks < 0 || eb.prediction_ticks >= k_max_ticks )
-			return false;
-
-		const int from = std::clamp( eb.replay_hits - 1, 0, eb.prediction_ticks );
-		const int to = std::min( eb.prediction_ticks, from + 2 );
-		const Vector3D delta = ( to > from ? eb.predicted[ to ].origin : eb.follow_end ) - eb.predicted[ from ].origin;
-		if ( !std::isfinite( delta.x ) || !std::isfinite( delta.y ) || delta.x * delta.x + delta.y * delta.y < 0.01f )
-			return false;
-
-		target_yaw = std::atan2( delta.y, delta.x ) * k_rad2deg;
-		return std::isfinite( target_yaw );
-	}
-}
-
 namespace MovementInternal
 {
 	bool EdgeSkipActive               = false;
@@ -2397,5 +2339,27 @@ namespace MovementInternal
 			f.pts[ 0 ] = Vector3D( origin[ 0 ], origin[ 1 ], origin[ 2 ] );
 		draw_plan( f.pts.data( ), f.n, f.pad, 1.f );
 		f.pts[ 0 ] = first;
+	}
+}
+
+namespace n_edgebug
+{
+	bool follow_yaw( float& target_yaw )
+	{
+		if ( !eb.edge_target_valid )
+			return false;
+
+		C_CSPlayerPawn* me = Globals::LocalPlayerPawn;
+		if ( !me )
+			return false;
+
+		float origin[ 3 ];
+		if ( !RunCommandTrial::PredictedOrigin( me, origin ) )
+			return false;
+
+		const float dx = eb.edge_target.x - origin[ 0 ];
+		const float dy = eb.edge_target.y - origin[ 1 ];
+		target_yaw = std::atan2( dy, dx ) * k_rad2deg;
+		return true;
 	}
 }

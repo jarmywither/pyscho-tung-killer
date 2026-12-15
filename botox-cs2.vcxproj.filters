@@ -315,6 +315,9 @@
     <ClCompile Include="core\features\esp\inner_glow.cpp">
       <Filter>core\features\esp</Filter>
     </ClCompile>
+    <ClCompile Include="core\features\esp\preview_model.cpp">
+      <Filter>core\features\esp</Filter>
+    </ClCompile>
     <ClCompile Include="core\features\esp\vp_grenade.cpp">
       <Filter>core\features\esp</Filter>
     </ClCompile>
@@ -399,6 +402,9 @@
     <ClCompile Include="core\features\materials\textures.cpp">
       <Filter>core\features\materials</Filter>
     </ClCompile>
+    <ClCompile Include="core\features\misc\discord_rpc.cpp">
+      <Filter>core\features\misc</Filter>
+    </ClCompile>
     <ClCompile Include="core\features\misc\misc.cpp">
       <Filter>core\features\misc</Filter>
     </ClCompile>
@@ -406,6 +412,12 @@
       <Filter>core\features\misc</Filter>
     </ClCompile>
     <ClCompile Include="core\features\misc\server_browser.cpp">
+      <Filter>core\features\misc</Filter>
+    </ClCompile>
+    <ClCompile Include="core\features\misc\team_damage.cpp">
+      <Filter>core\features\misc</Filter>
+    </ClCompile>
+    <ClCompile Include="core\features\misc\team_damage_popup.cpp">
       <Filter>core\features\misc</Filter>
     </ClCompile>
     <ClCompile Include="core\features\movement\air_stuck\air_stuck.cpp">
@@ -433,6 +445,9 @@
       <Filter>core\features\movement\ground</Filter>
     </ClCompile>
     <ClCompile Include="core\features\movement\ground\quick_stop.cpp">
+      <Filter>core\features\movement\ground</Filter>
+    </ClCompile>
+    <ClCompile Include="core\features\movement\ground\slow_walk.cpp">
       <Filter>core\features\movement\ground</Filter>
     </ClCompile>
     <ClCompile Include="core\features\movement\head_surf\head_engine.cpp">
@@ -465,10 +480,16 @@
     <ClCompile Include="core\features\movement\jump\long_mini_jump.cpp">
       <Filter>core\features\movement\jump</Filter>
     </ClCompile>
+    <ClCompile Include="core\features\movement\ladder\fast_ladder.cpp">
+      <Filter>core\features\movement\ladder</Filter>
+    </ClCompile>
     <ClCompile Include="core\features\movement\ladder\instant_descent.cpp">
       <Filter>core\features\movement\ladder</Filter>
     </ClCompile>
     <ClCompile Include="core\features\movement\ladder\ladder_edge_jump.cpp">
+      <Filter>core\features\movement\ladder</Filter>
+    </ClCompile>
+    <ClCompile Include="core\features\movement\ladder\ladder_glide.cpp">
       <Filter>core\features\movement\ladder</Filter>
     </ClCompile>
     <ClCompile Include="core\features\movement\ladder\ladder_regrab.cpp">
@@ -561,9 +582,6 @@
     <ClCompile Include="core\features\movement\shared\trial.cpp">
       <Filter>core\features\movement\shared</Filter>
     </ClCompile>
-    <ClCompile Include="core\features\movement\shared\weapon_speed.cpp">
-      <Filter>Source Files\core\features\movement\shared</Filter>
-    </ClCompile>
     <ClCompile Include="core\features\movement\shared\trick_common.cpp">
       <Filter>core\features\movement\shared</Filter>
     </ClCompile>
@@ -573,10 +591,19 @@
     <ClCompile Include="core\features\movement\shared\trick_sound.cpp">
       <Filter>core\features\movement\shared</Filter>
     </ClCompile>
+    <ClCompile Include="core\features\movement\shared\weapon_speed.cpp">
+      <Filter>core\features\movement\shared</Filter>
+    </ClCompile>
     <ClCompile Include="core\features\movement\strafe\advanced_strafe.cpp">
       <Filter>core\features\movement\strafe</Filter>
     </ClCompile>
     <ClCompile Include="core\features\movement\strafe\auto_strafe.cpp">
+      <Filter>core\features\movement\strafe</Filter>
+    </ClCompile>
+    <ClCompile Include="core\features\movement\strafe\legit_strafe.cpp">
+      <Filter>core\features\movement\strafe</Filter>
+    </ClCompile>
+    <ClCompile Include="core\features\movement\strafe\null_strafes.cpp">
       <Filter>core\features\movement\strafe</Filter>
     </ClCompile>
     <ClCompile Include="core\features\movement\strafe\snap_tap.cpp">
@@ -609,6 +636,12 @@
     <ClCompile Include="core\features\oldhuds\urt.cpp">
       <Filter>core\features\oldhuds</Filter>
     </ClCompile>
+    <ClCompile Include="core\features\practice\dist_calc.cpp">
+      <Filter>core\features\practice</Filter>
+    </ClCompile>
+    <ClCompile Include="core\features\practice\points_hud.cpp">
+      <Filter>core\features\practice</Filter>
+    </ClCompile>
     <ClCompile Include="core\features\practice\practice.cpp">
       <Filter>core\features\practice</Filter>
     </ClCompile>
@@ -627,6 +660,9 @@
     <ClCompile Include="core\features\scaleform\sf.cpp">
       <Filter>core\features\scaleform</Filter>
     </ClCompile>
+    <ClCompile Include="core\features\screen\ambient_occlusion.cpp">
+      <Filter>core\features\screen</Filter>
+    </ClCompile>
     <ClCompile Include="core\features\screen\bloom.cpp">
       <Filter>core\features\screen</Filter>
     </ClCompile>
@@ -637,6 +673,15 @@
       <Filter>core\features\screen</Filter>
     </ClCompile>
     <ClCompile Include="core\features\screen\fx.cpp">
+      <Filter>core\features\screen</Filter>
+    </ClCompile>
+    <ClCompile Include="core\features\screen\hud_point.cpp">
+      <Filter>core\features\screen</Filter>
+    </ClCompile>
+    <ClCompile Include="core\features\screen\motion_blur.cpp">
+      <Filter>core\features\screen</Filter>
+    </ClCompile>
+    <ClCompile Include="core\features\screen\scene_depth.cpp">
       <Filter>core\features\screen</Filter>
     </ClCompile>
     <ClCompile Include="core\features\screen\screen.cpp">
@@ -831,6 +876,9 @@
     <ClCompile Include="core\menu\menu_vp_world.cpp">
       <Filter>core\menu</Filter>
     </ClCompile>
+    <ClCompile Include="core\menu\minesweeper.cpp">
+      <Filter>core\menu</Filter>
+    </ClCompile>
     <ClCompile Include="core\renderer\drawing.cpp">
       <Filter>core\renderer</Filter>
     </ClCompile>
@@ -1014,16 +1062,37 @@
     <ClInclude Include="core\features\esp\inner_glow_vtex.h">
       <Filter>core\features\esp</Filter>
     </ClInclude>
+    <ClInclude Include="core\features\esp\preview_anim_data.h">
+      <Filter>core\features\esp</Filter>
+    </ClInclude>
+    <ClInclude Include="core\features\esp\preview_model.h">
+      <Filter>core\features\esp</Filter>
+    </ClInclude>
+    <ClInclude Include="core\features\esp\preview_model_data.h">
+      <Filter>core\features\esp</Filter>
+    </ClInclude>
+    <ClInclude Include="core\features\esp\preview_pose.h">
+      <Filter>core\features\esp</Filter>
+    </ClInclude>
+    <ClInclude Include="core\features\esp\preview_projection.h">
+      <Filter>core\features\esp</Filter>
+    </ClInclude>
     <ClInclude Include="core\features\esp\vp_grenade.h">
       <Filter>core\features\esp</Filter>
     </ClInclude>
     <ClInclude Include="core\features\esp\vp_items.h">
       <Filter>core\features\esp</Filter>
     </ClInclude>
+    <ClInclude Include="core\features\extras\chat_send_core.h">
+      <Filter>core\features\extras</Filter>
+    </ClInclude>
     <ClInclude Include="core\features\extras\extras.h">
       <Filter>core\features\extras</Filter>
     </ClInclude>
     <ClInclude Include="core\features\extras\media.h">
+      <Filter>core\features\extras</Filter>
+    </ClInclude>
+    <ClInclude Include="core\features\extras\media_audio_bands.h">
       <Filter>core\features\extras</Filter>
     </ClInclude>
     <ClInclude Include="core\features\extras\media_file.h">
@@ -1060,9 +1129,6 @@
       <Filter>core\features\hud</Filter>
     </ClInclude>
     <ClInclude Include="core\features\hud\kamibebra_gif_data.h">
-      <Filter>core\features\hud</Filter>
-    </ClInclude>
-    <ClInclude Include="core\features\hud\rep_logo_mask.h">
       <Filter>core\features\hud</Filter>
     </ClInclude>
     <ClInclude Include="core\features\hud\mc_xp_orb.h">
@@ -1111,6 +1177,9 @@
       <Filter>core\features\movement\air_stuck</Filter>
     </ClInclude>
     <ClInclude Include="core\features\movement\edgebug\eb_logic.h">
+      <Filter>core\features\movement\edgebug</Filter>
+    </ClInclude>
+    <ClInclude Include="core\features\movement\edgebug\eb_scout.h">
       <Filter>core\features\movement\edgebug</Filter>
     </ClInclude>
     <ClInclude Include="core\features\movement\fireman\command.h">
@@ -1206,6 +1275,9 @@
     <ClInclude Include="core\features\movement\shared\trick_common.h">
       <Filter>core\features\movement\shared</Filter>
     </ClInclude>
+    <ClInclude Include="core\features\movement\shared\step_yaw.h">
+      <Filter>core\features\movement\shared</Filter>
+    </ClInclude>
     <ClInclude Include="core\features\movement\shared\trick_plan.h">
       <Filter>core\features\movement\shared</Filter>
     </ClInclude>
@@ -1287,6 +1359,9 @@
     <ClInclude Include="core\features\prediction\air_probe.h">
       <Filter>core\features\prediction</Filter>
     </ClInclude>
+    <ClInclude Include="core\features\prediction\exact_start.h">
+      <Filter>core\features\prediction</Filter>
+    </ClInclude>
     <ClInclude Include="core\features\prediction\net_queue.h">
       <Filter>core\features\prediction</Filter>
     </ClInclude>
@@ -1306,6 +1381,9 @@
       <Filter>core\features\screen</Filter>
     </ClInclude>
     <ClInclude Include="core\features\screen\fx.h">
+      <Filter>core\features\screen</Filter>
+    </ClInclude>
+    <ClInclude Include="core\features\screen\motion_blur_math.h">
       <Filter>core\features\screen</Filter>
     </ClInclude>
     <ClInclude Include="core\features\skins\agent_models.inc">
@@ -1488,10 +1566,16 @@
     <ClInclude Include="core\menu\menu_internal.h">
       <Filter>core\menu</Filter>
     </ClInclude>
+    <ClInclude Include="core\menu\minesweeper.h">
+      <Filter>core\menu</Filter>
+    </ClInclude>
     <ClInclude Include="core\menu\names_pure.h">
       <Filter>core\menu</Filter>
     </ClInclude>
     <ClInclude Include="core\menu\particle_shapes.h">
+      <Filter>core\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="core\menu\screen_image_pure.h">
       <Filter>core\menu</Filter>
     </ClInclude>
     <ClInclude Include="core\menu\websurf_math.h">
@@ -1573,6 +1657,12 @@
       <Filter>ext\fonts</Filter>
     </ClInclude>
     <ClInclude Include="ext\fonts\spectator_fonts.h">
+      <Filter>ext\fonts</Filter>
+    </ClInclude>
+    <ClInclude Include="ext\fonts\fontello_font.h">
+      <Filter>ext\fonts</Filter>
+    </ClInclude>
+    <ClInclude Include="ext\fonts\fontello_sidebar_icon.h">
       <Filter>ext\fonts</Filter>
     </ClInclude>
     <ClInclude Include="ext\fonts\sunflower_medium.h">

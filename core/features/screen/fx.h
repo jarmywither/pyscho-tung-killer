@@ -82,7 +82,7 @@ namespace n_fx
 	ID3D11DeviceContext* context( );
 
 	/* bound rtv = back buffer ( Renderer::Render binds it ). false = nothing usable this frame */
-	bool begin_frame( frame_t& frame );
+	bool begin_frame( frame_t& frame, ID3D11DeviceContext* context = nullptr, ID3D11RenderTargetView* rtv = nullptr );
 	void end_frame( frame_t& frame );
 
 	/* context every draw / grab below records into: the frame's, immediate outside a frame */

@@ -12,36 +12,38 @@ namespace n_view {
 	void esp_preview_set_yaw( float degrees );
 }
 
-inline float draw_esp_preview_window( const ImVec2& anchor, bool interactive )
-{
-	const ImVec2 body_size( 260.f, 400.f );
-	const ImGuiStyle& style = ImGui::GetStyle( );
-	const float padding     = style.WindowPadding.x;
-	const ImVec2 size( body_size.x + 2.f * padding, menu_band_height + body_size.y + 2.f * padding );
-	ImGui::SetNextWindowPos( anchor, ImGuiCond_Always );
-	ImGui::SetNextWindowSize( size, ImGuiCond_Always );
+	inline float draw_esp_preview_window( const ImVec2& anchor, bool interactive )
+	{
+		constexpr float k_band_height = 37.f;
+		const ImVec2 body_size( 260.f, 400.f );
+		const ImGuiStyle& style = ImGui::GetStyle( );
+		const float padding     = style.WindowPadding.x;
+		const ImVec2 size( body_size.x + 2.f * padding, k_band_height + body_size.y + 2.f * padding );
+		ImGui::SetNextWindowPos( anchor, ImGuiCond_Always );
+		ImGui::SetNextWindowSize( size, ImGuiCond_Always );
 
-	const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoScrollbar |
-	                               ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove |
-	                               ImGuiWindowFlags_NoSavedSettings | ( interactive ? 0 : ImGuiWindowFlags_NoInputs );
-	if ( ImGui::Begin( "rep-ceo-esp-preview", nullptr, flags ) ) {
-		ImDrawList* const list = ImGui::GetWindowDrawList( );
-		const ImVec2 pos       = ImGui::GetWindowPos( );
-		const ImVec2 end( pos.x + size.x, pos.y + size.y );
-		ImGui::PushClipRect( pos, end, false );
-		list->AddRectFilled( pos, ImVec2( end.x, pos.y + menu_band_height ), ImGui::GetColorU32( ImGuiCol_MenuBand ),
-		                     style.WindowRounding, ImDrawFlags_RoundCornersTop );
-		RenderFadedGradientLine( list, ImVec2( pos.x, pos.y + menu_band_height - 1.f ), ImVec2( size.x, 1.f ),
-		                         ImGui::GetColorU32( ImGuiCol_Accent ) );
+		const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoScrollbar |
+		                               ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove |
+		                               ImGuiWindowFlags_NoSavedSettings | ( interactive ? 0 : ImGuiWindowFlags_NoInputs );
+		if ( ImGui::Begin( "esp-preview", nullptr, flags ) ) {
+			ImDrawList* const list = ImGui::GetWindowDrawList( );
+			const ImVec2 pos       = ImGui::GetWindowPos( );
+			const ImVec2 end( pos.x + size.x, pos.y + size.y );
+			ImGui::PushClipRect( pos, end, false );
+			list->AddRectFilled( pos, ImVec2( end.x, pos.y + k_band_height ), ImGui::GetColorU32( ImGuiCol_MenuBand ),
+			                     style.WindowRounding, ImDrawFlags_RoundCornersTop );
+			list->AddLine( ImVec2( pos.x, pos.y + k_band_height - 1.f ),
+			               ImVec2( end.x, pos.y + k_band_height - 1.f ),
+			               ImGui::GetColorU32( ImGuiCol_Accent ), 1.f );
 
-		ImFont* const font      = g_render.menu_font( true );
-		const char* const title = "esp preview";
-		const ImVec2 title_size = font->CalcTextSizeA( font->FontSize, FLT_MAX, 0.f, title );
-		list->AddText( font, font->FontSize,
-		               ImVec2( pos.x + ( size.x - title_size.x ) * 0.5f, pos.y + ( menu_band_height - title_size.y ) * 0.5f ),
-		               ImGui::GetColorU32( ImGuiCol_Text ), title );
+			ImFont* const font      = g_render.menu_font( true );
+			const char* const title = "esp preview";
+			const ImVec2 title_size = font->CalcTextSizeA( font->FontSize, FLT_MAX, 0.f, title );
+			list->AddText( font, font->FontSize,
+			               ImVec2( pos.x + ( size.x - title_size.x ) * 0.5f, pos.y + ( k_band_height - title_size.y ) * 0.5f ),
+			               ImGui::GetColorU32( ImGuiCol_Text ), title );
 
-		const ImVec2 body( pos.x + padding, pos.y + menu_band_height + padding );
+			const ImVec2 body( pos.x + padding, pos.y + k_band_height + padding );
 		const ImVec2 body_end( body.x + body_size.x, body.y + body_size.y );
 		const float rounding = ImMax( style.WindowRounding - 2.f, 0.f );
 		const int background = GET_VARIABLE( g_variables.m_vp_items_preview_background, int );
@@ -188,7 +190,7 @@ inline float draw_esp_preview_window( const ImVec2& anchor, bool interactive )
 
 		n_esp::esp_player_t player;
 		player.alpha          = 1.f;
-		player.name           = "rep.ceo";
+		player.name           = "player";
 		player.bot            = false;
 		player.health         = std::clamp( GET_VARIABLE( g_variables.m_vp_items_preview_health, int ), 0, 100 );
 		player.health_factor  = static_cast< float >( player.health ) / 100.f;

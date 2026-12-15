@@ -103,7 +103,6 @@ void n_hud_shim::release_point_filter( )
 	s_point_sampler = nullptr;
 }
 
-<<<<<<< HEAD
 
 
 IDirect3DTexture9* n_hud_shim::avatar_cache_t::operator[]( const int index ) const
@@ -115,103 +114,6 @@ IDirect3DTexture9* n_hud_shim::avatar_cache_t::operator[]( const int index ) con
 void n_hud_shim::avatar_cache_t::release( ) const
 {}
 
-=======
-namespace
-{
-	struct avatar_t {
-		ID3D11Texture2D* m_storage   = nullptr;
-		ID3D11ShaderResourceView* m_view = nullptr;
-		double m_retry               = 0.0;
-	};
-	std::unordered_map< std::uint64_t, avatar_t > s_avatars{ };
-
-	/* steam_api_flat.h: SteamFriends_v018 / SteamUtils_v010 + GetSmallFriendAvatar ( 32x32, 0 none, -1 loading ), GetImageSize / RGBA */
-	struct steam_api_t {
-		using accessor_t   = void* ( * )( );
-		using avatar_fn_t  = int ( * )( void*, std::uint64_t );
-		using request_fn_t = bool ( * )( void*, std::uint64_t, bool );
-		using size_fn_t    = bool ( * )( void*, int, std::uint32_t*, std::uint32_t* );
-		using rgba_fn_t    = bool ( * )( void*, int, std::uint8_t*, int );
-
-		accessor_t m_friends = nullptr, m_utils = nullptr;
-		avatar_fn_t m_avatar = nullptr;
-		request_fn_t m_request = nullptr;
-		size_fn_t m_size     = nullptr;
-		rgba_fn_t m_rgba     = nullptr;
-
-		bool ready( )
-		{
-			if ( !m_friends ) {
-				const HMODULE module = GetModuleHandleA( "steam_api64.dll" );
-				if ( !module )
-					return false;
-				m_friends = reinterpret_cast< accessor_t >( GetProcAddress( module, "SteamAPI_SteamFriends_v018" ) );
-				m_utils   = reinterpret_cast< accessor_t >( GetProcAddress( module, "SteamAPI_SteamUtils_v010" ) );
-				m_avatar  = reinterpret_cast< avatar_fn_t >( GetProcAddress( module, "SteamAPI_ISteamFriends_GetSmallFriendAvatar" ) );
-				m_request = reinterpret_cast< request_fn_t >( GetProcAddress( module, "SteamAPI_ISteamFriends_RequestUserInformation" ) );
-				m_size    = reinterpret_cast< size_fn_t >( GetProcAddress( module, "SteamAPI_ISteamUtils_GetImageSize" ) );
-				m_rgba    = reinterpret_cast< rgba_fn_t >( GetProcAddress( module, "SteamAPI_ISteamUtils_GetImageRGBA" ) );
-			}
-			return m_friends && m_utils && m_avatar && m_request && m_size && m_rgba;
-		}
-	} s_steam{ };
-}
-
-IDirect3DTexture9* n_hud_shim::avatar_cache_t::operator[]( const int index ) const
-{
-	if ( index < 1 || index > 64 || !entities[ index ].m_used || !entities[ index ].m_steam_id )
-		return nullptr;
-
-	const std::uint64_t id = entities[ index ].m_steam_id;
-	avatar_t& avatar       = s_avatars[ id ];
-	if ( avatar.m_view )
-		return avatar.m_view;
-
-	const double now = ImGui::GetTime( );
-	if ( now < avatar.m_retry || !s_steam.ready( ) )
-		return nullptr;
-	avatar.m_retry = now + 1.0;
-
-	void* const friends = s_steam.m_friends( );
-	void* const utils   = s_steam.m_utils( );
-	if ( !friends || !utils )
-		return nullptr;
-
-	const int image = s_steam.m_avatar( friends, id );
-	if ( image <= 0 ) {
-		if ( image == 0 )
-			s_steam.m_request( friends, id, false );
-		return nullptr;
-	}
-
-	std::uint32_t width = 0, height = 0;
-	if ( !s_steam.m_size( utils, image, &width, &height ) || !width || !height || width > 256 || height > 256 )
-		return nullptr;
-
-	std::vector< std::uint8_t > pixels( static_cast< std::size_t >( width ) * height * 4 );
-	if ( !s_steam.m_rgba( utils, image, pixels.data( ), static_cast< int >( pixels.size( ) ) ) )
-		return nullptr;
-
-	/* rgba -> bgra ( create_texture format ) */
-	for ( std::size_t i = 0; i < pixels.size( ); i += 4 )
-		std::swap( pixels[ i ], pixels[ i + 2 ] );
-
-	create_texture( static_cast< int >( width ), static_cast< int >( height ), false, pixels.data( ), static_cast< int >( width * 4 ), &avatar.m_storage,
-	                &avatar.m_view );
-	return avatar.m_view;
-}
-
-void n_hud_shim::avatar_cache_t::release( ) const
-{
-	for ( auto& [ id, avatar ] : s_avatars ) {
-		if ( avatar.m_view )
-			avatar.m_view->Release( );
-		if ( avatar.m_storage )
-			avatar.m_storage->Release( );
-	}
-	s_avatars.clear( );
-}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 
 void n_hud_shim::sync( const n_hud::game_t& game )
 {
@@ -2269,6 +2171,7 @@ namespace
 		bool m_failed    = false;
 	};
 	std::map< std::string, lua_image_t > lua_image_cache{ };
+	std::map< std::string, file_image_t > screen_image_cache{ };
 	ULONGLONG lua_image_swept = 0;
 
 	std::mutex url_image_mutex;
@@ -2895,6 +2798,11 @@ void n_misc::impl_t::release_spectator_textures( const bool textures_only )
 	release_file_image( lumi_mascot, textures_only );
 	release_file_image( kamibebra_custom_gif, textures_only );
 	release_file_image( watermark_custom_gif, textures_only );
+
+	for ( auto& [ path, image ] : screen_image_cache )
+		release_file_image( image, textures_only );
+	if ( !textures_only )
+		screen_image_cache.clear( );
 
 	for ( auto& [ key, entry ] : lua_image_cache )
 		release_file_image( entry.m_image, textures_only );
@@ -7476,6 +7384,122 @@ void n_misc::lua_image_sweep( )
 		release_file_image( it->second.m_image, false );
 		it = lua_image_cache.erase( it );
 	}
+}
+
+
+
+bool n_misc::screen_image_info( const std::string& path, int& width, int& height, int& frames )
+{
+	file_image_t& image = screen_image_cache[ path ];
+	if ( !file_image_frame( image, path ) || !image.m_gif.m_bitmap )
+		return false;
+
+	width  = static_cast< int >( image.m_gif.m_bitmap->GetWidth( ) );
+	height = static_cast< int >( image.m_gif.m_bitmap->GetHeight( ) );
+	frames = static_cast< int >( image.m_gif.m_delays.size( ) );
+	return true;
+}
+
+void n_misc::screen_image_reload( const std::string& path )
+{
+	if ( const auto it = screen_image_cache.find( path ); it != screen_image_cache.end( ) )
+		release_file_image( it->second, false );
+}
+
+/* free-position or watermark-adjacent image overlays; drag them while the menu is open */
+void n_misc::impl_t::draw_screen_images( )
+{
+	static int grabbed = -1;
+	static ImVec2 grab_offset{ };
+
+	if ( !g_menu.m_opened || !ImGui::IsMouseDown( ImGuiMouseButton_Left ) )
+		grabbed = -1;
+
+	const bool on = GET_VARIABLE( g_variables.m_screen_images, bool );
+	auto& text    = GET_VARIABLE( g_variables.m_screen_images_list, std::string );
+	auto& images  = screen_images( text );
+
+	/* release textures as soon as a path is removed or the feature is disabled */
+	for ( auto it = screen_image_cache.begin( ); it != screen_image_cache.end( ); ) {
+		if ( on && std::any_of( images.begin( ), images.end( ), [ & ]( const auto& image ) { return image.path == it->first; } ) ) {
+			++it;
+			continue;
+		}
+
+		release_file_image( it->second, false );
+		it = screen_image_cache.erase( it );
+	}
+
+	if ( !on )
+		return;
+
+	/* menu windows take priority over clicks on an image */
+	const bool click   = g_menu.m_opened && ImGui::IsMouseClicked( ImGuiMouseButton_Left ) && !GImGui->HoveredWindow;
+	const ImVec2 mouse = g_render.screen_mouse( );
+	const float dpi    = g_render.m_dpi_panel_scale;
+	const ImVec4 box   = g_watermark_box;
+	const auto point_filter = n_hud_shim::point_filter;
+	const auto draw_list    = ImGui::GetBackgroundDrawList( );
+
+	for ( int i = 0; i < static_cast< int >( images.size( ) ); i++ ) {
+		auto& item = images[ i ];
+		if ( !item.show )
+			continue;
+
+		file_image_t& image = screen_image_cache[ item.path ];
+		const auto frame    = file_image_frame( image, item.path );
+		if ( !frame || !image.m_gif.m_bitmap )
+			continue;
+
+		const float scale = ImMax( item.scale, 0.01f );
+		const float w     = static_cast< float >( image.m_gif.m_bitmap->GetWidth( ) ) * scale;
+		const float h     = static_cast< float >( image.m_gif.m_bitmap->GetHeight( ) ) * scale;
+		const ImVec2 size( w, h );
+		const bool anchored = item.anchor == 1 && box.z > box.x && box.w > box.y;
+		const bool left     = ( box.x + box.z ) * 0.5f > g_ctx.m_width * 0.5f;
+		const float mid_y   = ( box.y + box.w - h ) * 0.5f;
+
+		ImVec2 at = anchored ? ImVec2( left ? box.x - item.offset_x - w : box.z + item.offset_x, mid_y + item.offset_y )
+		                     : ImVec2( item.x, item.y );
+		const ImVec2 shown = g_render.dpi_panel_pos( at, size );
+
+		/* later images are drawn on top and take the grab first */
+		if ( click && mouse.x >= shown.x && mouse.x <= shown.x + w * dpi && mouse.y >= shown.y && mouse.y <= shown.y + h * dpi ) {
+			grabbed     = i;
+			grab_offset = ImVec2( mouse.x - shown.x, mouse.y - shown.y );
+		}
+
+		if ( grabbed == i ) {
+			at = g_render.dpi_panel_layout_pos( ImVec2( mouse.x - grab_offset.x, mouse.y - grab_offset.y ), size );
+			if ( anchored ) {
+				item.offset_x = left ? box.x - w - at.x : at.x - box.z;
+				item.offset_y = at.y - mid_y;
+			} else {
+				item.x = at.x;
+				item.y = at.y;
+			}
+		}
+
+		const float radians = item.rotation * IM_PI / 180.f;
+		const float c = std::cos( radians ), s = std::sin( radians );
+		const ImVec2 centre( at.x + w * 0.5f, at.y + h * 0.5f );
+		const auto corner = [ & ]( const float dx, const float dy ) {
+			return ImVec2( centre.x + dx * c - dy * s, centre.y + dx * s + dy * c );
+		};
+		const int alpha = static_cast< int >( std::clamp( item.alpha, 0.f, 100.f ) * 2.55f );
+		const auto block = g_render.begin_stretch_block( draw_list );
+		if ( item.pixel_art )
+			draw_list->AddCallback( point_filter, nullptr );
+		draw_list->AddImageQuad( frame, corner( -w * 0.5f, -h * 0.5f ), corner( w * 0.5f, -h * 0.5f ),
+		                         corner( w * 0.5f, h * 0.5f ), corner( -w * 0.5f, h * 0.5f ), ImVec2( 0.f, 0.f ),
+		                         ImVec2( 1.f, 0.f ), ImVec2( 1.f, 1.f ), ImVec2( 0.f, 1.f ), IM_COL32( 255, 255, 255, alpha ) );
+		if ( item.pixel_art )
+			draw_list->AddCallback( ImDrawCallback_ResetRenderState, nullptr );
+		g_render.end_stretch_block( block );
+	}
+
+	if ( grabbed >= 0 )
+		screen_images_commit( text );
 }
 
 void n_misc::media_player_donor_frame( ImDrawList* list, const ImVec2 min, const ImVec2 max, const int style )

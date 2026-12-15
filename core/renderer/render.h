@@ -71,6 +71,12 @@ enum e_font_names {
 	font_name_aventum_verdana_14,
 	font_name_rep_demo_tahoma_15,
 	font_name_rep_demo_tahoma_bd_15,
+	font_name_minesweeper_19,
+	font_name_points_montserrat_italic_18,
+	font_name_cloude_regular_16,
+	font_name_cloude_bold_16,
+	font_name_kamibebra_icon_14,
+	font_name_kamibebra_sidebar_icon_14,
 	font_name_max
 };
 

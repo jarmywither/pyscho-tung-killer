@@ -56,6 +56,9 @@ namespace
 		}
 	}
 
+	std::vector< n_screen_image::image_t > s_screen_image_list{ };
+	std::string s_screen_image_synced{ };
+
 }
 
 void n_fonts::impl_t::on_attach( )
@@ -130,13 +133,31 @@ void n_misc::exec_cvars( )
 		g_interfaces.m_engine_client->client_cmd_unrestricted( command.c_str( ) );
 }
 
+std::vector< n_screen_image::image_t >& n_misc::screen_images( const std::string& text )
+{
+	if ( text != s_screen_image_synced ) {
+		s_screen_image_list   = n_screen_image::from_list( text );
+		s_screen_image_synced = text;
+	}
 
+	return s_screen_image_list;
+}
 
+void n_misc::screen_images_commit( std::string& text )
+{
+	/* A config load since the last sync wins over this frame's pending edits. */
+	if ( text != s_screen_image_synced ) {
+		screen_images( text );
+		return;
+	}
 
+	std::string now = n_screen_image::to_list( s_screen_image_list );
+	if ( now == text )
+		return;
 
-
-
-
+	text                  = now;
+	s_screen_image_synced = std::move( now );
+}
 
 
 /* botox custom_crosshair.cpp, pure imgui */

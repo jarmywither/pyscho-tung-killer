@@ -295,6 +295,7 @@ namespace n_misc
 		void on_end_scene( );
 
 		void draw_watermark( );
+		void draw_screen_images( );
 		void draw_watermark_kamibebra( );
 		void draw_watermark_clarity( );
 		void draw_watermark_clarity_v2( );

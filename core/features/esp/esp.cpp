@@ -1362,17 +1362,6 @@ namespace
 				player.flags[ player_flag_wallbangable ] = wallbangable( local_pawn, local_eye, pawn_handle.GetEntryIndex( ), points, n_points );
 			}
 
-<<<<<<< HEAD
-=======
-			// Line of sight
-			const Vector3D eye_ang = read_schema< Vector3D >( pawn, "C_CSPlayerPawn", "m_angEyeAngles" );
-			Vector3D fwd{ };
-			angle_vectors( eye_ang, &fwd );
-			player.has_los   = true;
-			player.los_start = head_pos;
-			player.los_end   = head_pos + fwd * 120.f;
-
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			if ( hitboxes_live && read_hitboxes( pawn, shapes ) )
 				push_hitboxes( out, local_eye, shapes, alpha );
 
@@ -1382,16 +1371,9 @@ namespace
 
 	void collect_edicts( C_CSPlayerPawn* local_pawn, const std::vector< Cache::Entities >& entities, std::vector< n_esp::esp_draw_cmd_t >& out )
 	{
-<<<<<<< HEAD
 		const bool want_bomb     = GET_VARIABLE( g_variables.m_bomb_esp, bool ) || GET_VARIABLE( g_variables.m_bomb_timer_bar, bool );
 		const bool want_nades    = GET_VARIABLE( g_variables.m_thrown_objects, bool );
 		if ( !want_bomb && !want_nades )
-=======
-		const bool want_weapons  = GET_VARIABLE( g_variables.m_dropped_weapons, bool );
-		const bool want_bomb     = GET_VARIABLE( g_variables.m_bomb_esp, bool ) || GET_VARIABLE( g_variables.m_bomb_timer_bar, bool );
-		const bool want_nades    = GET_VARIABLE( g_variables.m_thrown_objects, bool );
-		if ( !want_weapons && !want_bomb && !want_nades )
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			return;
 
 		const float cur_time        = GlobalVars::CurTime( );
@@ -1512,76 +1494,6 @@ namespace
 				}
 				continue;
 			}
-<<<<<<< HEAD
-=======
-
-			// 3. Dropped weapons (unowned C_EconEntity with valid item def index)
-			if ( want_weapons && ( std::strncmp( cls, "C_Weapon", 8 ) == 0 || std::strcmp( cls, "C_AK47" ) == 0 ||
-			                       std::strcmp( cls, "C_DEagle" ) == 0 || std::strcmp( cls, "C_C4" ) == 0 ) ) {
-				const C_BaseHandle owner = read_schema< C_BaseHandle >( entry.pBaseEntity, "C_BaseEntity", "m_hOwnerEntity" );
-				if ( owner.IsValid( ) )
-					continue;
-
-				const std::uint16_t def_idx = entry.pBaseEntity->GetAttributeManager( ).GetEconItemView( ).GetDefinitionIndex( );
-				if ( def_idx == 0 )
-					continue;
-
-				if ( !n_vp_items::item_passes( local_pawn, entry.pBaseEntity ) ) {
-					apply_glow( entry.pBaseEntity, false, { } );
-					continue;
-				}
-
-				if ( GET_VARIABLE( g_variables.m_dropped_weapons_glow, bool ) ) {
-					const Vector3D wpos = entry.pBaseEntity->GetSceneNode( ) ? entry.pBaseEntity->GetSceneNode( )->GetAbsOrigin( ) : Vector3D{ };
-					const bool wvis     = trace_visible( local_pawn, reinterpret_cast< C_CSPlayerPawn* >( entry.pBaseEntity ), local_pawn->GetEyePosition( ), wpos );
-					const c_color wgcol = wvis ? GET_VARIABLE( g_variables.m_dropped_weapons_glow_vis_color, c_color )
-					                           : GET_VARIABLE( g_variables.m_dropped_weapons_glow_invis_color, c_color );
-					apply_glow( entry.pBaseEntity, true, wgcol );
-				} else {
-					apply_glow( entry.pBaseEntity, false, { } );
-				}
-
-				BoundingBox bbox{ };
-				if ( !Math::CalculateBoundingBox( entry.pBaseEntity, bbox ) )
-					continue;
-
-				const float l = static_cast< float >( bbox.x );
-				const float t = static_cast< float >( bbox.y );
-				const float r = l + static_cast< float >( bbox.w );
-				const float b = t + static_cast< float >( bbox.h );
-
-				if ( GET_VARIABLE( g_variables.m_dropped_weapons_box, bool ) ) {
-					const std::uint32_t col  = GET_VARIABLE( g_variables.m_dropped_weapons_box_color, c_color ).get_u32( );
-					const std::uint32_t ocol = GET_VARIABLE( g_variables.m_dropped_weapons_box_outline_color, c_color ).get_u32( );
-					const bool outline       = GET_VARIABLE( g_variables.m_dropped_weapons_box_outline, bool );
-					if ( GET_VARIABLE( g_variables.m_dropped_weapons_box_corner, bool ) ) {
-						if ( outline )
-							n_esp::push_corner_rect( out, l, t, r, b, ocol, 3.f );
-						n_esp::push_corner_rect( out, l, t, r, b, col, 1.f );
-					} else {
-						if ( outline )
-							n_esp::push_rect( out, ImVec2( l - 1.f, t - 1.f ), ImVec2( r + 1.f, b + 1.f ), ocol, 1.f );
-						n_esp::push_rect( out, ImVec2( l, t ), ImVec2( r, b ), col, 1.f );
-					}
-				}
-
-				const auto winfo = n_esp::get_weapon_info( def_idx );
-				float y          = b + 2.f;
-				if ( GET_VARIABLE( g_variables.m_dropped_weapons_name, bool ) ) {
-					const ImVec2 sz = n_esp::measure_text( n_esp::esp_font_small, winfo.m_name );
-					n_esp::push_text( out, n_esp::esp_font_small, ImVec2( ( l + r - sz.x ) * 0.5f, y ), winfo.m_name,
-					                  GET_VARIABLE( g_variables.m_dropped_weapons_name_color, c_color ).get_u32( ), 0xFF000000u, 2 );
-					y += sz.y + 1.f;
-				}
-				if ( GET_VARIABLE( g_variables.m_dropped_weapons_icon, bool ) && winfo.m_icon[ 0 ] ) {
-					const ImVec2 sz = n_esp::measure_text( n_esp::esp_font_icon, winfo.m_icon );
-					n_esp::push_text( out, n_esp::esp_font_icon, ImVec2( ( l + r - sz.x ) * 0.5f, y ), winfo.m_icon,
-					                  GET_VARIABLE( g_variables.m_dropped_weapons_icon_color, c_color ).get_u32( ), 0xFF000000u, 1 );
-					y += sz.y + 1.f;
-				}
-				n_vp_items::draw_ammo( entry.pBaseEntity, def_idx, l, t, r, b, y, out );
-			}
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		}
 	}
 }

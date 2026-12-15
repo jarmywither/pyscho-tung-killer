@@ -123,6 +123,7 @@ namespace
 
 		/* esp internal glow: ( pawn index + 1 ) << 9 | visible << 8 | fade alpha, packed, 0 = end */
 		std::atomic< bool > m_inner_on{ false };
+		std::atomic< bool > m_inner_model{ true };
 		std::atomic< int > m_inner[ 64 ]{ };
 		std::atomic< std::uint32_t > m_inner_rgba[ 2 ]{ }; // [ visible ]
 		std::atomic< float > m_inner_intensity{ 1.f };
@@ -1153,11 +1154,7 @@ namespace
 		if ( style == mat_style_wireframe ) {
 			/* factor 0 = vertex COLOR stream, player mesh has none = black. factor 1 + white override, instance tint = layer colour */
 			std::string kv = k_kv3_header;
-<<<<<<< HEAD
-			kv += "\tshader = \"tools_wireframe.vfx\"\n\tF_WIREFRAME = 1\n\tg_bIgnoreTintAlpha = 0\n\tg_OverrideColorFactor = 0.0\n"
-=======
 			kv += "\tshader = \"tools_wireframe.vfx\"\n\tF_WIREFRAME = 1\n\tg_bIgnoreTintAlpha = 0\n\tg_OverrideColorFactor = 1.0\n"
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 			      "\tg_vOverrideColor = [1.0, 1.0, 1.0, 1.0]\n";
 			if ( variant != variant_opaque )
 				kv += "\tF_TRANSLUCENT = 1\n";
@@ -1355,7 +1352,7 @@ namespace
 				}
 			}
 		}
-		if ( visible < 0 )
+		if ( visible < 0 || ( !live && g_chams.m_inner_model.load( std::memory_order_relaxed ) ) )
 			return false;
 		/* live players: csgo look through the d3d11 mask ( n_inner_glow ), one invisible marker pass. menu preview / no hook: core mat */
 		if ( live && n_inner_glow::marker_ok( visible == 0 ) ) {
@@ -1468,6 +1465,7 @@ void n_materials::chams_frame( const bool restore )
 	g_chams.m_inner_rgba[ 1 ].store( pack_rgba( GET_VARIABLE( g_variables.m_inner_glow_vis_color, c_color ) ), std::memory_order_relaxed );
 	g_chams.m_inner_intensity.store( GET_VARIABLE( g_variables.m_inner_glow_intensity, float ), std::memory_order_relaxed );
 	g_chams.m_inner_on.store( GET_VARIABLE( g_variables.m_inner_glow, bool ), std::memory_order_relaxed );
+	g_chams.m_inner_model.store( GET_VARIABLE( g_variables.m_inner_glow_model, bool ), std::memory_order_relaxed );
 
 	sync_group( g_chams.m_enemy_vis, GET_VARIABLE( g_variables.m_chams_visible_layers, std::vector< int > ),
 	            GET_VARIABLE( g_variables.m_chams_visible_colors, std::vector< c_color > ) );
@@ -1546,9 +1544,6 @@ bool n_materials::chams_generate( const fn_generate_t original, void* desc, void
 	/* behind a wall only the occluded layers show; none = nothing at all */
 	if ( kind == kind_preview_occ ) {
 		const int count = g_chams.m_enemy_enable.load( std::memory_order_relaxed ) ? g_chams.m_enemy_invis.m_count.load( std::memory_order_relaxed ) : 0;
-		// No occluded material means this preview target should retain the original player, not an empty/black layer.
-		if ( !count && !inner )
-			return false;
 		for ( int layer = 0; layer < count; ++layer )
 			result = run_pass( original, desc, object, view, buffer, g_chams.m_enemy_invis, nullptr, layer, true );
 		if ( inner )
@@ -1581,11 +1576,6 @@ bool n_materials::chams_generate( const fn_generate_t original, void* desc, void
 	const int vis_count   = ( std::max )( vis->m_count.load( std::memory_order_relaxed ), alt ? alt->m_count.load( std::memory_order_relaxed ) : 0 );
 	if ( !invis_count && !vis_count && !inner )
 		return false;
-
-	// Keep the preview's normal body as a safe base under custom layers. This affects only the hidden menu agent,
-	// so live enemy chams keep their existing replace-only behavior.
-	if ( kind == kind_enemy && owner + 1 == g_chams.m_preview_vis.load( std::memory_order_relaxed ) && vis_count )
-		result = original( desc, object, view, buffer );
 
 	for ( int layer = 0; layer < invis_count; ++layer )
 		result = run_pass( original, desc, object, view, buffer, *invis, nullptr, layer, true );

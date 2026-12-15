@@ -325,24 +325,25 @@ void n_hud::boot_draw( )
 	const ImU32 text_col    = ImGui::GetColorU32( ImGuiCol_Text );
 
 	/* slides up 10 px with the fade, whole px: text stays sharp */
-	const ImVec2 size( k_width, menu_band_height + k_pad + regular->FontSize + k_gap + k_bar + k_pad + menu_bottom_band_height );
+	constexpr float k_band_height = 37.f, k_bottom_band_height = 12.f;
+	const ImVec2 size( k_width, k_band_height + k_pad + regular->FontSize + k_gap + k_bar + k_pad + k_bottom_band_height );
 	const ImVec2 pos( std::floor( center.x - size.x * 0.5f ), std::floor( center.y - size.y * 0.5f + 10.f * ( 1.f - fade ) ) );
 	const ImVec2 max( pos.x + size.x, pos.y + size.y );
 
 	list->AddRectFilled( pos, max, ImGui::GetColorU32( ImGuiCol_WindowBg ), style.WindowRounding );
-	list->AddRectFilled( pos, ImVec2( max.x, pos.y + menu_band_height ), band_col, style.WindowRounding, ImDrawFlags_RoundCornersTop );
-	list->AddRectFilled( ImVec2( pos.x, max.y - menu_bottom_band_height ), max, band_col, style.WindowRounding, ImDrawFlags_RoundCornersBottom );
+	list->AddRectFilled( pos, ImVec2( max.x, pos.y + k_band_height ), band_col, style.WindowRounding, ImDrawFlags_RoundCornersTop );
+	list->AddRectFilled( ImVec2( pos.x, max.y - k_bottom_band_height ), max, band_col, style.WindowRounding, ImDrawFlags_RoundCornersBottom );
 	list->AddRect( pos, max, ImGui::GetColorU32( ImGuiCol_MenuWindowOutline ), style.WindowRounding );
-	RenderFadedGradientLine( list, ImVec2( pos.x, pos.y + menu_band_height - 1.f ), ImVec2( size.x, 1.f ), accent_col );
-	RenderFadedGradientLine( list, ImVec2( pos.x, max.y - menu_bottom_band_height ), ImVec2( size.x, 1.f ), accent_col );
+	list->AddLine( ImVec2( pos.x, pos.y + k_band_height - 1.f ), ImVec2( max.x, pos.y + k_band_height - 1.f ), accent_col, 1.f );
+	list->AddLine( ImVec2( pos.x, max.y - k_bottom_band_height ), ImVec2( max.x, max.y - k_bottom_band_height ), accent_col, 1.f );
 
 	/* menu title: bold name, accent build date */
-	const ImVec2 title_size = bold->CalcTextSizeA( bold->FontSize, FLT_MAX, 0.f, "rep.ceo" );
-	const ImVec2 title_pos( pos.x + ( size.x - title_size.x - width( regular, date ) ) / 2.f, pos.y + ( menu_band_height - title_size.y ) / 2.f );
-	list->AddText( bold, bold->FontSize, title_pos, text_col, "rep.ceo" );
+	const ImVec2 title_size = bold->CalcTextSizeA( bold->FontSize, FLT_MAX, 0.f, "gui" );
+	const ImVec2 title_pos( pos.x + ( size.x - title_size.x - width( regular, date ) ) / 2.f, pos.y + ( k_band_height - title_size.y ) / 2.f );
+	list->AddText( bold, bold->FontSize, title_pos, text_col, "gui" );
 	list->AddText( regular, regular->FontSize, ImVec2( title_pos.x + title_size.x, title_pos.y ), accent_col, date );
 
-	const float left = pos.x + k_pad, right = max.x - k_pad, row_y = pos.y + menu_band_height + k_pad;
+	const float left = pos.x + k_pad, right = max.x - k_pad, row_y = pos.y + k_band_height + k_pad;
 	list->AddText( regular, regular->FontSize, ImVec2( left, row_y ), text_col, label );
 	list->AddText( regular, regular->FontSize, ImVec2( right - width( regular, percent ), row_y ), ImGui::GetColorU32( ImGuiCol_TextDisabled ), percent );
 

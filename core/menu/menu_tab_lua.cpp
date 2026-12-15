@@ -9,12 +9,12 @@ static void draw_element( n_lua::script_t& script, n_lua::element_t& element )
 	bool changed      = false;
 
 	switch ( element.m_type ) {
-	case n_lua::element_checkbox: changed = menu_widgets::checkbox( label, &element.m_bool ); break;
+	case n_lua::element_checkbox: changed = ImGui::Checkbox( label, &element.m_bool ); break;
 	case n_lua::element_slider_int:
-		changed = menu_widgets::slider_int( label, &element.m_int, element.m_int_min, element.m_int_max, element.m_format.c_str( ), ImGuiSliderFlags_AlwaysClamp );
+		changed = ImGui::SliderInt( label, &element.m_int, element.m_int_min, element.m_int_max, element.m_format.c_str( ), ImGuiSliderFlags_AlwaysClamp );
 		break;
 	case n_lua::element_slider_float:
-		changed = menu_widgets::slider_float( label, &element.m_float, element.m_float_min, element.m_float_max, element.m_format.c_str( ),
+		changed = ImGui::SliderFloat( label, &element.m_float, element.m_float_min, element.m_float_max, element.m_format.c_str( ),
 		                              ImGuiSliderFlags_AlwaysClamp );
 		break;
 	case n_lua::element_combo: {
@@ -22,14 +22,14 @@ static void draw_element( n_lua::script_t& script, n_lua::element_t& element )
 			*out = ( *static_cast< std::vector< std::string >* >( data ) )[ index ].c_str( );
 			return true;
 		};
-		changed = menu_widgets::combo( label, &element.m_int, item_name, &element.m_items, static_cast< int >( element.m_items.size( ) ) );
+		changed = ImGui::Combo( label, &element.m_int, item_name, &element.m_items, static_cast< int >( element.m_items.size( ) ) );
 		break;
 	}
-	case n_lua::element_color: changed = menu_widgets::color( label, element.m_color, color_picker_alpha_flags ); break;
+	case n_lua::element_color: changed = ImGui::ColorEdit4( label, element.m_color, color_picker_alpha_flags ); break;
 	case n_lua::element_keybind: {
 		const key_bind_t before = element.m_bind;
 		ImGui::Label( "%s", label );
-		menu_widgets::keybind( "##lua keybind", &element.m_bind, true );
+		ImGui::Keybind( "##lua keybind", &element.m_bind, true );
 		changed = before.m_key != element.m_bind.m_key || before.m_key_style != element.m_bind.m_key_style;
 		break;
 	}

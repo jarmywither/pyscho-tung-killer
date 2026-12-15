@@ -48,11 +48,8 @@ namespace n_esp
 		int health          = 100;
 		float health_factor = 1.f;
 		bool visible        = false;
-<<<<<<< HEAD
-=======
 		bool has_los         = false;
 		Vector3D los_start{ }, los_end{ };
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		float distance      = 0.f;
 
 		std::uint16_t weapon_def_idx = 0;
@@ -66,13 +63,7 @@ namespace n_esp
 		Vector3D obb_maxs{ };
 		Matrix3x4_t frame{ };
 
-<<<<<<< HEAD
-		bool has_los = false;
-		Vector3D los_start{ };
-		Vector3D los_end{ };
 
-=======
->>>>>>> b9482b2f3438a61f2707f8747817a44f03697492
 		std::vector< esp_skeleton_edge_t > skeleton_edges = { };
 		std::vector< Vector2D > skeleton_2d_points        = { }; // optional pre-projected 2D segments (pairs) for preview
 	};
